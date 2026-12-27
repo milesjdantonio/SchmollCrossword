@@ -13,7 +13,7 @@ const FIRST_FRAME = 3000;
 export interface Remote {
     wants(id: string): boolean;
     /** show this world's scene from the worker; false if the worker can't be had (the page draws it itself) */
-    use(id: string, view: { theme: string; motion: string; W: number; H: number; dpr: number; plain: boolean; fps: number }): boolean;
+    use(id: string, view: { theme: string; motion: string; W: number; H: number; dpr: number; plain: boolean; fps: number; calm: boolean }): boolean;
     /** the page canvas takes over (the caller has drawn it already) */
     hide(): void;
     size(W: number, H: number, dpr: number): void;

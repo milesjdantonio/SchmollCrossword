@@ -159,7 +159,7 @@ export function RainScene(W: number, H: number, opts) {
             g.fillStyle = sky; g.fillRect(0, 0, W, H);
             // lightning, far off: the clouds lit from inside, now and then a bolt
             nextFlash -= dt;
-            if (nextFlash <= 0 && !preview) {
+            if (nextFlash <= 0 && !preview && !U.calm()) {
                 nextFlash = U.rand(night ? 6 : 10, night ? 14 : 22); flash = 1;
                 const x0 = U.rand(0.15, 0.85) * W; bolt = [[x0, H * 0.12]]; let x = x0, y = H * 0.12;
                 while (y < st - H * 0.25) { x += U.rand(-24, 24); y += U.rand(14, 30); bolt.push([x, y]); }

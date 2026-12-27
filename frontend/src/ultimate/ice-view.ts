@@ -1,3 +1,4 @@
+import { flashNow } from "./flash";
 import { sharp } from "./kit";
 // What the Yeti's Ice Age looks like: a blizzard that takes the whole screen, frost creeping in from the edges, waves of
 // ice that lock letters (each with a heat vent beside it), spikes, the board sealed in a sheet of ice, and the Yeti's fist
@@ -465,7 +466,7 @@ export function createIceView(
     glaze(state, t);
 
     if (state.sealed && once("seal")) {
-      flash = 0.9; shake?.(8, 520);
+      flash = Math.max(flash, flashNow(0.9)); shake?.(8, 520);
       tone(3000, 500, 0.9, "square", 0, 0.06); tone(70, 30, 1.8, "sawtooth", 0.05, 0.14); tone(1500, 2400, 0.6, "triangle", 0.1, 0.04);
       for (const [r, q] of state.frozen) puff(cx(q), cy(r), 2, "226,244,255", c * 3, c * 0.12, "chunk", 0.6, c * 5);
     }
@@ -573,7 +574,7 @@ export function createIceView(
       }
       fistAt(ix, bottom, W, f.landed ? 0 : Math.sin(t * 9) * 0.015 * rise, a);
       if (f.landed && once("slam")) {
-        flash = 1; shake?.(20, 900);
+        flash = Math.max(flash, flashNow(1)); shake?.(20, 900);
         tone(46, 20, 1.8, "sawtooth", 0, 0.24); tone(120, 40, 1, "triangle", 0.02, 0.16); tone(3000, 300, 0.9, "square", 0.05, 0.08);
         for (const [r, q] of state.broke) { chunks(cx(q), cy(r), 14, c * 8, c * 0.2); puff(cx(q), cy(r), 4, "226,244,255", c * 4, c * 0.4, "glow", 0.7); }
         for (const [r, q] of imp) { chunks(cx(q), cy(r), 10, c * 9, c * 0.22); puff(cx(q), cy(r), 3, "255,255,255", c * 5, c * 0.5, "glow", 0.6); }

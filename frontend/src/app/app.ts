@@ -1,5 +1,6 @@
 // The screens around the game: Home, Settings, the top bar and its menus, switching screens (#daily, #stats...), the
 // start-up intro and the update notice. Until the new app ships, web/js/app.js does the same: change both.
+import { flashNoticeSeen } from "../core/flash-notice";
 import { homeScreen } from "../features/home/Home";
 import { leaderboardPage } from "../features/leaderboard/LeaderboardPage";
 import { settingsPage } from "../features/settings/Settings";
@@ -35,6 +36,9 @@ export function startApp() {
       }, { timeout: 10000 });
   }
   setTimeout(syncOnline, 4000);
+
+  // Someone who followed a link came for that puzzle, page or friend: the start screen would only be in the way
+  const linked = /[?&](play|puzzle|friend)=/.test(location.search) || location.hash.length > 1;
 
   // A shared link (/r/... -> /?play=daily&d=medium&date=2026-11-02): today's daily, or that day in the Archive
   (() => {
@@ -706,12 +710,25 @@ export function startApp() {
       box.classList.add("go");
   }
 
+  // the start screen makes way for the page behind it
+  async function leaveStart(box: HTMLElement) {
+      await FX.transition(Worlds.current.transition, () => {
+          box.hidden = true;
+          box.innerHTML = "";
+          box.classList.remove("go");
+          root.classList.remove("intro-on");
+          Mascot.away = mascotInTheWay();
+      });
+      Game.playTitleCard();
+      Mascot.react("hello", { mood: "happy" });
+  }
+
   // pressed: the update notice already showed the start screen and its button was pressed, so the logo comes next
   async function intro(force = false, pressed = false) {
       const box = $("#intro");
       // the very first visit always gets the intro; after that only with the "Play Intro on Open" setting (off by default)
       const firstVisit = !U.store.get("introSeen", false);
-      if (!pressed && !force && ((!firstVisit && !Settings.get("intro")) || U.motion() === "still")) { box.hidden = true; return false; }
+      if (!pressed && !force && (linked || (!firstVisit && !Settings.get("intro")) || U.motion() === "still")) { box.hidden = true; return false; }
       U.store.set("introSeen", true);
       root.classList.add("intro-on");
       box.hidden = false;
@@ -722,15 +739,42 @@ export function startApp() {
               <div class="intro-press">
                   <div class="intro-mini" aria-hidden="true"><i>S</i><i>C</i><i class="b"></i><i>R</i></div>
                   <button type="button" class="intro-start">PRESS START</button>
+                  ${firstVisit ? `<button type="button" class="btn intro-daily">Play Today's Puzzle</button>` : ""}
+                  <div class="intro-flash">
+                      <span>Contains Flashing Lights</span>
+                      <button type="button" class="intro-calm"></button>
+                  </div>
               </div>`, TICKER);
-          await new Promise<void>(resolve => {
-              const go = () => { removeEventListener("keydown", go, true); box.removeEventListener("pointerdown", go); resolve(); };
+          const calmBtn = box.querySelector<HTMLElement>(".intro-calm")!;
+          const drawCalm = () => {
+              const on = !!Settings.get("lessFlash");
+              calmBtn.textContent = on ? "Flashing Reduced" : "Reduce Flashing";
+              calmBtn.setAttribute("aria-pressed", String(on));
+          };
+          drawCalm();
+          calmBtn.addEventListener("click", () => { Settings.set("lessFlash", !Settings.get("lessFlash")); drawCalm(); });
+          const daily = await new Promise<boolean>(resolve => {
+              // any key or press starts, except on the flashing button and while moving between the buttons
+              const go = (e: Event) => {
+                  const on = (e.type === "keydown" ? document.activeElement : e.target) as Element | null, key = (e as KeyboardEvent).key;
+                  if (e.type === "keydown" && ["Tab", "Shift", "Control", "Alt", "Meta"].includes(key)) return;
+                  if (on?.closest(".intro-flash")) return;
+                  removeEventListener("keydown", go, true);
+                  box.removeEventListener("pointerdown", go);
+                  resolve(!!on?.closest(".intro-daily"));
+              };
               addEventListener("keydown", go, true);
               box.addEventListener("pointerdown", go);
           });
+          flashNoticeSeen();
           Sound.init();
           Sound.play("introStart");
           pressBurst(box);
+          if (daily) {
+              location.hash = "#daily";
+              await leaveStart(box);
+              return true;
+          }
       }
       const colors = burstColors();
 
@@ -776,15 +820,7 @@ export function startApp() {
       }
       box.removeEventListener("pointerdown", skip);
       removeEventListener("keydown", skip, true);
-      await FX.transition(Worlds.current.transition, () => {
-          box.hidden = true;
-          box.innerHTML = "";
-          box.classList.remove("go");
-          root.classList.remove("intro-on");
-          Mascot.away = mascotInTheWay();
-      });
-      Game.playTitleCard();
-      Mascot.react("hello", { mood: "happy" });
+      await leaveStart(box);
       return true;
   }
 
@@ -835,15 +871,7 @@ export function startApp() {
       box.classList.remove("notice");
       const firstVisit = !U.store.get("introSeen", false);
       if ((firstVisit || Settings.get("intro")) && U.motion() !== "still") return "intro";
-      await FX.transition(Worlds.current.transition, () => {
-          box.hidden = true;
-          box.innerHTML = "";
-          box.classList.remove("go");
-          root.classList.remove("intro-on");
-          Mascot.away = mascotInTheWay();
-      });
-      Game.playTitleCard();
-      Mascot.react("hello", { mood: "happy" });
+      await leaveStart(box);
       return "done";
   }
 

@@ -3,6 +3,7 @@
 // much of the page still stands, and every time something happens to the board it is shouted across the screen with a
 // shockwave, a flash and a shake. Everything moves by transform and opacity only, and what isn't playing doesn't animate.
 import type { Effect, Happening } from "./effects";
+import { flashNow } from "./flash";
 import type { Entry, Kind } from "./list";
 import type { Square } from "./host";
 
@@ -111,11 +112,12 @@ export function createStage(screen: StageScreen, entry: Entry, cell: (r: number,
   // lightning-style flashes at odd moments
   function flicker() {
     if (!root || !look.flicker) return;
+    flickerTimer = setTimeout(flicker, 1600 + Math.random() * 2600);
+    if (!flashNow(0.75)) return;
     const flash = el("div", "ult-flash");
     flash.style.setProperty("--c", entry.glow);
     root.append(flash);
     setTimeout(() => flash.remove(), 420);
-    flickerTimer = setTimeout(flicker, 1600 + Math.random() * 2600);
   }
 
   return {
@@ -161,10 +163,12 @@ export function createStage(screen: StageScreen, entry: Entry, cell: (r: number,
         shout.style.setProperty("--ink", entry.ink);
         root.append(shout);
         setTimeout(() => shout.remove(), 1300);
-        const flash = el("div", "ult-flash soft");
-        flash.style.setProperty("--c", h.type === "took" ? entry.glow : "#ffffff");
-        root.append(flash);
-        setTimeout(() => flash.remove(), 380);
+        if (flashNow(0.75)) {
+          const flash = el("div", "ult-flash soft");
+          flash.style.setProperty("--c", h.type === "took" ? entry.glow : "#ffffff");
+          root.append(flash);
+          setTimeout(() => flash.remove(), 380);
+        }
       }
       if (h.type === "took" && !still && now - shakeAt > 700) {
         shakeAt = now;

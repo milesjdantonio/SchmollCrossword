@@ -12,6 +12,7 @@
 import { restartAfter, restartFor, phaseThreat, restartLine } from "./phase-restart";
 import { MODES, modeOf, modeQuery, savesPhases, checkpointLine, type Mode } from "./modes";
 import { comboGap, comboDelay, delayedMove } from "./combo";
+import { flashNotice } from "../core/flash-notice";
 
 /** Starts the campaign. Called where web/js/campaign.js used to run (scripts/page.mjs SLOTS). */
 export function startCampaign() {
@@ -709,6 +710,8 @@ export function startCampaign() {
     let landing = false;                 // a world's arrival scene is playing
     async function heroOnMap(fresh = null) {
         if (!map || U.view() !== "campaign") return;
+        await flashNotice();
+        if (U.view() !== "campaign") return;
         const f = frontier();
         if (data.arrived == null) { data.arrived = data.storySeen && data.hero ? f.si : -1; save(); }
         if (!(await ensureMode())) return;
@@ -1665,6 +1668,7 @@ export function startCampaign() {
             if (telling) return;
             telling = true;
             setTimeout(async () => {
+                if (U.view() === "campaign") await flashNotice();
                 if (U.view() !== "campaign") { telling = false; return; }
                 await U.need("story").catch(() => null);
                 if (typeof Story !== "undefined") await FX.cinematic(c => Story.intro(c, storyPages()), { stayOn: "campaign" });
@@ -1760,6 +1764,7 @@ export function startCampaign() {
         save();
         fight = null;
         prefetchBoss(world);
+        await flashNotice();
         Sound.play("start");
         Game.forgetSlot(slotName());                      // today's boss, fetched again: a new copy of its puzzle
         enterLevel();
@@ -12186,7 +12191,7 @@ export function startCampaign() {
     }
     // a white flash over the whole page that dies away
     function mvFlash(alpha = 0.3, ms = 420) {
-        if (!mv.layer) return;
+        if (!mv.layer || !(alpha = U.flash(alpha))) return;
         const el = mvSprite("mv-flash", "");
         el.style.animation = "none"; el.style.pointerEvents = "none";
         mvBox(el, 0, 0, window.innerWidth, window.innerHeight);

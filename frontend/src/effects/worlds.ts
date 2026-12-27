@@ -97,7 +97,7 @@ export function startWorlds() {
         if (toWorker) {
             if (stopLoop) { stopLoop(); stopLoop = null; }
             scene = null;
-            if (remote.use(current.id, { theme: document.documentElement.dataset.theme, motion: sceneMotion(), W, H, dpr: U.dpr(low() ? 1 : SHARP), plain: !!current.plain || U.detail.background < 2, fps: sceneFps() })) { remote.input(input as any); syncRemote(); return; }
+            if (remote.use(current.id, { theme: document.documentElement.dataset.theme, motion: sceneMotion(), W, H, dpr: U.dpr(low() ? 1 : SHARP), plain: !!current.plain || U.detail.background < 2, fps: sceneFps(), calm: U.calm() })) { remote.input(input as any); syncRemote(); return; }
             size();                                   // (the worker failed: the page draws it)
         }
         // the page draws this world. If the worker was drawing, the page canvas gets its first frame before the worker's goes away
@@ -217,6 +217,7 @@ export function startWorlds() {
         if (key === "design") use(Settings.get("design"));
         if (key === "theme" && current) use(current.id, { force: true });
         if (key === "effects" && current) build();
+        if (key === "lessFlash") remote.send({ type: "calm", on: U.calm() });
     });
 
     // What follows the page's state: a fight's arena already holds the boss (input.bare), and a scene that was resting under a

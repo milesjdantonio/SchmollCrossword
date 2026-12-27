@@ -32,6 +32,8 @@ const Corruption = (() => {
     // ---------------------------------------------------------------------------------------------------------
     // The pictures
     // ---------------------------------------------------------------------------------------------------------
+    // the page lights up for a moment as a spell is cast
+    const riftFlash = () => { if (U.flash(0.5)) U.restart(root, "rift-flash"); };
     const FEATHER = `<svg viewBox="0 0 40 120" aria-hidden="true"><path d="M20 4 Q34 30 30 70 Q28 96 20 116 Q12 96 10 70 Q6 30 20 4Z" fill="#1c1230" stroke="#9b6bff" stroke-width="2"/><path d="M20 10 V114" stroke="#b48cff" stroke-width="2"/>${Array.from({ length: 9 }, (_, i) => `<path d="M20 ${22 + i * 9} L${30 - i * 0.4} ${16 + i * 9} M20 ${22 + i * 9} L${10 + i * 0.4} ${16 + i * 9}" stroke="#6b3fd6" stroke-width="1.4"/>`).join("")}</svg>`;
     const SEAL = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#e8c66a" stroke="#8a5a1a" stroke-width="2"/><circle cx="20" cy="20" r="11" fill="none" stroke="#8a5a1a" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M20 10 L22.5 17.5 L30 20 L22.5 22.5 L20 30 L17.5 22.5 L10 20 L17.5 17.5Z" fill="#fff6d8" stroke="#8a5a1a" stroke-width="1.2"/></svg>`;
 
@@ -441,7 +443,7 @@ const Corruption = (() => {
         s.lastKind = kind;
         const i = info(kind), t = { kind, until: performance.now() + i.ms, el: null };
         U.restart(bar.querySelector(".rw-eye"), "cast");
-        U.restart(root, "rift-flash");
+        riftFlash();
         sfx().cast();
         const ok = BEGIN[i.type](t, i);
         if (ok === false) return;
@@ -664,7 +666,7 @@ const Corruption = (() => {
             const p = s.pending, sp = T.spells[p.kind];
             fizzle(false);
             own.land(p.targets);
-            U.restart(root, "rift-flash");
+            riftFlash();
             FX.shake(10, 420);
             add(B().landed, `${sp.name} hit you · Click a marked square to put its letter back`);
             return;
@@ -676,7 +678,7 @@ const Corruption = (() => {
         const targets = p.targets.filter(([r, c]) => loose.has(r + "," + c) && st.letters[r][c] === st.puzzle.solution[r][c]);
         Game.setLetters(targets.map(([r, c]) => [r, c, wrongFor(st.puzzle.solution[r][c])]));
         Game.markBossChanges(before);
-        U.restart(root, "rift-flash");
+        riftFlash();
         FX.shake(7, 400);
         targets.forEach(([r, c], i) => {
             const el = cellAt(r, c);
@@ -817,7 +819,7 @@ const Corruption = (() => {
         clearTricks();
         U.store.set(STORE, null);
         say(T.lines.lose);
-        U.restart(root, "rift-flash");
+        riftFlash();
         FX.shake(10, 500);
         const cb = s.onLose;
         setTimeout(() => cb && cb(), 600);

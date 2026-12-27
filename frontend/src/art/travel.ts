@@ -2290,7 +2290,7 @@ export const Travel = (() => {
             shadow: (x: number, y: number, size = 1, a = 0.25) => { k.hshadow.setAttribute("transform", `translate(${f(x)} ${f(y)}) scale(${Math.max(0.05, size).toFixed(3)})`); k.hshadow.style.opacity = String(Math.max(0, a)); },
             cam: (x, y, z = 1, r = 0) => Object.assign(cam, { x, y, z, r }),
             shake: px => { if (unseen) return; if (px >= 10) beat("hit", 0.4, 0.8, 0.4); shake = Math.max(shake, px); },
-            flash: (col: string, a) => { if (unseen) return; if (a >= 0.5) beat("zap", 0.28, 1, 0.5); flashC = col; flash = Math.max(flash, a); },
+            flash: (col: string, a) => { if (unseen) return; if (a >= 0.5) beat("zap", 0.28, 1, 0.5); a = U.flash(a); if (a) { flashC = col; flash = Math.max(flash, a); } },
             emit: (kind: string, n: number, at) => { if (unseen) return; const b = BURST[kind]; if (b && n >= b[2]) beat(b[0], b[1]); return fx.emit(kind, n, at); },
             once: (key) => (seen.has(key) ? true : (seen.add(key), false)),
             hole: (r: number) => { if (!unseen) fx.setHole(r); },

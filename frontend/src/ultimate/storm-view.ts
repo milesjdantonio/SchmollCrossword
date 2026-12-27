@@ -1,3 +1,4 @@
+import { flashNow } from "./flash";
 import { sharp } from "./kit";
 // What Thunderhead's storm looks like: a black cloud bank over the board, rain, water rising over every square, bolts that
 // are aimed at squares a moment ahead and strike them, then spread outward through the water (unless you ground the
@@ -307,7 +308,7 @@ export function createStormView(
       puff(x, Math.min(y, waterTop + 2), 16, "210,235,255", c * 4, c * 0.12, "drop", 0.9, c * 10);
       tone(2200, 90, 0.4, "square", 0, 0.08); tone(70, 30, 1.2, "sawtooth", 0.08, 0.14);
       shake?.(8, 300);
-      flash = Math.max(flash, 0.7);
+      flash = Math.max(flash, flashNow(0.7));
     }
 
     // the water carries it: first the struck square crackles (this is when you can ground it), then a shock runs outward through the wet squares
@@ -328,7 +329,7 @@ export function createStormView(
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
         const r0 = c * (0.5 + k * 0.5), g = ctx.createRadialGradient(x, y, 0, x, y, r0 * 1.4);
-        g.addColorStop(0, `rgba(235,246,255,${0.55 + 0.3 * Math.sin(t * 30)})`); g.addColorStop(1, "rgba(120,180,255,0)");
+        g.addColorStop(0, `rgba(235,246,255,${0.55 + 0.3 * Math.sin(t * 12)})`); g.addColorStop(1, "rgba(120,180,255,0)");
         ctx.fillStyle = g; ctx.fillRect(x - r0 * 1.4, y - r0 * 1.4, r0 * 2.8, r0 * 2.8);
         ctx.strokeStyle = `rgba(190,225,255,${0.6 * (0.4 + k)})`; ctx.lineWidth = 1.6;
         for (let a = 0; a < 7; a++) {
@@ -425,7 +426,7 @@ export function createStormView(
         });
         tone(2600, 70, 0.7, "square", 0, 0.1); tone(48, 24, 2.2, "sawtooth", 0.05, 0.2);
         shake?.(mega.thin ? 8 : 18, 800);
-        flash = 1;
+        flash = Math.max(flash, flashNow(1));
       }
     }
 

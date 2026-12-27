@@ -78,6 +78,8 @@ declare global {
     keyed(): void;
     rushing(): boolean;
     light(): boolean;
+    flash(peak: number): number;
+    calm(): boolean;
     dpr(most: number): number;
     readonly detail: import("../core/detail").Detail;
     readonly autoLevel: 0 | 1 | 2;

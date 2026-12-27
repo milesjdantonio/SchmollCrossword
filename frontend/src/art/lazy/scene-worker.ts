@@ -10,6 +10,7 @@
 //   { type: "typing" }                            a key was pressed on a device with little to spare: draw at 30 fps for a moment
 //   { type: "pace", fps }                       at most this many frames a second while a win plays in front (0: as usual)
 //   { type: "motion", motion }                    the player's motion setting
+//   { type: "calm", on }                          Reduce Flashing: no lightning
 // It answers { type: "ready" } once it can draw, or { type: "failed", error } and the page draws the scene itself.
 import { ArcadeScene } from "../scenes/arcade-scene";
 import { CandyScene } from "../scenes/candy-scene";
@@ -53,7 +54,7 @@ const g0 = globalThis as any;
 const post = (m: any) => (g0 as any).postMessage(m);
 
 // ---- what the scenes expect to find (the page's U and Worlds, cut down to what they use) ----
-let motion = "full", beat = 1;                         // (beat: this frame's length in sixtieths of a second)
+let motion = "full", calm = false, beat = 1;                         // (beat: this frame's length in sixtieths of a second)
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -75,7 +76,7 @@ function rng(seed: number) {
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
 }
-g0.U = { clamp, lerp, rand, pick, ease, rng, motion: () => motion, chance: (p: number) => Math.random() < p * Math.min(1, beat), beat: () => beat, inFrames: (n: number) => Math.round(n / Math.min(1, beat)) };
+g0.U = { clamp, lerp, rand, pick, ease, rng, motion: () => motion, calm: () => calm, chance: (p: number) => Math.random() < p * Math.min(1, beat), beat: () => beat, inFrames: (n: number) => Math.round(n / Math.min(1, beat)) };
 
 const colorCache = new Map<string, number[]>();
 const probe = typeof OffscreenCanvas === "function" ? (new OffscreenCanvas(1, 1).getContext("2d") as OffscreenCanvasRenderingContext2D) : null;
@@ -239,7 +240,7 @@ g0.onmessage = (e: MessageEvent) => {
             g = cv!.getContext("2d");
             post({ type: "ready" });
         } else if (m.type === "scene") {
-            W = m.W; H = m.H; dpr = m.dpr; motion = m.motion; least = Math.max(5.5, 1000 / (m.fps || 120) - 4.5); plain = !!m.plain; theme = m.theme;
+            W = m.W; H = m.H; dpr = m.dpr; motion = m.motion; calm = !!m.calm; least = Math.max(5.5, 1000 / (m.fps || 120) - 4.5); plain = !!m.plain; theme = m.theme;
             slow = 0; half = false; running = true; firstFrame = true; frameFor = m.id; sceneId = m.id; craterSent = "";
             if (looping) { cancelAnimationFrame(looping); looping = 0; }
             build(m.id);
@@ -265,6 +266,8 @@ g0.onmessage = (e: MessageEvent) => {
             lastKey = performance.now();
         } else if (m.type === "pace") {
             paced = m.fps ? 1000 / m.fps - 4.5 : 0;
+        } else if (m.type === "calm") {
+            calm = !!m.on;
         } else if (m.type === "motion") {
             motion = m.motion;
             if (scene) { if (motion === "still") { if (looping) cancelAnimationFrame(looping); looping = 0; } go(); }

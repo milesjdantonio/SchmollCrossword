@@ -638,7 +638,7 @@ export function startFx() {
 
     // A full-screen flash of colour that fades away
     function flash(color = "#fff", dur = 450, peak = 0.9) {
-        if (U.motion() === "still") return;
+        if (U.motion() === "still" || !(peak = U.flash(peak))) return;
         const d = U.el("div", { class: "fx-flash", "aria-hidden": "true" },
             U.el("i", { class: "fx-flash-sheet", style: { background: color } }),
             U.el("i", { class: "fx-flash-core", style: { background: `radial-gradient(ellipse at 50% 45%, ${color} 0%, ${color} 18%, transparent 72%)` } }));

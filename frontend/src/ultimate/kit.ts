@@ -2,6 +2,7 @@
 // you click, particles, and a slow fade at the end.
 import type { CustomView, Make, Tone } from "./custom-views";
 import type { Effect } from "./effects";
+import { flashNow } from "./flash";
 import type { Show } from "./field";
 import { HIT_MARK } from "./hit-mark";
 import type { Host } from "./host";
@@ -122,7 +123,7 @@ export function kitView<S extends Show>(name: string, glowColour: string, draw: 
       cy: (r: number) => board.top + (r + 0.5) * board.cell,
       once: (k: string) => (seen.has(k) ? false : (seen.add(k), true)),
       shake: (amount: number, ms: number) => shake?.(amount, ms),
-      flash: (a: number) => { flashing = Math.max(flashing, a); },
+      flash: (a: number) => { flashing = Math.max(flashing, flashNow(a)); },
       hit(id: string, x: number, y: number, size = Math.max(62, board.cell * 1.15), label = "Stop it") {
         let h = hits.get(id);
         if (!h) {

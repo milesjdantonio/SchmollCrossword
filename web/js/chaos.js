@@ -100,7 +100,7 @@ const Chaos = (() => {
             add({ x: sx, y, t: -0.12 - i * 0.04, life: rand(1, 1.6), step(dt) { this.x += vx * dt; this.y += vy * dt; },
                 draw() { if (this.t < 0) return; const k = this.t / this.life; ctx.globalAlpha = 0.4 * (1 - k); circle(this.x, this.y, sr * (0.5 + k), "#4a3e3e"); ctx.globalAlpha = 1; } });
         }
-        flash = Math.max(flash, 0.18 * size); flashColor = colors[0];
+        flash = Math.max(flash, U.flash(0.18 * size)); flashColor = colors[0];
         shake = Math.max(shake, 6 * size);
     }
     function add(a) { if (actors.length < 260) actors.push(a); return a; }
@@ -152,7 +152,7 @@ const Chaos = (() => {
             [() => meteor({ colors: ["#ffb347", "#ff6a00", "#5b4b55"] }), 0.9],
             [() => { for (let i = 0; i < 3; i++) setTimeout(() => cv && add(shootingStar()), i * 120); }, 2.2],
             [planetCrash, 7],
-            [() => { const x = rand(0.1, 0.9) * W, y = rand(0.08, 0.4) * H; ring(x, y, "#9fd8ff", 420, 1.6, 10); ring(x, y, "#ff7ad9", 300, 1.2, 6); flash = 0.22; flashColor = "#b48cff"; }, 11]
+            [() => { const x = rand(0.1, 0.9) * W, y = rand(0.08, 0.4) * H; ring(x, y, "#9fd8ff", 420, 1.6, 10); ring(x, y, "#ff7ad9", 300, 1.2, 6); flash = U.flash(0.22); flashColor = "#b48cff"; }, 11]
         ],
         // Volcano Island: lava bombs, geysers out of the ground, ash and a fire tornado
         volcano: [
@@ -326,7 +326,7 @@ const Chaos = (() => {
     }
     function tridentBolt() {
         const x = rand(0.1, 0.9) * W, y2 = H * rand(0.6, 0.95), segs = bolt(x, -10, x + rand(-120, 120), y2, 50);
-        flash = 0.3; flashColor = "#9fe8ff"; shake = Math.max(shake, 5);
+        flash = U.flash(0.3); flashColor = "#9fe8ff"; shake = Math.max(shake, 5);
         add({ t: 0, life: 0.6, draw() {
             const k = this.t / this.life;
             drawBolt(segs, "#7ae0ff", k < 0.2 ? 1 : 1 - k);
@@ -401,7 +401,7 @@ const Chaos = (() => {
         // a column of holy light drops from the sky onto the ground: a thin warning line first, then the beam slams down
         const x = rand(0.06, 0.94) * W, w = rand(26, 54) * (1 + level * 0.1), ground = H * rand(0.78, 0.96);
         let hit = false;
-        return { t: 0, life: 1.6, step() { if (!hit && this.t > 0.45) { hit = true; ring(x, ground, "#ffe7a3", 140 + level * 30, 0.7, 7); debris(x, ground, 18, ["#fff6d8", "#ffd06b", "#c49bff"], [120, 380], [2, 4], 300); flash = Math.max(flash, 0.12); flashColor = "#fff3c4"; shake = Math.max(shake, 5); } },
+        return { t: 0, life: 1.6, step() { if (!hit && this.t > 0.45) { hit = true; ring(x, ground, "#ffe7a3", 140 + level * 30, 0.7, 7); debris(x, ground, 18, ["#fff6d8", "#ffd06b", "#c49bff"], [120, 380], [2, 4], 300); flash = Math.max(flash, U.flash(0.12)); flashColor = "#fff3c4"; shake = Math.max(shake, 5); } },
             draw() {
                 const k = this.t;
                 if (k < 0.45) { ctx.globalAlpha = 0.25 + k; ctx.fillStyle = "#ffe7a3"; ctx.fillRect(x - 1, 0, 2, ground); ctx.globalAlpha = 1; return; }
@@ -525,7 +525,7 @@ const Chaos = (() => {
     }
     function lightning() {
         const x = rand(0.05, 0.95) * W, segs = bolt(x, -10, x + rand(-200, 200), H * rand(0.7, 1), 60);
-        flash = 0.35; flashColor = "#cfe0ff"; shake = Math.max(shake, 5);
+        flash = U.flash(0.35); flashColor = "#cfe0ff"; shake = Math.max(shake, 5);
         add({ t: 0, life: 0.45, draw() { const k = this.t / this.life; drawBolt(segs, "#9fc4ff", k < 0.15 ? 1 : k < 0.3 ? 0.4 : k < 0.45 ? 1 : 1 - k); } });
         if (level >= 2 && Math.random() < 0.5) setTimeout(() => cv && lightning(), 180);
     }
@@ -939,7 +939,7 @@ const Chaos = (() => {
             ctx.fillStyle = "#23f0ff"; ctx.fillText("999%", x - 4 + rand(-2, 2), y - k * 70); ctx.fillStyle = "#f6ff3a"; ctx.fillText("999%", x + 3, y - k * 70); ctx.globalAlpha = 1; } });
         ring(x, y, "#f6ff3a", 230 * (1 + level * 0.1), 0.8, 8); ring(x, y, "#ff2a4d", 150, 0.6, 6);
         debris(x, y, 28, ["#f6ff3a", "#ff2a4d", "#ffffff", "#23f0ff"], [160, 520], [2, 4], 240);
-        flash = Math.max(flash, 0.16); flashColor = "#ff8a9a"; shake = Math.max(shake, 7);
+        flash = Math.max(flash, U.flash(0.16)); flashColor = "#ff8a9a"; shake = Math.max(shake, 7);
     }
 
     const dpr = () => Math.min(U.touch() ? 1 : 1.25, devicePixelRatio || 1);        // (a full-screen canvas: more pixels than this cost frames)

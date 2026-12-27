@@ -413,7 +413,7 @@ import { SecretScenes } from "./secret-scenes-a";
         }
         function drawBolt(g: CanvasRenderingContext2D, b) {
             g.save(); g.globalCompositeOperation = "lighter"; g.lineJoin = "round"; g.lineCap = "round";
-            const k = 1 - b.age / 0.45, flick = Math.sin(b.age * 70) > -0.2 ? 1 : 0.3;
+            const k = 1 - b.age / 0.45, flick = Math.sin(b.age * 14) > -0.2 ? 1 : 0.3;
             Worlds.glow(g, b.pts[2][0], b.pts[2][1], H * 0.22, night ? "#c8a0ff" : "#fff0c0", 0.55 * k * flick);
             for (const [w, c] of [[7, night ? "rgba(180,140,255,.35)" : "rgba(255,220,150,.4)"], [2, "#ffffff"]] as any[]) { g.globalAlpha = k * flick; stroke(g, b.pts, c, w); stroke(g, b.fork, c, w * 0.6); }
             g.restore();
@@ -447,7 +447,7 @@ import { SecretScenes } from "./secret-scenes-a";
                 const drift = ((t * 3) % (W * 0.04));
                 g.drawImage(storm, -W * 0.1 - px * 5 + Math.sin(t * 0.07) * W * 0.02, H * 0.02 - py * 3);
                 nextBolt -= dt;
-                if (!bolt && nextBolt <= 0) {
+                if (!bolt && nextBolt <= 0 && !U.calm()) {
                     let x = W * (Math.random() < 0.5 ? U.rand(0.04, 0.3) : U.rand(0.7, 0.96)), y = H * U.rand(0.14, 0.26);
                     const pts = [[x, y]]; for (let i = 0; i < 8; i++) pts.push([x += U.rand(-28, 28), y += H * U.rand(0.025, 0.05)]);
                     let fx = pts[3][0], fy = pts[3][1]; const fork = [[fx, fy]]; const side = Math.random() < 0.5 ? -1 : 1; for (let i = 0; i < 4; i++) fork.push([fx += side * U.rand(8, 30), fy += U.rand(8, 30)]);

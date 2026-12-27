@@ -181,6 +181,20 @@ const U = (() => {
         return detail.effects === 0 ? "lite" : "full";
     }
 
+    // Full-screen flashes, everywhere in the game: at most three in any second, and none with Reduce Flashing on.
+    // Gives back how strong this one may be (0 = leave it out). A very faint one doesn't count as a flash.
+    const FLASH_GAP = 350, FAINT = 0.1;
+    let flashedAt = -1e9;
+    const calm = () => !!Settings.get("lessFlash");
+    function flash(peak) {
+        if (calm() || !(peak > 0)) return 0;
+        if (peak < FAINT) return peak;
+        const now = performance.now();
+        if (now - flashedAt < FLASH_GAP) return 0;
+        flashedAt = now;
+        return peak;
+    }
+
     // How much is drawn (Settings > Performance; the rules are in detail.ts). The styles read it from classes on the page.
     let detail= resolve({}, 2), settled= { level: 2, at: 0, drops: 0 };
     const judge = frameJudge(0);
@@ -191,6 +205,7 @@ const U = (() => {
         const root = document.documentElement.classList;
         root.toggle("no-glow", !detail.glow);
         root.toggle("calm-decor", !detail.decor);
+        root.toggle("less-flash", !!values.lessFlash);
         if (changed) judge.rest(performance.now());
         return changed;
     }
@@ -723,7 +738,7 @@ const U = (() => {
         return { add, screen, get cover() { return cover; }, get size() { return tasks.size; }, get step() { return frameStep(); }, get refresh() { return refresh; }, get lag() { return level ? 1 : lag; } };
     })();
 
-    return { pacer, frames, TOP, chance, beat, ease60, inFrames, $, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, dpr, light, startDetail, readDetail, get detail() { return detail; }, get autoLevel() { return settled.level; }, wait, restart, fmtTime, esc, touch, keyed, rushing, breathe, view, debounce, center, steady, rectOf, scrolled, pageSize, ask, pin, zoom, dialog,
+    return { pacer, frames, TOP, chance, beat, ease60, inFrames, $, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, flash, calm, dpr, light, startDetail, readDetail, get detail() { return detail; }, get autoLevel() { return settled.level; }, wait, restart, fmtTime, esc, touch, keyed, rushing, breathe, view, debounce, center, steady, rectOf, scrolled, pageSize, ask, pin, zoom, dialog,
         CONTACT, fetchJson, describe, failCard, icon, need };
 })();
 
@@ -758,6 +773,7 @@ const Settings = (() => {
         clickSounds: true,      // buttons, menus and switches
         zoom: 1,                // Zoom: 0.6-1.4, smaller = more fits on screen, bigger = easier to read (applyZoom in app.js)
         intro: false,           // play the start-up intro on every visit (it always plays the very first time)
+        lessFlash: false,       // Reduce Flashing: no full-screen flashes, lightning or flicker
         effects: "full",        // motion: "full" or "still" (no animation)
         performance: "auto",    // "auto", "visuals" (full detail, up to 120 fps) or "speed" (least detail, 60 fps): see detail.ts
         detailBackground: null, // "low", "medium" or "high"; null = whatever the mode above says
@@ -835,6 +851,7 @@ const Settings = (() => {
             values[key] = value;
             save();
             for (const fn of listeners) fn(key, value);
+            if (key === "lessFlash") U.readDetail(values);
             if (isPerf(key)) api.detailChanged();
         },
         // (what draws less at low detail already listens for the Effects setting)

@@ -672,7 +672,7 @@ const SecretScenes = window.SecretScenes || (window.SecretScenes = {});
             draw(g, t, dt, inp) {
                 if ((inp.stage || 0) !== aside) { aside = inp.stage || 0; setup(); }
                 const px = inp.px || 0, py = inp.py || 0, unit = Math.min(W, H), s = king.s, pulse = 0.75 + 0.25 * Math.sin(t * 1.5);
-                if (!preview && t > nextStrike) {
+                if (!preview && t > nextStrike && !U.calm()) {
                     strike = t; nextStrike = t + 10 + Math.random() * 6;
                     const tx = king.x + s * 2.72, ty = king.y - s * 2.3;
                     bolts = [makeBolt(tx, ty, tx + U.rand(60, 260), H * U.rand(0.02, 0.4)), makeBolt(tx, ty, W * U.rand(0.55, 0.8), -20), makeBolt(tx, ty, W * U.rand(0.1, 0.4), H * U.rand(0.02, 0.2)), makeBolt(tx, ty, tx + U.rand(80, 300), H * U.rand(0.45, 0.7))];
@@ -773,7 +773,7 @@ const SecretScenes = window.SecretScenes || (window.SecretScenes = {});
                 }
                 if (bolts.length) {
                     g.save(); g.globalCompositeOperation = "lighter"; g.lineJoin = "round"; g.lineCap = "round";
-                    bolts = bolts.filter(b => { b.age += dt; const k = 1 - b.age / 0.7; if (k <= 0) return false; const flick = Math.sin(b.age * 60 + b.pts[9][0]) > -0.35 ? 1 : 0.35; g.globalAlpha = k * flick; stroke(g, b.pts, "rgba(110,230,255,.45)", 9); stroke(g, b.pts, "#ffffff", 2.4); Worlds.glow(g, b.pts[9][0], b.pts[9][1], 36, C.glow, 0.6); return true; });
+                    bolts = bolts.filter(b => { b.age += dt; const k = 1 - b.age / 0.7; if (k <= 0) return false; const flick = Math.sin(b.age * 14 + b.pts[9][0]) > -0.35 ? 1 : 0.35; g.globalAlpha = k * flick; stroke(g, b.pts, "rgba(110,230,255,.45)", 9); stroke(g, b.pts, "#ffffff", 2.4); Worlds.glow(g, b.pts[9][0], b.pts[9][1], 36, C.glow, 0.6); return true; });
                     g.restore();
                 }
                 }

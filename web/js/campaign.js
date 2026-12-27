@@ -11924,7 +11924,7 @@ const Campaign = (() => {
     }
     // a white flash over the whole page that dies away
     function mvFlash(alpha = 0.3, ms = 420) {
-        if (!mv.layer) return;
+        if (!mv.layer || !(alpha = U.flash(alpha))) return;
         const el = mvSprite("mv-flash", "");
         el.style.animation = "none"; el.style.pointerEvents = "none";
         mvBox(el, 0, 0, window.innerWidth, window.innerHeight);

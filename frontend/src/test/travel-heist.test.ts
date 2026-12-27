@@ -10,6 +10,7 @@ const read = (name: string) => readFileSync("../web/js/" + name + ".js", "utf8")
 window.matchMedia = (() => ({ matches: false, addEventListener: () => {} })) as never;
 const { U } = new Function(read("util") + "\nreturn { U };")() as { U: Record<string, any> };
 U.motion = () => "full";
+U.flash = (peak: number) => peak;                    // (the limiter goes by the real clock, which differs between the two runs)
 U.pacer = () => () => true;
 U.icon = () => document.createElement("i");
 

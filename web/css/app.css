@@ -1214,6 +1214,20 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
     animation: press 1.2s ease-in-out infinite;
 }
 .intro-start::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%); transform: translateX(-120%); animation: it-shine 2.4s ease-in-out infinite; }
+/* the flashing-lights line under the start button, with its own switch */
+.intro-daily { font-size: 1.05rem; }
+.intro-flash { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; max-width: min(92vw, 440px); padding: 8px 8px 8px 16px; border-radius: 14px; background: color-mix(in srgb, var(--bg) 88%, transparent); color: var(--ink); font: 700 .95rem var(--font-body); }
+.intro-calm { min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 11px; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
+.intro-calm[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.intro-daily:focus-visible, .intro-calm:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+/* Reduce Flashing: what flickers holds still (full-screen flashes are left out by U.flash) */
+html.less-flash .st-frame { animation: none !important; }
+html.less-flash .st-frame.f0 { opacity: 1; }
+html.less-flash :is(.m-flash, .m-glitch, .bz-noise, .bl-flash, .g-bolt, .bn-storm .bn-2) { animation: none !important; opacity: 0 !important; }
+html.less-flash :is(.bz-glitch, .bz-spark, .bz-rod.lock, .bz-idle.hot b, .bz-rim.idle.hot, .sn-bits, .mv-surge.warn i, .mv-lbeam.fire i, .mv-magwarn.armed b, .gl-remote.late > i, .m-blink, .m-blink2, .m-flicker, .mv-glitchcell, .crash-code b.now) { animation: none !important; }
+html.less-flash .board-area.fx-static .board-wrap::after, html.less-flash.rift-flash::after { animation: none !important; }
+html.less-flash:is([data-letterfx="glitch"], [data-letterfx="holo"]) #board .ltr { animation: none !important; }
+html.less-flash[data-hlfx="zapline"] #board .cell::before { animation: none !important; }
 @keyframes it-shine { 55%, 100% { transform: translateX(120%); } }
 @keyframes press { 50% { transform: scale(1.06) rotate(-2deg); } }
 .intro-worlds { display: flex; gap: 16px; font-size: 30px; }
