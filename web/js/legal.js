@@ -110,6 +110,8 @@ const Legal = (() => {
             p("What you write in a puzzle stays yours. By making a link you let us store it and show it to people who open that link, until it's deleted."),
             h("No Warranty"),
             p("The game is provided without any warranty. As far as the law allows, its makers aren't liable for any loss or damage from using it, including lost progress or scores. Without an account your progress lives only in your browser, so clearing it erases it. Nothing here takes away rights that the law where you live gives you."),
+            h("The Law"),
+            p("These terms follow the law of the Commonwealth of Virginia, USA, whatever its rules say about which place's law applies. If you live somewhere else, you keep every protection your own law says can't be taken away."),
             h("Privacy"),
             p("The ", go("Privacy Notice", "privacy"), " explains what's stored and how to remove it."),
             h("Changes"),

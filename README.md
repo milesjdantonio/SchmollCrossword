@@ -2,6 +2,8 @@
 
 A free crossword game for the browser: small daily puzzles and a campaign through floating island worlds with boss fights. The puzzles are made by the game itself, and it stays free, with no ads and no account needed.
 
+**Play it: [schmollcrossword.com](https://www.schmollcrossword.com)** · **Official release: January 5, 2027**, with v0.9.2
+
 Inspired by daily mini crosswords such as the NYT Mini. Not affiliated with The New York Times.
 
 ## What's in it
@@ -29,6 +31,16 @@ highlights, win effects and typing trails, all earned by playing. Nothing is for
 **Yours.** Progress, scores, streaks, stats, achievements and settings are saved in your browser. No account is
 needed. Signing in with Google is optional and carries your progress to your other devices (off unless the host sets it
 up: see [SUPABASE.md](SUPABASE.md)). There are no cookies or trackers; visits are counted only as daily totals.
+
+## Versions
+
+| Version | Name | Date | What's new |
+|---|---|---|---|
+| v0.9.2 | Play Anywhere | January 5, 2027 (official release) | Cloud saves, streak freezes, installing the game, a daily reminder, Reduce Flashing on the start screen, a Contact page |
+| v0.9.1 | Bug Fix | December 26, 2026 | Longer hero names, whole boss pictures, sounds that start on time |
+| v0.9.0 | Performance & Ability Rework | December 26, 2026 | Up to 120 frames a second, 80 new boss moves, new ultimates, Performance settings |
+
+The full list is in the game: Settings > Help & Legal > Changelog.
 
 ## How the puzzles are made
 
