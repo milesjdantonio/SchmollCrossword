@@ -43,14 +43,15 @@ export function startVisits(): void {
     history.replaceState(null, "", url.pathname + url.search + url.hash);
   }
 
-  let bytes = bytesOf(performance.getEntriesByType("navigation"));
+  const opened = performance.getEntriesByType?.("navigation") ?? [];
+  let bytes = bytesOf(opened);
   const take = () => { const kb = Math.round(bytes / 1000); bytes -= kb * 1000; return kb; };
   const send = (body: object) => {
     ask("/api/visit", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => {});
   };
   try { new PerformanceObserver(l => { bytes += bytesOf(l.getEntries()); }).observe({ type: "resource", buffered: true }); } catch { /* an old browser: visits only */ }
 
-  const how = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
+  const how = (opened[0] as PerformanceNavigationTiming | undefined)?.type;
   const fresh = how !== "reload" && how !== "back_forward";
   // after the page has settled, so counting never competes with opening the game
   setTimeout(() => {
