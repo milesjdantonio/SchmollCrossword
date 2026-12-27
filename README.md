@@ -70,7 +70,8 @@ so saved puzzles, the leaderboard and reports survive restarts, and set a spendi
 | `ADMIN_KEY` | (none) | Opens the admin page (`/admin.html`): player reports, hiding a name, switching a puzzle off |
 | `MAKE_DAILIES_AHEAD` | `0` (off) | How many days of dailies to keep made ahead (each costs a little) |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | (none) | Turn on sign-in with Google ([SUPABASE.md](SUPABASE.md)); the public (anon) key only |
-| `SPRING_MAIL_HOST`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `REPORT_EMAIL_TO` | (none) | A daily email to the developer |
+| `SPRING_MAIL_HOST`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `REPORT_EMAIL_TO` | (none) | A daily email to the developer, and a warning when the month's traffic runs low |
+| `TRAFFIC_LIMIT_GB` | `5` | The month's traffic the host includes; the warnings come at 50%, 80% and 100% of it |
 | `SHOW_DEMO` | `true` (`false` in Docker) | The local design pages at `/demo` |
 | `TZ` | `America/New_York` | The server's time zone |
 | `SITE_URL` | (the request's) | The website's public address, for share links, when the pages are served elsewhere |
