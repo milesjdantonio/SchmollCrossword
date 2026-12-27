@@ -489,11 +489,12 @@ export function startApp() {
   $("#reset-local").addEventListener("click", async () => {
       const signedIn = !!U.store.get("auth", null);
       if (!(await U.ask({ title: "Erase Local Data?", yes: "Erase", no: "Cancel", text: "Everything saved in this browser: progress, scores, streaks, achievements, settings, your friends list and your Builder puzzles. " +
-          (signedIn ? "You'll be signed out. Progress saved to your account stays there and comes back when you sign in." : "This can't be undone.") }))) return;
-      if (signedIn && await Promise.race([saveNow(false), U.wait(6000).then(() => "waiting")]) !== "saved" &&
+          (signedIn ? "You'll be signed out. What's saved to your account stays there and comes back when you sign in." : "This can't be undone.") }))) return;
+      const kept = signedIn && await Promise.race([saveNow(false), U.wait(6000).then(() => "waiting")]) === "saved";
+      if (signedIn && !kept &&
           !(await U.ask({ title: "Erase Without Saving?", yes: "Erase Anyway", no: "Cancel", text: "Your latest progress isn't in your account, so it would be lost for good." }))) return;
-      // the puzzles made here come down too: their delete keys are about to be erased
-      try { await Maker.deleteAll(); }
+      // the puzzles made here come down too, unless the account has their delete keys: these are about to be erased
+      try { if (!kept) await Maker.deleteAll(); }
       catch (err) { FX.toast({ icon: "⚠️", kicker: "BUILDER", title: "Not Erased", text: (err as Error).message, ms: 3600 }); return; }
       eraseAndReload(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("schmoll.")) localStorage.removeItem(k); });
   });
@@ -664,7 +665,7 @@ export function startApp() {
   Settings.on(key => { if (key === "theme") drawPopMode(); });
   Settings.on(key => {
       if (key === "sound") drawTools();
-      if (key === "theme") refreshWorldUI();
+      if (key === "theme" || (key === "design" && !switching)) refreshWorldUI();
   });
   // every button and link gets a little "select" sound
   document.addEventListener("pointerdown", e => {

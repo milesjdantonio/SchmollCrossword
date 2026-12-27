@@ -5,8 +5,8 @@
 
 type Obj = Record<string, any>;
 
-/** The parts of the browser's save an account keeps. Settings, friends and unfinished drafts stay in the browser. */
-export const PARTS = ["identity", "dailyScores", "weekly", "archive", "achievements", "campaign", "companions", "rewards", "quests", "dayquests", "freezes", "progress"] as const;
+/** The parts of the browser's save an account keeps. "settings" also holds friends and the Builder's puzzles (shared.ts). */
+export const PARTS = ["identity", "dailyScores", "weekly", "archive", "achievements", "campaign", "companions", "rewards", "quests", "dayquests", "freezes", "progress", "settings"] as const;
 export type Part = (typeof PARTS)[number];
 
 const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? v as Obj : {});
@@ -42,6 +42,7 @@ export function keepOf(part: Part, value: unknown): unknown {
   if (part === "rewards") return { boxes: arr(v.boxes).map(b => b.id) };
   if (part === "freezes") return { n: num(v.n) };
   if (part === "achievements") return { counts: obj(v.counts) };
+  if (part === "settings") return value;
   return null;
 }
 
@@ -92,6 +93,30 @@ function quests(mine: Obj, theirs: Obj, when: "week" | "day"): Obj {
   return out;
 }
 
+const same = (a: unknown, b: unknown) => canon(a) === canon(b);
+/** One choice: the side that changed it since they matched. Both did: this browser's, or the account's the first time. */
+const choice = (base: Obj | null, k: string, mine: Obj, theirs: Obj) =>
+  same(mine[k], base?.[k]) ? theirs[k] : same(theirs[k], base?.[k]) || base ? mine[k] : theirs[k];
+/** A list: both sides' entries, without those either side has taken off. */
+function list(base: unknown, mine: unknown, theirs: unknown, id: (x: any) => unknown): any[] {
+  const had = new Set(arr(base).map(id)), m = new Set(arr(mine).map(id)), t = new Set(arr(theirs).map(id));
+  return [...arr(theirs), ...arr(mine).filter(x => !t.has(id(x)))].filter(x => !had.has(id(x)) || (m.has(id(x)) && t.has(id(x))));
+}
+function settings(base: Obj | null, mine: Obj, theirs: Obj): Obj {
+  const out: Obj = {}, m = obj(mine.set), t = obj(theirs.set), b = base && obj(base.set);
+  if (mine.set || theirs.set) {
+    out.set = {};
+    for (const k of new Set([...Object.keys(m), ...Object.keys(t)])) { const v = choice(b, k, m, t); if (v !== undefined) out.set[k] = v; }
+  }
+  const lists: [string, (x: any) => unknown][] = [["friends", f => f?.code], ["friendFavs", c => c], ["made", p => p?.id]];
+  for (const [k, id] of lists) if (mine[k] || theirs[k]) out[k] = list(base?.[k], mine[k], theirs[k], id);
+  if (out.made) out.made.sort((x: any, y: any) => num(y?.at) - num(x?.at));
+  for (const k of ["maker", "rift"]) { const v = choice(base, k, mine, theirs); if (v != null) out[k] = v; }
+  if (mine.challenges || theirs.challenges) out.challenges = entries(mine.challenges, theirs.challenges);
+  if (mine["arcade.hi"] != null || theirs["arcade.hi"] != null) out["arcade.hi"] = Math.max(num(mine["arcade.hi"]), num(theirs["arcade.hi"]));
+  return out;
+}
+
 export function merge(part: Part, base: unknown, mineRaw: unknown, theirsRaw: unknown): unknown {
   if (mineRaw == null) return theirsRaw;
   if (theirsRaw == null) return mineRaw;
@@ -129,5 +154,6 @@ export function merge(part: Part, base: unknown, mineRaw: unknown, theirsRaw: un
     case "dayquests": return quests(mine, theirs, "day");
     case "freezes": return { n: count(b.n, mine.n, theirs.n), days: union(theirs.days, mine.days).sort() };
     case "progress": return { ...theirs, ...mine };
+    case "settings": return settings(base == null ? null : b, mine, theirs);
   }
 }

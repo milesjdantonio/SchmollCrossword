@@ -67,7 +67,7 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/worlds/space.js": { port: "src/effects/worlds/space.ts", made: "470c0f3bcbbc44aa" },
   "js/worlds/squirrel.js": { port: "src/effects/worlds/squirrel.ts", made: "9a17ae7ac40a1046" },
   "js/worlds/volcano.js": { port: "src/effects/worlds/volcano.ts", made: "d107dc53ff305c0d" },
-  "js/util.js": { port: "src/core/util.ts", made: "384011311395fc1b" },
+  "js/util.js": { port: "src/core/util.ts", made: "0205aa8db1c4c42d" },
   "js/sound.js": { port: "src/core/sound.ts", made: "d48faedda7dbaf4d" },
   "js/mascot.js": { port: "src/core/mascot.ts", made: "2b81852f0bdb2dae" },
   "js/achievements.js": { port: "src/core/achievements.ts", made: "18dc88d26d81085a" },

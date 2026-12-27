@@ -263,6 +263,7 @@ declare global {
     get(key: string): any;
     set(key: string, value: unknown): void;
     all(): Record<string, any>;
+    defaults(): Record<string, any>;
     on(listener: (key: string) => void): void;
   };
   const Mascot: { say(...args: any[]): any; away: boolean; react(event: string, how?: object): void; hush(): void };

@@ -6,6 +6,7 @@ import { create } from "zustand";
 import { age } from "../../core/age";
 import type { Part } from "./merge";
 import { PARTS } from "./merge";
+import { type Shared, clearShared, putLive, putShared, readShared } from "./shared";
 import { type Known, type Local, type Row, type Table, changed, push, sync } from "./sync";
 
 interface Reply<T> { data: T | null; error: { code?: string; message?: string } | null }
@@ -24,17 +25,19 @@ export const useCloud = create<{ state: "off" | "held" | "saving" | "saved" | "w
 
 const EVERY = 30_000;              // ms between looks for something new to send
 const SOON = 2500;                 // ms after a puzzle ends, or something is won or bought
-const AWAY = 5 * 60_000;           // ms: back after longer than this, look for what another device did
+const AWAY = 60_000;               // ms: back after longer than this, look for what another device did
 let db: Database | null = null, user = "", timer = 0, running: Promise<void> | null = null, hiddenAt = 0, stale = false, pulled = false;
 
 const local: Local = {
   read(part) {
+    if (part === "settings") return readShared();
     if (part !== "identity") return U.store.get<unknown>(part, null);
     const player = U.store.get<unknown>("player", null), board = U.store.get<Record<string, unknown>>("leaderboard", {});
     return player || board.name ? { player, board } : null;
   },
 };
 function put(part: Part, value: unknown): void {
+  if (part === "settings") { putShared(value as Shared); return; }
   if (part !== "identity") { U.store.set(part, value); return; }
   const v = value as { player: unknown; board: unknown };
   if (v.player) U.store.set("player", v.player); else U.store.remove("player");
@@ -88,7 +91,7 @@ async function full(): Promise<void> {
       text: "This browser holds another account's progress. This account's progress takes its place here. " + (lost ? "Some of the other account's latest progress wasn't saved to it and would be lost." : "The other account keeps its own.") });
     if (!swap) { document.dispatchEvent(new CustomEvent("schmoll:signout")); return; }
     const rows = await table(db, user).list(), down: Partial<Record<Part, unknown>> = {};
-    for (const p of PARTS) { if (p === "identity") { U.store.remove("player"); U.store.remove("leaderboard"); } else U.store.remove(p); }
+    for (const p of PARTS) { if (p === "identity") { U.store.remove("player"); U.store.remove("leaderboard"); } else if (p === "settings") clearShared(); else U.store.remove(p); }
     known = { user, parts: {} };
     for (const r of rows) if ((PARTS as readonly string[]).includes(r.name)) down[r.name as Part] = r.data.v;
     bringDown(down, known);
@@ -99,6 +102,8 @@ async function full(): Promise<void> {
   stale = r.again;
   if (Object.keys(r.down).length) {
     if (!quiet()) { later(); return; }                                 // (a puzzle was opened meanwhile: later)
+    // a new world or mode is put on as the page runs
+    if (Object.keys(r.down).length === 1 && r.down.settings && putLive(r.down.settings as Shared)) { U.store.set("cloud", r.known); return; }
     bringDown(r.down, r.known);
     return;
   }
@@ -164,6 +169,7 @@ export function start(database: Database, id: string): void {
     pulled = true;
     addEventListener("hashchange", () => { if (db && stale) setTimeout(() => void run(true), 600); });
     for (const e of ["results", "surrender", "collection"]) Bus.on(e, soon);
+    Settings.on(soon);
     addEventListener("online", () => void run(true));
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) { hiddenAt = Date.now(); void run(false); }

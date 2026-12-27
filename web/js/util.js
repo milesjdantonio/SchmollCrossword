@@ -845,6 +845,7 @@ const Settings = (() => {
         get: key => values[key],
         gain: key => (key === "volume" ? masterGainOf(values.volume ?? MASTER_FULL) : gainOf(values[key] ?? 1)),   // a volume setting as loudness, along the curves above
         all: () => ({ ...values }),
+        defaults: () => ({ ...DEFAULTS }),
         set(key, value) {
             if (key === "performance") for (const row of ROWS) values[row] = null;      // (a mode sets every row)
             else if (values[key] === value) return;

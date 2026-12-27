@@ -19,6 +19,14 @@ export interface Release {
 
 const RELEASES: Release[] = [
   {
+    name: "Same Everywhere", version: "v0.9.4", date: null, small: true, changes: [
+      "Your world, light or dark mode, sound levels, keyboard shortcuts and other settings follow your account to every device",
+      "Friends, friend challenges, Builder puzzles and the Neon Arcade high score follow you too",
+      "Zoom and Performance stay separate on each device, to suit its screen and speed",
+      "Coming back to the game after a minute away brings in what you did on another device",
+    ],
+  },
+  {
     name: "Saved & Synced", version: "v0.9.3", date: "2026-12-26", small: true, changes: [
       "Cloud saves now start for players who were already signed in. The game asks one question first, then saves",
       "A saving icon shows when your progress is being saved, and the browser checks with you before the page closes in the middle of it",

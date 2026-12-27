@@ -5,6 +5,7 @@ const kept = new Map<string, any>();
 let view = "home", rows: Record<string, any> = {}, writes = 0, clock = 0, down = false, asks: string[] = [], hold: (() => void) | null = null;
 const handlers: Record<string, (() => void)[]> = {};
 const store = { get: (k: string, d: unknown) => (kept.has(k) ? JSON.parse(kept.get(k)) : d), set: (k: string, v: unknown) => { kept.set(k, JSON.stringify(v)); return true; }, remove: (k: string) => kept.delete(k) };
+vi.stubGlobal("Settings", { defaults: () => ({}), all: () => ({}), set: () => {}, on: () => {} });
 vi.stubGlobal("U", { store, view: () => view, ask: async (o: { title: string }) => { asks.push(o.title); return false; }, hash: (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) });
 vi.stubGlobal("Game", { stopSaving: () => {}, flushSave: () => {} });
 vi.stubGlobal("Bus", { on: (e: string, f: () => void) => { (handlers[e] ??= []).push(f); } });

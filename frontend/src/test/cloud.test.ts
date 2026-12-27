@@ -63,6 +63,48 @@ describe("cloud saves", () => {
     expect(cloud.rows.size).toBe(3);
   });
 
+  it("carry settings and lists across, whichever device changed them", async () => {
+    const friend = (code: string) => ({ code, name: code }), cloud = new Cloud();
+    const laptop = new Device({ settings: { set: { design: "garden", theme: "dark" }, friends: [friend("AAAA2222"), friend("BBBB3333")], "arcade.hi": 900 } });
+    const phone = new Device({ settings: { set: { fxVolume: .4 }, friends: [friend("CCCC4444")], "arcade.hi": 300 } });
+    await laptop.sync(cloud); await phone.sync(cloud); await laptop.sync(cloud);
+    expect(phone.save).toEqual(laptop.save);
+    expect(laptop.save.settings.set).toEqual({ design: "garden", theme: "dark", fxVolume: .4 });
+    expect(laptop.save.settings.friends.map((f: any) => f.code)).toEqual(["AAAA2222", "BBBB3333", "CCCC4444"]);
+    expect(laptop.save.settings["arcade.hi"]).toBe(900);
+    // back to light (the default) on the phone, another world on the laptop, a friend taken off each
+    delete phone.save.settings.set.theme;
+    phone.save.settings.friends = phone.save.settings.friends.filter((f: any) => f.code !== "AAAA2222");
+    laptop.save.settings.set.design = "snow";
+    laptop.save.settings.friends = laptop.save.settings.friends.filter((f: any) => f.code !== "CCCC4444");
+    await phone.sync(cloud); await laptop.sync(cloud); await phone.sync(cloud);
+    expect(phone.save).toEqual(laptop.save);
+    expect(phone.save.settings.set).toEqual({ design: "snow", fxVolume: .4 });
+    expect(phone.save.settings.friends.map((f: any) => f.code)).toEqual(["BBBB3333"]);
+    expect(await laptop.sync(cloud)).toEqual([]);
+  });
+
+  it("put settings back exactly as they were read, and leave this device's own alone", async () => {
+    const { readShared, putShared, putLive, clearShared } = await import("../features/account/shared");
+    const DEF = { theme: "light", design: "classic", zoom: 1, performance: "auto", keys: { next: "Enter" } };
+    let kept: Record<string, any> = {}, now: Record<string, any> = { ...DEF };
+    vi.stubGlobal("U", { view: () => "home", store: { get: (k: string, d: unknown) => kept[k] ?? d, set: (k: string, v: unknown) => { kept[k] = copy(v); }, remove: (k: string) => { delete kept[k]; } } });
+    vi.stubGlobal("Settings", { defaults: () => ({ ...DEF }), all: () => ({ ...now }), set: (k: string, v: unknown) => { now[k] = v; } });
+    expect(readShared()).toBeNull();                          // a new browser: the account's copy comes whole
+    const v = { set: { theme: "dark", keys: { next: "Tab" } }, friends: [{ code: "AAAA2222" }] };
+    now.zoom = .8; putShared(v);
+    expect(readShared()).toEqual(v);
+    expect(now).toMatchObject({ theme: "dark", design: "classic", zoom: .8, performance: "auto" });
+    putShared({ set: {} });                                   // everything at its default is a choice too
+    expect(readShared()).toEqual({ set: {} });
+    expect(now.theme).toBe("light");
+    expect(putLive({ set: { design: "snow" } })).toBe(true);
+    expect(now.design).toBe("snow");
+    expect(putLive({ set: {}, friends: [{ code: "AAAA2222" }] })).toBe(false);
+    kept.friends = [1]; clearShared();
+    expect(readShared()).toEqual({ set: { design: "snow" } });
+  });
+
   it("never send an emptied browser over a real save", async () => {
     const cloud = new Cloud(), d = new Device({ campaign: { coins: 90, levels: { "paper-1": { stars: 3 } } } });
     await d.sync(cloud);

@@ -27,7 +27,7 @@ export function list(): Friend[] {
 }
 export const codes = (): string[] => list().map(f => f.code);
 
-/** Friends you've starred; they come first in the list. Kept in this browser only. */
+/** Friends you've starred; they come first in the list. */
 export function favourites(): string[] {
   const saved = U.store.get<unknown>("friendFavs", []);
   return Array.isArray(saved) ? saved.filter((c): c is string => typeof c === "string" && /^[A-Z2-9]{8}$/.test(c)) : [];
