@@ -4,6 +4,7 @@ import { flashNoticeSeen } from "../core/flash-notice";
 import { homeScreen } from "../features/home/Home";
 import { leaderboardPage } from "../features/leaderboard/LeaderboardPage";
 import { settingsPage } from "../features/settings/Settings";
+import { eraseCloud } from "../features/account/cloud";
 import * as freezes from "../game/freezes";
 import { dayKey } from "../game/score";
 
@@ -483,19 +484,22 @@ export function startApp() {
       location.reload();
   }
   $("#reset-data").addEventListener("click", async () => {
-      if (!(await U.ask({ title: "Erase All Data?", text: "Your saved progress, daily scores, streaks, achievements and settings. This can't be undone.", yes: "Erase", no: "Cancel" }))) return;
+      if (!(await U.ask({ title: "Erase All Data?", text: "Your saved progress, daily scores, streaks, achievements and settings, here and in your account if you're signed in. This can't be undone.", yes: "Erase", no: "Cancel" }))) return;
       // the puzzles made here come down too: their delete keys are about to be erased
       try { await Maker.deleteAll(); }
       catch (err) { FX.toast({ icon: "⚠️", kicker: "BUILDER", title: "Not Erased", text: (err as Error).message, ms: 3600 }); return; }
+      try { await eraseCloud(); }
+      catch (err) { FX.toast({ icon: "⚠️", kicker: "ACCOUNT", title: "Not Erased", text: (err as Error).message, ms: 5000 }); return; }
       eraseAndReload(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("schmoll.")) localStorage.removeItem(k); });
   });
   $("#reset-campaign").addEventListener("click", async () => {
       if (!(await U.ask({ title: "Erase Campaign Data?", text: "Your levels, stars, coins, items, abilities, hero and story. Daily scores, streaks and achievements stay. This can't be undone.", yes: "Erase", no: "Cancel" }))) return;
       eraseAndReload(() => {
           // today's Boss attempts are kept, so erasing can't hand out fresh attempts
-          const old = U.store.get<{ specials?: unknown }>("campaign", {});
-          if (old.specials) U.store.set("campaign", { specials: old.specials }); else U.store.remove("campaign");
-          U.store.remove("companions");
+          // (emptied, not removed: a missing part would come back from the account; a higher "resets" wins there)
+          const old = U.store.get<{ specials?: unknown; resets?: number }>("campaign", {});
+          U.store.set("campaign", { ...(old.specials ? { specials: old.specials } : {}), resets: (old.resets || 0) + 1 });
+          U.store.set("companions", {});
           const progress = U.store.get<Record<string, unknown>>("progress", {});
           for (const slot of Object.keys(progress)) if (slot.startsWith("campaign-") || slot.startsWith("special-")) delete progress[slot];
           U.store.set("progress", progress);

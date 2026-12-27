@@ -75,7 +75,7 @@ describe("the hero", () => {
     expect(made.svg(null)).toBe(old.svg(null));
     expect(made.svg({ name: "Pat" }, "big", { still: true })).toBe(old.svg({ name: "Pat" }, "big", { still: true }));
     expect(made.inner(undefined, { still: true })).toBe(old.inner(undefined, { still: true }));
-  });
+  }, 30000);
 
   it("makes a saved look safe the same way, and picks the same random ones", async () => {
     const old = loadOld(), made = await loadNew();

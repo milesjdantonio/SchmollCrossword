@@ -16,11 +16,15 @@ create policy "own profile" on public.profiles for all to authenticated
 -- Cloud saves: one row for each part of the browser's save ("campaign", "dailyScores", "achievements"...)
 create table if not exists public.saves (
     user_id    uuid        not null references auth.users (id) on delete cascade,
-    name       text        not null check (name in ('settings', 'progress', 'dailyScores', 'achievements', 'campaign', 'companions', 'rewards')),
+    name       text        not null,
     data       jsonb       not null check (pg_column_size(data) < 400000),
     updated_at timestamptz not null default now(),
     primary key (user_id, name)
 );
+-- the parts an account keeps (frontend/src/features/account/merge.ts PARTS), replaced so an older list is brought up to date
+alter table public.saves drop constraint if exists saves_name_check;
+alter table public.saves add constraint saves_name_check check (name in ('identity', 'dailyScores', 'weekly', 'archive', 'achievements',
+    'campaign', 'companions', 'rewards', 'quests', 'dayquests', 'freezes', 'progress', 'settings'));
 alter table public.saves enable row level security;
 drop policy if exists "own saves" on public.saves;
 create policy "own saves" on public.saves for all to authenticated

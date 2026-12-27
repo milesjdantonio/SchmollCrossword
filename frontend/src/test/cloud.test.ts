@@ -1,0 +1,140 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { type Part, canon, merge } from "../features/account/merge";
+import { type Known, type Row, type Table, changed, hashOf, push, sync } from "../features/account/sync";
+
+type Save = Partial<Record<Part, any>>;
+const copy = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+
+/** The account's copy, with the server's clock and keys kept in its own order, as the database does. */
+class Cloud implements Table {
+  rows = new Map<string, Row>();
+  clock = 0;
+  constructor(public down = false) {}
+  list = async () => { if (this.down) throw new Error("offline"); return [...this.rows.values()].map(copy); };
+  write = async (part: Part, value: unknown, at: string | null) => {
+    if (this.down) throw new Error("offline");
+    if ((this.rows.get(part)?.updated_at ?? null) !== at) return null;
+    const updated_at = "t" + ++this.clock;
+    this.rows.set(part, { name: part, data: { v: JSON.parse(canon(value)) }, updated_at });
+    return updated_at;
+  };
+}
+class Device {
+  known: Known = { user: "u", parts: {} };
+  constructor(public save: Save = {}) {}
+  local = { read: (p: Part) => (this.save[p] == null ? null : copy(this.save[p])) };
+  async sync(cloud: Table) {
+    const r = await sync(this.local, cloud, this.known);
+    this.known = r.known;
+    Object.assign(this.save, copy(r.down));
+    return Object.keys(r.down);
+  }
+  async push(cloud: Table) { const r = await push(this.local, cloud, this.known); this.known = r.known; return r.clean; }
+}
+
+describe("cloud saves", () => {
+  beforeEach(() => { vi.stubGlobal("U", { hash: (t: string) => { let h = 0; for (const c of t) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0; return h; } }); });
+
+  it("bring everything to a new device, and to a browser that was cleared", async () => {
+    const cloud = new Cloud(), laptop = new Device({ campaign: { coins: 90, levels: { "paper-1": { stars: 3 } } }, dailyScores: { "20261224-easy": { points: 200 } }, freezes: { n: 2, days: [] } });
+    await laptop.sync(cloud);
+    const phone = new Device();
+    await phone.sync(cloud);
+    expect(phone.save).toEqual(laptop.save);
+    expect(await phone.sync(cloud)).toEqual([]);              // matched: nothing more to do
+    laptop.save = {};                                         // storage cleared, still signed in
+    await laptop.sync(cloud);
+    expect(laptop.save).toEqual(phone.save);
+  });
+
+  it("never send an emptied browser over a real save", async () => {
+    const cloud = new Cloud(), d = new Device({ campaign: { coins: 90, levels: { "paper-1": { stars: 3 } } } });
+    await d.sync(cloud);
+    d.save = {};
+    expect(changed(d.local, d.known)).toEqual([]);
+    await d.push(cloud);
+    expect(cloud.rows.get("campaign")!.data.v).toEqual({ coins: 90, levels: { "paper-1": { stars: 3 } } });
+  });
+
+  it("count coins, items, boxes and freezes once when both devices played apart", async () => {
+    const cloud = new Cloud(), a = new Device({
+      campaign: { coins: 100, items: { stop: 2 }, owned: { x: 1 }, levels: { "paper-1": { stars: 3 } } }, freezes: { n: 3, days: [] }, rewards: { owned: ["i1"], boxes: [{ id: "b1" }, { id: "b2" }] },
+      achievements: { unlocked: { first: "1" }, counts: { solves: 10 } },
+    }), b = new Device();
+    await a.sync(cloud); await b.sync(cloud);
+    a.save.campaign.coins = 130; a.save.campaign.items.stop = 1; a.save.freezes.n = 2; a.save.rewards = { owned: ["i1", "i2"], boxes: [{ id: "b2" }] }; a.save.achievements.counts.solves = 13;
+    b.save.campaign.coins = 60; b.save.campaign.owned.x = 4; b.save.freezes = { n: 4, days: ["20261225"] }; b.save.rewards = { owned: ["i1"], boxes: [{ id: "b1" }, { id: "b2" }, { id: "b3" }] }; b.save.achievements.counts.solves = 11;
+    await a.sync(cloud); await b.sync(cloud); await a.sync(cloud);
+    expect(a.save).toEqual(b.save);
+    expect(a.save.campaign).toMatchObject({ coins: 90, items: { stop: 1 }, owned: { x: 4 } });        // +30 and -40
+    expect(a.save.freezes).toEqual({ n: 3, days: ["20261225"] });
+    expect(a.save.rewards.boxes.map((x: any) => x.id).sort()).toEqual(["b2", "b3"]);
+    expect(a.save.rewards.owned.sort()).toEqual(["i1", "i2"]);
+    expect(a.save.achievements.counts.solves).toBe(14);
+    for (let i = 0; i < 3; i++) { await a.sync(cloud); await b.sync(cloud); }
+    expect(a.save.campaign.coins).toBe(90);                   // matching again changes nothing
+  });
+
+  it("take the account's save whole when the game has only just made its own empty one", async () => {
+    const cloud = new Cloud(), a = new Device({ campaign: { coins: 115, levels: { "paper-1": { stars: 3 } } }, rewards: { owned: ["i"], boxes: [{ id: "b" }], badges: [] } });
+    await a.sync(cloud);
+    const known = copy(a.known);
+    a.save = { campaign: { coins: 50, levels: {}, section: 0 }, rewards: { owned: [], boxes: [], badges: [] } };
+    await a.sync(cloud);
+    expect(a.save.campaign.coins).toBe(115);
+    expect(a.save.rewards.boxes).toEqual([{ id: "b" }]);
+    expect(a.known).toEqual(known);
+  });
+
+  it("add a browser that was played before signing in to the account's save", async () => {
+    const cloud = new Cloud(), a = new Device({ campaign: { coins: 70, levels: { "paper-1": { stars: 1, seconds: 90 } } } });
+    await a.sync(cloud);
+    const b = new Device({ campaign: { coins: 20, levels: { "paper-1": { stars: 3, seconds: 120 }, "paper-2": { stars: 2 } } } });
+    await b.sync(cloud);
+    expect(b.save.campaign).toEqual({ coins: 40, levels: { "paper-1": { stars: 3, seconds: 90 }, "paper-2": { stars: 2 } } });
+  });
+
+  it("keep a campaign that was started over", async () => {
+    const cloud = new Cloud(), a = new Device({ campaign: { coins: 500, levels: { "paper-1": { stars: 3 } } } }), b = new Device();
+    await a.sync(cloud); await b.sync(cloud);
+    a.save.campaign = { resets: 1 };
+    b.save.campaign.coins = 510;
+    await a.sync(cloud); await b.sync(cloud);
+    expect(b.save.campaign).toEqual({ resets: 1 });
+  });
+
+  it("leave a copy another device just saved, and match it next time", async () => {
+    const cloud = new Cloud(), a = new Device({ freezes: { n: 1, days: [] } }), b = new Device();
+    await a.sync(cloud); await b.sync(cloud);
+    a.save.freezes.n = 2; b.save.freezes.n = 4;
+    expect(await a.push(cloud)).toBe(true);
+    expect(await b.push(cloud)).toBe(false);
+    await b.sync(cloud);
+    expect(b.save.freezes.n).toBe(5);
+  });
+
+  it("change nothing here when the account can't be reached", async () => {
+    const d = new Device({ campaign: { coins: 5 } }), before = copy(d.save);
+    await expect(d.sync(new Cloud(true))).rejects.toThrow();
+    expect(d.save).toEqual(before);
+    expect(d.known.parts).toEqual({});
+  });
+
+  it("keep one leaderboard identity across devices, without posting a score twice", () => {
+    const joined = merge("identity", null, { player: "mine", board: { name: "Ada", posted: { "20261226-easy": 100 } } }, { player: "first", board: { name: "Ada L.", posted: { "20261226-hard": 200 } } }) as any;
+    expect(joined.player).toBe("first");
+    expect(joined.board.name).toBe("Ada L.");
+    expect(Object.keys(joined.board.posted).sort()).toEqual(["20261226-easy", "20261226-hard"]);
+  });
+
+  it("add up a quest's progress in the same week, and take the newer week", () => {
+    const mine = { v: 1, week: "2026-12-20", picks: ["q"], progress: { q: 2 }, sets: { q: ["a", "b"] }, done: {}, granted: {} }, theirs = { ...mine, progress: { q: 2 }, sets: { q: ["b", "c"] }, done: { z: true } };
+    expect(merge("quests", null, mine, theirs)).toMatchObject({ progress: { q: 3 }, done: { z: true } });
+    expect((merge("quests", null, mine, { ...theirs, week: "2026-12-27" }) as any).week).toBe("2026-12-27");
+  });
+
+  it("see the same save whatever order its keys are in", () => {
+    expect(hashOf({ a: 1, b: { c: [1, 2], d: undefined } })).toBe(hashOf({ b: { c: [1, 2] }, a: 1 }));
+    expect(hashOf({ a: 1 })).not.toBe(hashOf({ a: 2 }));
+  });
+});

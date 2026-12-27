@@ -3,7 +3,8 @@ import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "re
 import { create } from "zustand";
 import { age } from "../../core/age";
 import { screen } from "../../legacy/screen";
-import { check, comeBack, deleteAccount, removeForAge, drawButton, nameOf, signIn, signOut, suggestName, useAuth, wakeSession } from "./auth";
+import { check, comeBack, deleteAccount, removeForAge, drawButton, keepSaves, nameOf, signIn, signOut, suggestName, useAuth, wakeSession } from "./auth";
+import { sayIfSynced, useCloud } from "./cloud";
 import { friends } from "./FriendsCard";
 import { welcome } from "./SignedIn";
 
@@ -40,15 +41,17 @@ export function startAccount(): void {
   });
   // an answer to the age question (core/age.ts): too young for a name or an account, so what there was is deleted
   document.addEventListener("schmoll:age", () => {
-    if (age.known() === false) void removeForAge();
+    if (age.known() === false) void removeForAge(); else keepSaves();
     redraw();
     if (U.view() === "account") void friends.draw();
   });
+  document.addEventListener("schmoll:signout", () => void signOut());
   // coming back with the Back button shows the page as it was left: the button works again
   addEventListener("pageshow", e => { if (e.persisted && useAuth.getState().busy) useAuth.setState({ busy: false }); });
   addEventListener("load", async () => {
     dropUnusedId();
     drawButton();
+    sayIfSynced();
     if (age.known() === false) void removeForAge();       // (what couldn't be removed last time)
     if (await comeBack(() => void show(), user => void welcome(nameOf(user), user.email))) return;
     wakeSession();
@@ -64,12 +67,22 @@ function dropUnusedId(): void {
   if (!used) U.store.remove("player");
 }
 
+/** Where the progress is kept. It only says "saved to your account" once it has been. */
+function CloudLine() {
+  const { state, at } = useCloud();
+  const text = state === "saved" ? `Your progress is saved to your account. Last saved at ${new Date(at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}.`
+    : state === "saving" ? "Saving your progress to your account."
+      : state === "waiting" ? "Your progress is saved in this browser, and goes to your account as soon as it can be reached."
+        : "Your progress is saved in this browser.";
+  return <p className="account-line cloud-line" role="status">{text}</p>;
+}
+
 /** Shown to someone who joined before the game asked anyone's age. */
-function AgeLine() {
+function AgeLine({ signedIn = false }: { signedIn?: boolean }) {
   if (age.known() !== null) return null;
   return (
     <p className="account-line">
-      <button type="button" className="btn small" onClick={() => void age.ask()}>Confirm Your Age</button> to keep posting scores.
+      <button type="button" className="btn small" onClick={() => void age.ask()}>Confirm Your Age</button> to {signedIn ? "save your progress to your account and post scores" : "keep posting scores"}.
     </p>
   );
 }
@@ -103,10 +116,10 @@ function AccountCard() {
       <>
         <h1>{nameOf(user)}</h1>
         {user.email ? <p className="account-mail">{user.email}</p> : null}
-        <AgeLine />
+        <AgeLine signedIn />
         <NameCard />
         <LookCard name={Leaderboard.myName() || nameOf(user)} />
-        <p className="account-line">Your progress is still saved in this browser. Cloud saves aren't on yet.</p>
+        <CloudLine />
         {note}
         <div className="account-actions">
           <button type="button" className="btn primary" disabled={busy} onClick={() => void signOut()}>Sign Out</button>
@@ -125,7 +138,7 @@ function AccountCard() {
       {Leaderboard.hasName() ? <AgeLine /> : null}
       <NameCard />
       <LookCard name={Leaderboard.myName()} />
-      <p className="account-line">Signing in is optional. Every puzzle works without it.</p>
+      <p className="account-line">Signing in is optional. It keeps your progress with your account, so it's there on your other devices.</p>
       <label className="agree">
         <input type="checkbox" checked={agreed} onChange={e => agree(e.target.checked)} />
         <span>

@@ -3,16 +3,18 @@
 // "schmoll.auth", so Erase All Data removes it. See SUPABASE.md.
 import { create } from "zustand";
 import { age } from "../../core/age";
+import * as cloud from "./cloud";
 
 const KEY = "schmoll.auth";
 const VERIFIER = KEY + "-code-verifier";
 
 export interface User {
+  id?: string;
   email?: string;
   user_metadata?: { full_name?: string; name?: string };
 }
 
-interface Client {
+interface Client extends cloud.Database {
   auth: {
     onAuthStateChange(listener: (event: string, session: { user: User } | null) => void): void;
     getSession(): Promise<{ data: { session: { user: User } | null } }>;
@@ -67,6 +69,13 @@ function library(): Promise<void> {
   });
 }
 
+/** Cloud saves follow the account: on while someone who's old enough is signed in (cloud.ts). */
+export function keepSaves(): void {
+  const { user } = useAuth.getState();
+  // (not from inside the library's own callback: it holds a lock there)
+  setTimeout(() => { if (client && user?.id && age.ok()) cloud.start(client, user.id); else if (!user) cloud.stop(); }, 0);
+}
+
 export const nameOf = (user: User): string => user.user_metadata?.full_name || user.user_metadata?.name || user.email || "Player";
 
 /** "First L." from the Google account's name, in the shape the leaderboard accepts ("" when it has no usable name). */
@@ -103,10 +112,12 @@ function connect(): Promise<Client | null> {
     client.auth.onAuthStateChange((_event, session) => {
       useAuth.setState({ user: session ? session.user : null });
       drawButton();
+      keepSaves();
     });
     const { data } = await client.auth.getSession();
     useAuth.setState({ user: data.session ? data.session.user : null });
     if (data.session && age.known() === false) await removeAccount();
+    else keepSaves();
     return client;
   })().catch(err => { starting = null; throw err; });
   return starting;
@@ -134,6 +145,8 @@ export async function signIn(): Promise<void> {
 export async function signOut(): Promise<void> {
   if (!client || useAuth.getState().busy) return;
   useAuth.setState({ busy: true });
+  await Promise.race([cloud.flush(), new Promise(r => setTimeout(r, 4000))]);
+  cloud.stop();
   // this browser only; it signs out here even if Supabase can't be reached
   await client.auth.signOut({ scope: "local" }).catch(() => {});
   useAuth.setState({ user: null, busy: false, problem: "" });
@@ -142,7 +155,7 @@ export async function signOut(): Promise<void> {
 
 export async function deleteAccount(): Promise<void> {
   if (!client || useAuth.getState().busy) return;
-  const sure = await U.ask({ title: "Delete Account?", text: "Your account, your leaderboard name and scores, and your friends list are removed. Progress saved in this browser stays. This can't be undone.", yes: "Delete", no: "Cancel" });
+  const sure = await U.ask({ title: "Delete Account?", text: "Your account, your leaderboard name and scores, and your friends list are removed, and the progress saved to it. Progress saved in this browser stays. This can't be undone.", yes: "Delete", no: "Cancel" });
   if (sure) await removeAccount();
 }
 
@@ -163,6 +176,8 @@ async function removeAccount(): Promise<void> {
     useAuth.setState({ problem: "The account couldn't be deleted. Email " + U.CONTACT + " and it will be." });
     return;
   }
+  cloud.stop();                                            // (the saved copy went with the account)
+  U.store.remove("cloud");
   // the leaderboard name and scores, the friend code and the friends list go with it
   let leftOver = false;
   try { await Leaderboard.eraseAll(); } catch { leftOver = true; }
@@ -204,6 +219,6 @@ export async function comeBack(show: () => void, greet?: (user: User) => void): 
 /** Wakes the session this browser already has, once the page is quiet. */
 export function wakeSession(): void {
   if (!saved(KEY)) return;
-  const quietly = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 800));
-  quietly(() => void connect().then(drawButton).catch(() => {}));
+  const go = () => void connect().then(drawButton).catch(() => {});
+  if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 800);
 }

@@ -1,0 +1,177 @@
+// Cloud saves: once signed in, progress is kept with the account (Supabase's "saves" table, supabase/schema.sql), so a new
+// phone or a cleared browser gets it back. The browser's own copy always comes first: the game never waits for this, and
+// carries on the same when it can't be reached. What a match means is in sync.ts, and how copies are combined in merge.ts.
+//   "schmoll.cloud"  { user, parts }: the account this browser's save belongs to, and each part as it last matched
+import { create } from "zustand";
+import { age } from "../../core/age";
+import type { Part } from "./merge";
+import { PARTS } from "./merge";
+import { type Known, type Local, type Row, type Table, changed, push, sync } from "./sync";
+
+interface Reply<T> { data: T | null; error: { code?: string; message?: string } | null }
+interface Query<T> extends PromiseLike<Reply<T>> { eq(column: string, value: string): Query<T>; select(columns: string): Query<T> }
+export interface Database {
+  from(table: string): {
+    select(columns: string): Query<Row[]>;
+    insert(row: object): Query<Row[]>;
+    update(row: object): Query<Row[]>;
+    delete(): Query<Row[]>;
+  };
+}
+
+/** off: not signed in, or the account can't keep saves; saved: matched at `at`; waiting: trying again later. */
+export const useCloud = create<{ state: "off" | "saving" | "saved" | "waiting"; at: number }>(() => ({ state: "off", at: 0 }));
+
+const EVERY = 45_000;              // ms between looks for something new to send
+const AWAY = 5 * 60_000;           // ms: back after longer than this, look for what another device did
+let db: Database | null = null, user = "", timer = 0, running: Promise<void> | null = null, hiddenAt = 0, stale = false, pulled = false;
+
+const local: Local = {
+  read(part) {
+    if (part !== "identity") return U.store.get<unknown>(part, null);
+    const player = U.store.get<unknown>("player", null), board = U.store.get<Record<string, unknown>>("leaderboard", {});
+    return player || board.name ? { player, board } : null;
+  },
+};
+function put(part: Part, value: unknown): void {
+  if (part !== "identity") { U.store.set(part, value); return; }
+  const v = value as { player: unknown; board: unknown };
+  if (v.player) U.store.set("player", v.player); else U.store.remove("player");
+  U.store.set("leaderboard", v.board ?? {});
+}
+
+function table(d: Database, id: string): Table {
+  const ok = <T,>(r: Reply<T>): T => { if (r.error) throw Object.assign(new Error(r.error.message || "saves"), { code: r.error.code }); return r.data as T; };
+  return {
+    list: async () => ok(await d.from("saves").select("name,data,updated_at")),
+    async write(part, value, at) {
+      const data = { v: value };
+      if (at) return ok(await d.from("saves").update({ data }).eq("user_id", id).eq("name", part).eq("updated_at", at).select("updated_at"))[0]?.updated_at ?? null;
+      const r = await d.from("saves").insert({ user_id: id, name: part, data }).select("updated_at");
+      return r.error?.code === "23505" ? null : ok(r)[0]?.updated_at ?? null;                       // (23505: it's there already)
+    },
+  };
+}
+
+const read = (): Known | null => { const k = U.store.get<Known | null>("cloud", null); return k?.user && k.parts ? k : null; };
+/** The database doesn't have the table (schema.sql hasn't been run): saves stay in the browser, quietly. */
+const missing = (err: unknown) => ["42P01", "PGRST205", "PGRST204", "23514"].includes((err as { code?: string })?.code ?? "");
+
+// A copy from the account replaces what the running page holds in memory, so the page starts again with it. Never in the
+// middle of something: only on a screen where nothing is being played.
+const quiet = () => ["home", "account", "settings", "stats", "leaderboard", "archive"].includes(U.view()) && !document.querySelector("#overlay .results, .signed-in, #intro:not([hidden])");
+function bringDown(down: Partial<Record<Part, unknown>>, known: Known): void {
+  Game.stopSaving();
+  for (const [part, value] of Object.entries(down)) put(part as Part, value);
+  U.store.set("cloud", known);
+  try { sessionStorage.setItem("schmoll.synced", "1"); } catch { /* storage blocked */ }
+  location.reload();
+}
+
+// something is open (a puzzle, a dialog): looked at again soon, and when the screen changes
+let retry = 0;
+function later(): void {
+  stale = true;
+  clearTimeout(retry);
+  retry = window.setTimeout(() => { if (db && stale && quiet()) void run(true); else if (db && stale) later(); }, 4000);
+}
+
+async function full(): Promise<void> {
+  if (!db || !quiet()) { later(); return; }
+  const before = read();
+  let known: Known = before ?? { user, parts: {} };
+  if (known.user !== user) {
+    const lost = changed(local, known).length > 0;
+    const swap = await U.ask({ title: "Use This Account's Progress?", yes: "Use It", no: "Sign Out",
+      text: "This browser holds another account's progress. This account's progress takes its place here. " + (lost ? "Some of the other account's latest progress wasn't saved to it and would be lost." : "The other account keeps its own.") });
+    if (!swap) { document.dispatchEvent(new CustomEvent("schmoll:signout")); return; }
+    const rows = await table(db, user).list(), down: Partial<Record<Part, unknown>> = {};
+    for (const p of PARTS) { if (p === "identity") { U.store.remove("player"); U.store.remove("leaderboard"); } else U.store.remove(p); }
+    known = { user, parts: {} };
+    for (const r of rows) if ((PARTS as readonly string[]).includes(r.name)) down[r.name as Part] = r.data.v;
+    bringDown(down, known);
+    return;
+  }
+  const r = await sync(local, table(db, user), known);
+  stale = r.again;
+  if (Object.keys(r.down).length) {
+    if (!quiet()) { later(); return; }                                 // (a puzzle was opened meanwhile: later)
+    bringDown(r.down, r.known);
+    return;
+  }
+  U.store.set("cloud", r.known);
+}
+
+function run(all: boolean): Promise<void> {
+  if (running) return running;
+  if (!db || age.known() === false) return Promise.resolve();
+  const known = read();
+  if (!all && !stale && known?.user === user && !changed(local, known).length) return Promise.resolve();
+  useCloud.setState({ state: "saving" });
+  running = (async () => {
+    try {
+      if (all || stale || known?.user !== user) await full();
+      else {
+        const r = await push(local, table(db!, user), known);
+        U.store.set("cloud", r.known);
+        if (!r.clean) stale = true;
+      }
+      if (db) useCloud.setState(stale ? { state: "waiting" } : { state: "saved", at: Date.now() });
+    } catch (err) {
+      if (missing(err)) { console.warn("Cloud saves are off:", (err as Error).message); stop(); }
+      else useCloud.setState({ state: "waiting" });
+    }
+  })().finally(() => { running = null; });
+  return running;
+}
+
+/** Signed in: match now, then keep matching. */
+export function start(database: Database, id: string): void {
+  if (user === id && db) return;
+  db = database;
+  user = id;
+  clearInterval(timer);
+  timer = window.setInterval(() => void run(false), EVERY);
+  void run(true);
+  if (!pulled) {
+    pulled = true;
+    addEventListener("hashchange", () => { if (db && stale) setTimeout(() => void run(true), 600); });
+    addEventListener("online", () => void run(true));
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { hiddenAt = Date.now(); void run(false); }
+      else if (hiddenAt && Date.now() - hiddenAt > AWAY) void run(true);
+    });
+  }
+}
+
+export function stop(): void {
+  clearInterval(timer);
+  db = null;
+  user = "";
+  stale = false;
+  useCloud.setState({ state: "off" });
+}
+
+/** A last save before signing out. */
+export const flush = (): Promise<void> => (db ? run(false) : Promise.resolve());
+
+/** Erase All Data: the account's copy goes too, or it would come straight back. Throws if it couldn't be reached. */
+export async function eraseCloud(): Promise<void> {
+  if (!db) {
+    if (read() && U.store.get("auth", null)) throw new Error("Your account's copy couldn't be reached. Check your connection and try again, or sign out first.");
+    return;
+  }
+  await running;
+  const { error } = await db.from("saves").delete().eq("user_id", user);
+  if (error && !missing(error)) throw new Error("Your account's copy couldn't be erased. Check your connection and try again.");
+  stop();
+}
+
+/** Says so once after the page started again with the account's copy. */
+export function sayIfSynced(): void {
+  try {
+    if (!sessionStorage.getItem("schmoll.synced")) return;
+    sessionStorage.removeItem("schmoll.synced");
+  } catch { return; }
+  setTimeout(() => FX.toast({ icon: "☁️", kicker: "ACCOUNT", title: "Your Progress Is Here", text: "The latest from your account is on this device.", ms: 4200 }), 900);
+}

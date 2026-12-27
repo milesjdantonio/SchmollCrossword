@@ -691,7 +691,7 @@ export function startCampaign() {
         if (data.specials) keep.specials = data.specials;
         Game.stopSaving();
         U.store.set("campaign", keep);
-        U.store.remove("companions");
+        U.store.set("companions", {});
         const progress = U.store.get<Record<string, unknown>>("progress", {});
         for (const slot of Object.keys(progress)) if (slot.startsWith("campaign-") || slot.startsWith("special-")) delete progress[slot];
         U.store.set("progress", progress);
