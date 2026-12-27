@@ -17,10 +17,9 @@ function load() {
     return ctx;
 }
 
-test("every icon and banner traveller moves in its own way", () => {
+test("every icon moves in its own way", () => {
     const { a, k } = load();
     for (const x of Array.from(k.ICONS)) if (k.ICON_PLAY[x.glyph][0] === "own") assert.ok(a.svg(x.glyph), x.name);
-    for (const x of Array.from(k.BANNERS)) assert.ok(a.svg(k.BANNER_GO[x.name][0]), x.name);
 });
 
 test("each act is sound: real shapes, still at rest, transforms and opacity only, no attribute twice", () => {

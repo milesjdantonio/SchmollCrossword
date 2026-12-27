@@ -2,7 +2,7 @@
 // drawn by CSS. Run with: node --test "src/test/js/**/*.test.mjs"
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const read = path => readFileSync(new URL("../../../web/" + path, import.meta.url), "utf8");
@@ -36,7 +36,7 @@ test("at least fifty of every kind, with their own ids", () => {
 test("every banner, movement and treatment has a style, and every drawn particle an icon", () => {
     const { c, k, g } = load();
     const css = read("css/cosmetics.css");
-    for (const b of k.BANNERS) assert.ok(css.includes(".bn-" + b.style), "banner " + b.style);
+    for (const moves of Object.values(k.BANNER_ART)) for (const [how] of moves) assert.ok(css.includes(".mv-" + how), "banner " + how);
     for (const i of k.ICONS) if (i.move) assert.ok(css.includes(".pi-" + i.move), "icon " + i.move);
     for (const l of c.LETTERS) if (l.fx) assert.ok(css.includes(".lfx-" + l.fx), "letters " + l.fx);
     for (const h of c.HIGHLIGHTS) if (h.fx) assert.ok(css.includes(".hlfx-" + h.fx), "highlight " + h.fx);
@@ -64,7 +64,7 @@ test("every companion has an icon and a hideout banner", () => {
 });
 
 // the plain icons and banners: every one has an act of its own, in icons the game can draw and styles that exist
-test("every icon has an act and every banner someone crossing it", () => {
+test("every icon has an act, and every banner is a painting with something in it that moves", () => {
     const { k, g } = load();
     const css = read("css/cosmetics.css"), drawn = new Set(Array.from(g.names()));
     for (const x of Array.from(k.ICONS)) {
@@ -74,10 +74,13 @@ test("every icon has an act and every banner someone crossing it", () => {
         assert.ok(drawn.has(play[1]), `${x.name}: ${play[1]}`);
     }
     for (const x of Array.from(k.BANNERS)) {
-        const go = k.BANNER_GO[x.name];
-        assert.ok(go, x.name);
-        assert.ok(css.includes(`.go-${go[1]} .bn-go i`), x.name);
-        for (const n of [go[0], go[2]]) assert.ok(drawn.has(n), `${x.name}: ${n}`);
+        const s = x.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), parts = Array.from(k.BANNER_ART[s] || []), there = f => existsSync(new URL(`../../../web/img/bn/${s}${f}.webp`, import.meta.url));
+        assert.ok(parts.length, x.name);
+        assert.ok(there("") && there("-s"), `${x.name}: its picture`);
+        parts.forEach(([how], i) => {
+            assert.ok(new RegExp(`\\.mv-${how}[ ,)]`).test(css), `${x.name}: .mv-${how}`);
+            assert.ok(how === "sweep" || there("-" + i), `${x.name}: part ${i}`);
+        });
     }
 });
 

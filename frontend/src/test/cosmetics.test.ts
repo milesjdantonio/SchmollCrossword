@@ -47,7 +47,7 @@ const same = (a: HTMLElement, b: HTMLElement, what: string) => expect(a.outerHTM
 
 describe("cosmetics", () => {
   it("has the same lists", () => {
-    for (const name of ["TRAIL_ACTS", "SHOW_FX", "ICON_PLAY", "BANNER_GO", "ICONS", "BOSS_WORLDS", "MATE_WORLDS", "BANNERS", "LETTERS", "HIGHLIGHTS", "EFFECTS", "TRAILS"]) {
+    for (const name of ["TRAIL_ACTS", "SHOW_FX", "ICON_PLAY", "BANNER_ART", "ICONS", "BOSS_WORLDS", "MATE_WORLDS", "BANNERS", "LETTERS", "HIGHLIGHTS", "EFFECTS", "TRAILS"]) {
       expect(JSON.stringify(fresh[name]), name).toBe(JSON.stringify(old[name]));
     }
   });

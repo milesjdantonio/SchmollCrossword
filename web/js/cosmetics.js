@@ -44,20 +44,21 @@ const Cosmetics = (() => {
         swords: ["own", "sparkle", "none"], tophat: ["own", "star", "none"], magichat: ["own", "star", "none"], fleur: ["own", "sparkle", "twinkle"],
         goldMedal: ["own", "star", "none"], galaxy: ["own", "star", "twinkle"], firework: ["own", "sparkle", "none"]
     };
-    // who crosses a banner (by its name): the drawn icon, how it travels, and what it leaves behind
-    const BANNER_GO = {
-        "Daybreak": ["sun", "sunrise", "sparkle"], "Lagoon Fade": ["shell", "stay", "bubble"], "Dusk": ["moon", "sunrise", "star"], "Meadow Stripes": ["bug", "crawl", "leaf"],
-        "Pinstripe": ["tophat", "stay", "sparkle"], "Polka": ["cupcake", "stay", "candy"], "Checkmate": ["swords", "stay", "sparkle"], "Seaside": ["octopus", "peek", "bubble"],
-        "Zigzag": ["bolt", "strike", "sparkle"], "Graph Paper": ["pencil", "write", "sparkle"], "Brick Wall": ["wrench", "stay", "gear"], "Tartan": ["umbrella", "stay", "drop"],
-        "Rolling Hills": ["camel", "walk", "leaf"], "Diamonds": ["sparkle", "stay", "sparkle"], "Bubble Wrap": ["gift", "stay", "bubble"], "Sunburst": ["sun", "sunrise", "sparkle"],
-        "Mermaid Scales": ["trident", "stay", "bubble"], "Candy Cane": ["candy", "roll", "sparkle"], "Mountain Range": ["plane", "fly", "cloud"], "Crossword": ["owl", "peek", "star"],
-        "Honeycomb": ["honey", "stay", "sparkle"], "Circuit Board": ["robotArm", "stay", "gear"], "Gumdrops": ["lolly", "stay", "candy"], "Argyle": ["book", "stay", "page"],
-        "Retro Rings": ["target", "stay", "sparkle"], "Snowfall": ["snowman", "peek", "snowflake"], "Rising Bubbles": ["octopus", "rise", "bubble"], "Starfield": ["rocket", "rise", "star"],
-        "Drifting Clouds": ["kite", "soar", "cloud"], "Petal Breeze": ["dove", "flyleft", "heartWhite"], "Barber Pole": ["die", "roll", "sparkle"], "Ocean Tide": ["shell", "stay", "drop"],
-        "Fireflies": ["owl", "peek", "sparkle"], "Rainy Night": ["umbrella", "stay", "drop"], "Confetti Fall": ["firecracker", "stay", "confetti"], "Aurora": ["shooting", "streak", "sparkle"],
-        "Rising Embers": ["skull", "stay", "flame"], "Neon Grid": ["glitchling", "march", "symbols"], "Falling Code": ["gear", "stay", "symbols"], "Lava Flow": ["volcano", "stay", "flame"],
-        "Golden Shimmer": ["trophy", "stay", "star"], "Disco Floor": ["note", "bounce", "note"], "Comet Pass": ["planet", "drift", "star"], "Rainbow Flow": ["rainbow", "stay", "sparkle"],
-        "Holographic": ["sparkle", "stay", "star"], "Deep Nebula": ["planet", "drift", "star"], "Thunderstorm": ["cloud", "drift", "bolt"]
+    // the banners are paintings (img/bn/<name>.webp). What moves in each one, as it plays: how (cosmetics.css .mv-…), the
+    // seconds it takes, how far in it starts, and the point it turns round
+    const BANNER_ART = {
+        "lava-flow": [["pulse", 3.2], ["pulse", 3.2, -1.6], ["rise", 7]], "rainy-night": [["fall-r", 0.95], ["fall-r", 0.6], ["flicker", 5]], "pinstripe": [["sweep", 5]], "polka": [["sweep", 5]],
+        "checkmate": [["sweep", 6]], "zigzag": [["sweep", 6]], "argyle": [["sweep", 6]], "candy-cane": [["fall", 9], ["sweep", 5]],
+        "crossword": [["pulse", 2.6]], "honeycomb": [["bob", 2.4]], "circuit-board": [["pulse", 1.8], ["pulse", 1.8, -0.9]], "gumdrops": [["pulse", 2.4], ["pulse", 2.4, -1.2]],
+        "tartan": [["sweep", 5.5]], "brick-wall": [["flicker", 5]], "bubble-wrap": [["sweep", 5]], "diamonds": [["pulse", 2.2], ["pulse", 2.2, -1.1]],
+        "mermaid-scales": [["sweep", 4.5]], "retro-rings": [["sweep", 6]], "barber-pole": [["slide", 14], ["still", 1]], "golden-shimmer": [["pulse", 1.9], ["pulse", 1.9, -0.95], ["sweep", 4]],
+        "holographic": [["slide", 9], ["sweep", 3.4]], "rainbow-flow": [["pulse", 2], ["slide", 7], ["sweep", 4.4]], "daybreak": [["pulse", 4]], "lagoon-fade": [["sway", 5]],
+        "dusk": [["pulse", 3]], "meadow-stripes": [["sweep", 6]], "seaside": [["sway", 4.2]], "graph-paper": [["write", 3]],
+        "rolling-hills": [["spin", 9, 0, "73.2% 37.1%"]], "sunburst": [["pulse", 3]], "mountain-range": [["slide", 38]], "snowfall": [["fall", 11], ["fall", 6]],
+        "rising-bubbles": [["rise", 9], ["rise", 5.6]], "starfield": [["pulse", 2.6], ["pulse", 2.6, -1.3]], "drifting-clouds": [["slide", 44], ["slide", 26]], "petal-breeze": [["fall-l", 12], ["fall-l", 7.5]],
+        "ocean-tide": [["slide", 15], ["slider", 11]], "fireflies": [["wander", 6], ["wander", 7.5, -2.5], ["wander", 9, -5]], "confetti-fall": [["fall", 9], ["fall", 5.4]], "aurora": [["pulse", 6], ["pulse", 6, -3]],
+        "rising-embers": [["rise", 8], ["rise", 5], ["flicker", 2.4]], "neon-grid": [["pulse", 1.6], ["pulse", 1.6, -0.8]], "falling-code": [["fall", 5], ["fall", 3.2]], "disco-floor": [["blink", 1.2], ["blink", 1.2, -0.6], ["pulse", 1.4]],
+        "comet-pass": [["pulse", 2.8], ["pulse", 2.2, -1], ["shoot", 6]], "deep-nebula": [["drift", 14], ["pulse", 2.6]], "thunderstorm": [["fall-r", 0.7], ["flash", 5]]
     };
     // every boss, as an icon that attacks (boss-looks.js); the secret worlds' show only once you've found them
     const BOSS_WORLDS = [["paper", "e"], ["garden", "e"], ["squirrel", "e"], ["candy", "e"], ["ocean", "e"], ["snow", "e"], ["rain", "e"], ["sky", "e"], ["desert", "e"], ["carnival", "e"],
@@ -113,17 +114,16 @@ const Cosmetics = (() => {
         ["Thunderstorm", "storm", "#2a2e48", "#0a0c18", "#e8f0ff", "l"]
     ].map(([name, style, a, b, c, r]) => ({ name, style, a, b, c, r }));
 
-    // the quick crossings leave copies of what they drop behind them
-    const TRAILED = ["swoop", "roll", "bounce", "rise", "fly", "flyleft", "streak"];
+    // a small picture for a tile; the whole painting and its moving parts are fetched only once it plays
+    const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     function banner(item, { live = false } = {}) {
         if (!item || !item.id) return U.el("span", { class: "bn bn-none", "aria-hidden": "true" });
         if (item.boss) { const el = BossLooks.banner(item.boss, item.rarity); el.classList.toggle("live", live); return el; }
         if (item.mate) { const el = MateLooks.banner(item.mate, item.rarity); el.classList.toggle("live", live); return el; }
-        const [who, travel, trail] = BANNER_GO[item.name] || ["sparkle", "sail", "sparkle"], art = Glyph.svg(trail);
-        return U.el("span", { class: `bn bn-${item.style} r-${item.rarity} go-${travel}${live ? " live" : ""}`, "aria-hidden": "true", "data-bit": who, style: { "--a": item.a, "--b": item.b, "--c": item.c } },
-            U.el("i", { class: "bn-1" }), U.el("i", { class: "bn-2" }),
-            U.el("span", { class: "bn-go" }, ...(TRAILED.includes(travel) ? [3, 2, 1] : []).map(i => U.el("i", { class: "bn-tail", style: { "--i": i }, html: art })), U.el("i", { class: "bn-who", html: moving(who) })),
-            U.el("span", { class: "bn-bits" }, ...Array.from({ length: 5 }, (_, i) => U.el("i", { style: { "--i": i }, html: art }))));
+        const s = slug(item.name), pic = (n) => `url("/img/bn/${s}${n}.webp")`;
+        return U.el("span", { class: `bn bn-art r-${item.rarity}${live ? " live" : ""}`, "aria-hidden": "true", "data-bit": "sparkle", style: { "--a": item.a, "--tile": pic("-s"), "--whole": pic("") } },
+            U.el("span", { class: "bn-w" }, U.el("i", { class: "bn-p" }), U.el("i", { class: "bn-q" }), ...(BANNER_ART[s] || []).map(([how, time, from, at], i) =>
+                U.el("i", { class: "bn-l mv-" + how, style: { "--pic": how === "sweep" ? "none" : pic("-" + i), "--t": time + "s", "--d": (from || 0) + "s", "--at": at || "50% 50%" } }))));
     }
 
     // ---- pressing and pointing, for every icon and banner ----
@@ -321,5 +321,5 @@ const Cosmetics = (() => {
         ["Moonlet", "l", "orbit", icon1("🌙")], ["Bolt From Above", "l", "zap", icon1("⚡")]
     ];
 
-    return { TRAIL_ACTS, SHOW_FX, ICON_PLAY, BANNER_GO, burst, follow, ICONS, BOSS_WORLDS, MATE_WORLDS, BANNERS, LETTERS, HIGHLIGHTS, EFFECTS, TRAILS, icon, banner };
+    return { TRAIL_ACTS, SHOW_FX, ICON_PLAY, BANNER_ART, burst, follow, ICONS, BOSS_WORLDS, MATE_WORLDS, BANNERS, LETTERS, HIGHLIGHTS, EFFECTS, TRAILS, icon, banner };
 })();

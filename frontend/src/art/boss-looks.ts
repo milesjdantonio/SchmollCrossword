@@ -330,6 +330,7 @@ export const BossLooks = (() => {
         const stage = U.el("span", { class: "bl-stage" });
         const boss = actor(world, Bosses.box(world, 3));
         boss.classList.add("bn-boss");
+        if (!secret) el.style.setProperty("--back", `url("/img/bn/lair-${world}.webp")`);      // (its own lair, painted)
         if (s && !secret) {
             el.style.setProperty("--y", s.y + "%");
             el.classList.add("th-" + s.throw, "hit-" + s.hit);
