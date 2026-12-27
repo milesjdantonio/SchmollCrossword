@@ -103,7 +103,8 @@ src/test/js/                     tests for the game's own scripts (node --test)
 Made by Miles D'Antonio. The music composed for the game was composed by Claude, an AI model by Anthropic.
 
 - **Code, art, animations, story and characters:** © 2026 Miles D'Antonio, all rights reserved. You're welcome to read the
-  code and play the game, but not to republish it or build on it without permission: see [LICENSE](LICENSE).
+  code and play the game, but not to republish it or build on it without permission: see [LICENSE](LICENSE). It's no longer under the MIT
+  License; only copies that were published with that license keep it.
 - **Word lists, puzzles and clues:** [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), because
   the answer list is adapted from [Spread the Word(list)](https://www.spreadthewordlist.com/) by Brooke Husic and
   Enrique Henestroza Anguiano. It is also built from [SCOWL](http://wordlist.aspell.net/) by Kevin Atkinson

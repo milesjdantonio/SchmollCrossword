@@ -3,7 +3,8 @@
 Schmoll Crossword mixes code, data and media under different licenses. This file lists which license
 applies to which files. Anything not listed below (the code, art, animations, story and characters) is
 © 2026 Miles D'Antonio, **all rights reserved**, under the terms in [LICENSE](LICENSE): you can read it and play the
-game, but not republish it or build on it without permission.
+game, but not republish it or build on it without permission. It's no longer under the MIT License; only copies that were
+published with that license keep it.
 
 ## CC BY-NC-SA 4.0: the word lists and everything built from them
 

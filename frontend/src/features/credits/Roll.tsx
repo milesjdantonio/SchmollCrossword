@@ -107,7 +107,7 @@ export function Roll({ data }: { data: MusicData }) {
         <Note>All under the SIL Open Font License, served from this site.</Note>
       </Section>
       <Section title="Licenses">
-        <Note>{"Code, art and animations: © 2026 Miles D'Antonio, all rights reserved. "}<Link text="Source on GitHub" href="https://github.com/milesjdantonio/SchmollCrossword" />{"."}</Note>
+        <Note>{"Code, art and animations: © 2026 Miles D'Antonio, all rights reserved. No longer under the MIT License. "}<Link text="Source on GitHub" href="https://github.com/milesjdantonio/SchmollCrossword" />{"."}</Note>
         <Note>{"Word lists, puzzles and clues: "}{nc}{". Fonts: SIL Open Font License."}</Note>
         <Note>
           {"Music and sound effects: public domain (CC0 1.0), except the songs marked above with their license: "}

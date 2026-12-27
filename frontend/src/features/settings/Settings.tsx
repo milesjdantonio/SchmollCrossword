@@ -172,7 +172,7 @@ function SettingsForm({ values }: { values: Values | null }) {
           <p><b>Schmoll Crossword</b> is free, with no ads. Five new puzzles every day: Easy, Medium, Hard, a bigger Challenge and a Boss.</p>
           <dl className="credits">
             <dt>Code</dt>
-            <dd>{"© Miles D'Antonio. All rights reserved. The code is public to read, not to republish or reuse. "}
+            <dd>{"© Miles D'Antonio. All rights reserved. The code is public to read, not to republish or reuse. It's no longer under the MIT License. "}
               <Out href="https://github.com/milesjdantonio/SchmollCrossword">Source code on GitHub</Out></dd>
             <dt>Word list</dt>
             <dd>{"Built from "}<Out href="http://wordlist.aspell.net/">SCOWL</Out>{" by Kevin Atkinson and "}

@@ -32,6 +32,7 @@ const Changelog = (() => {
                 { title: "Contact and Privacy", changes: [
                     "A Contact page: send a message without an account, or copy the email address",
                     "Clearer Privacy and Terms pages. A player ID is only made when you join something that needs one",
+                    "The game's license changed: its code and art are all rights reserved, and no longer under the MIT License",
                     "Players are asked their age before using a name, signing in or sending a message",
                     "Visits are counted without cookies and without saving who you are"
                 ] }
