@@ -134,6 +134,9 @@ services:
       - path: /preview.png
         name: Cache-Control
         value: no-cache
+      - path: /preview.jpg
+        name: Cache-Control
+        value: no-cache
       - path: /favicon.ico
         name: Cache-Control
         value: no-cache

@@ -8,6 +8,21 @@ const web = resolve(__dirname, "../../../web");
 const original = readFileSync(resolve(web, "index.html"), "utf8");
 const scripts = (html: string) => [...html.matchAll(/<script (?:type="module" |defer )?src="([^"]+)"/g)].map(m => m[1]!);
 
+describe("the link preview", () => {
+  const meta = (key: string) => original.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`))?.[1] ?? "";
+
+  it("points at a picture that ships with the site, light enough for messaging apps", () => {
+    const file = resolve(web, meta("og:image").replace("https://www.schmollcrossword.com/", ""));
+    expect(existsSync(file)).toBe(true);
+    expect(readFileSync(file).length).toBeLessThan(300_000);
+  });
+
+  it("says the same thing everywhere it's shown", () => {
+    for (const key of ["title", "description", "image"]) expect(meta(`twitter:${key}`)).toBe(meta(`og:${key}`));
+    expect(meta("og:title")).not.toBe("");
+  });
+});
+
 describe("the new app's page", () => {
   const page = rewritePage(original, { entry: "js/islands.js", css: "css/site.css" });
 
