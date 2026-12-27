@@ -226,3 +226,8 @@ The Junkala packs' songs (2026-12-04, the user's picks) loop whole, from their f
   level-overdrive-2.mp3    Space Synth Wave                             Pro Sensory                space-synth-wave
   level-overdrive-3.mp3    Charge!                                      Centurion_of_war           charge
   level-overdrive-4.mp3    Hard Boss Battle 1                           MintoDog                   hard-boss-battle-1
+
+Short clips for the volume previews (8 seconds, cut from songs listed above):
+  preview-boss.mp3         from paper.mp3
+  preview-level.mp3        from level-garden-1.mp3
+  preview-story.mp3        from story.mp3

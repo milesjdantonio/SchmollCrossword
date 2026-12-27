@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { homeScreen } from "./Home";
 
-document.body.innerHTML = `<h1><span id="greeting"></span><span id="hello-fact"></span></h1><p id="today-date"></p><p id="daily-status" hidden></p><p id="countdown"></p><div id="home-streak"></div><div id="home-week"></div><div id="home-ach"></div>`;
+document.body.innerHTML = `<h1><span id="greeting"></span><span id="hello-fact"></span></h1><p id="today-date"></p><p id="daily-status" hidden></p><p id="countdown"></p><div id="home-streak"></div><div id="home-freeze"></div><div id="home-week"></div><div id="home-ach"></div>`;
 const html = (id: string) => document.getElementById(id)!.innerHTML;
 
 describe("Home's parts", () => {

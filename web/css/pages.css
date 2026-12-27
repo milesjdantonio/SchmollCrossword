@@ -110,8 +110,28 @@
 .sf-num { font: 400 2rem var(--font-body); line-height: 1; font-variant-numeric: tabular-nums; }
 .sf-label { font-weight: 700; }
 .sf-best { margin-left: auto; color: var(--muted); font-size: .9rem; font-weight: 600; }
-.sf-ice { align-self: center; padding: 3px 10px; border-radius: 999px; background: #d9f0ff; color: #14507f; font-size: .82rem; font-weight: 800; white-space: nowrap; }
-.sf-ice i { margin-right: 5px; font-style: normal; }
+/* streak freezes: a button with how many and whether they're on; it opens their card (features/home/freezes.ts) */
+.sf-ice { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px; border: 1.5px solid #a9d8f5; border-radius: 12px; background: #d9f0ff; color: #14507f; font: 700 .9rem var(--font-body); text-align: left; cursor: pointer; }
+.sf-ice:hover { background: #c6e8ff; }
+.sf-ice:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sf-ice i { font-style: normal; font-size: 1.15rem; line-height: 1; }
+.sf-ice b { font-weight: 800; }
+.sf-ice span { font-size: .84rem; }
+#home-freeze .sf-ice { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; }
+#home-freeze .sf-ice i { grid-row: 1 / 3; font-size: 1.7rem; }
+.sf-ice.none { border-color: var(--line); background: transparent; color: inherit; }
+.sf-ice.now { border-color: #14507f; background: #14507f; color: #fff; }
+#home-freeze { margin-top: 12px; }
+#home-freeze .sf-ice { width: 100%; }
+.st-streak .sf-ice { margin-top: 10px; min-height: 36px; padding: 4px 12px; font-size: .84rem; }
+.fz-card { text-align: center; }
+.fz-count { position: relative; display: grid; place-items: center; width: 104px; height: 104px; margin: 0 auto 12px; border-radius: 28px; background: linear-gradient(#e9f7ff, #bfe4fb); color: #14507f; }
+.fz-count i { grid-area: 1 / 1; font-style: normal; font-size: 84px; line-height: 1; opacity: .28; }
+.fz-count b { grid-area: 1 / 1; font: 800 2.9rem/1 var(--font-body); font-variant-numeric: tabular-nums; }
+.fz-count.none { filter: grayscale(1); opacity: .7; }
+.fz-use { width: 100%; margin-bottom: 14px; }
+.fz-auto { justify-content: center; min-height: 44px; }
+.fz-more { margin: 8px 0 18px; color: var(--muted); font-size: .9rem; font-weight: 600; }
 .streak-card .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; margin: 16px 0 18px; border: 2px solid var(--grid); border-radius: var(--cell-radius); background: var(--grid); }
 .streak-card .wk-day { position: relative; display: block; }
 .streak-card .wk-day + .wk-day { border-left: 2px solid var(--grid); }

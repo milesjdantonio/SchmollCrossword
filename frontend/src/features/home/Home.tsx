@@ -5,6 +5,7 @@ import { screen } from "../../legacy/screen";
 
 const countdown = screen("countdown");
 const streak = screen("home-streak");
+const freezes = screen("home-freeze");
 const week = screen("home-week");
 const achievements = screen("home-ach");
 const lines = {
@@ -24,14 +25,23 @@ export const homeScreen = {
   countdown(left: string): void {
     countdown(<>New Puzzles in <b>{left}</b></>);
   },
-  streak({ current, best, freezes = 0 }: { current: number; best: number; freezes?: number }): void {
+  streak({ current, best }: { current: number; best: number }): void {
     streak(
       <>
         <b className="sf-num">{String(current)}</b>
         <span className="sf-label">Day Streak</span>
-        {freezes ? <span className="sf-ice" title="Each one saves your streak if you miss a day"><i aria-hidden="true">❄</i>{`${freezes} ${freezes === 1 ? "Freeze" : "Freezes"}`}</span> : null}
         <span className="sf-best">{`Best ${best}`}</span>
       </>,
+    );
+  },
+  /** The streak freezes: how many, whether they're on, and (when a streak is waiting for one) the way to use it. */
+  freezes({ n, on, save, open }: { n: number; on: boolean; save: number; open: () => void }): void {
+    freezes(
+      <button type="button" className={"sf-ice" + (n ? "" : " none") + (save ? " now" : "")} onClick={open} aria-haspopup="dialog">
+        <i aria-hidden="true">❄</i>
+        <b>{n === 1 ? "1 Streak Freeze" : `${n || "No"} Streak Freezes`}</b>
+        <span>{save ? `Save Your ${save}-Day Streak` : !n ? "Get One" : on ? "Protecting Your Streak" : "Off"}</span>
+      </button>,
     );
   },
   week(days: WeekDay[]): void {

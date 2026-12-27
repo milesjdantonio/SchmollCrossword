@@ -43,6 +43,7 @@ describe("joining the slot scripts", () => {
   // the whole app, started line by line, with a checkpoint after each as between separate scripts
   it("ends a file after every start that queues follow-up work", async () => {
     const g = globalThis as any;
+    vi.stubGlobal("setInterval", () => 0);   // (the page's clocks would tick on after the test has ended)
     document.body.innerHTML = page.slice(page.indexOf("<body"), page.lastIndexOf("</body>")).replace(/<body[^>]*>/, "").replace(/<script[\s\S]*?<\/script>/g, "");
     // anything that answers later in a browser (the network, fonts, frames) never answers here
     const never = () => new Promise(() => {});

@@ -702,6 +702,8 @@ export function startFx() {
     // stayOn: the screen it belongs to ("campaign"...); leaving that screen (the Back button) skips it, so it can't
     // keep playing over the next page and hold that page's clock
     let playing = 0;
+    // (the speaker button and its sliders, over a scene: using them, or closing them, doesn't skip it)
+    const onSound = (e?: Event) => !!e && (!!document.querySelector(".snd-float") || !!(e.target as Element)?.closest?.(".snd-btn"));
     function cinematic(run, { stayOn }: any = {}) {
         return new Promise(resolve => {
             const timers = [], cleanups = [];
@@ -713,15 +715,15 @@ export function startFx() {
                 // like setTimeout, but nothing happens if the cinematic was skipped (so no stray sounds after a skip)
                 later: (fn, ms: number) => { const id = setTimeout(() => { if (!c.skipped) fn(); }, ms); timers.push([id, () => {}]); }
             };
-            const skip = () => {
-                if (finished || c.skipped) return;
+            const skip = (e?: Event) => {
+                if (finished || c.skipped || onSound(e)) return;
                 c.skipped = true;
                 for (const [id, r] of timers) { clearTimeout(id); r(); }
                 parts = [];
                 // what was already playing or queued stops with it
                 if (typeof Sound !== "undefined" && Sound.hush) Sound.hush();
             };
-            const onKey = e => { if (!e.ctrlKey && !e.metaKey && !e.altKey) skip(); };
+            const onKey = e => { if (!e.ctrlKey && !e.metaKey && !e.altKey) skip(e); };
             const onLeave = () => { if (U.view() !== stayOn) skip(); };
             if (stayOn) addEventListener("hashchange", onLeave);
             const armId = setTimeout(() => {

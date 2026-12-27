@@ -766,11 +766,14 @@ const Settings = (() => {
         sound: true,            // all sound on or off: the mute button by Master Volume (sound effects are made in code, see sound.js)
         volume: 0.8,            // Master Volume: everything (80% is full loudness; above that is louder still, see masterGainOf)
         levelMusicVolume: 1,    // each campaign level's own chill song (audio/music/level-<world>-<n>.mp3), and the credits
-        bossMusicVolume: 1,     // boss fights, the story, winning and losing (also the slider in every boss fight); 0 = off
-        fxVolume: 1,            // All Effects
-        bossFxVolume: 1,        // Boss Fight Effects: the bosses' moves and your abilities, on top of All Effects
-        typingSounds: true,     // typing, erasing and moving on the board
-        clickSounds: true,      // buttons, menus and switches
+        bossMusicVolume: 1,     // boss fights (also the slider in every boss fight); 0 = off
+        storyMusicVolume: 1,    // the story's scenes, winning and losing
+        bossFxVolume: 1,        // Boss Attacks: the bosses' moves and ultimates
+        abilityVolume: 1,       // Your Abilities
+        fxVolume: 1,            // Game Effects: every other sound
+        typingVolume: 1,        // Typing: letters, erasing and moving on the board
+        clickVolume: 1,         // Menu Clicks: buttons, menus and switches
+        freezeAuto: true,       // streak freezes are used by themselves when a day is missed (game/freezes.ts)
         zoom: 1,                // Zoom: 0.6-1.4, smaller = more fits on screen, bigger = easier to read (applyZoom in app.js)
         intro: false,           // play the start-up intro on every visit (it always plays the very first time)
         lessFlash: false,       // Reduce Flashing: no full-screen flashes, lightning or flicker
@@ -819,12 +822,11 @@ const Settings = (() => {
     // Old sound settings (one Music Volume with Level Music and Boss Music switches, straight-line volumes) become the
     // new sliders at the same loudness; a switched-off music is a slider at 0.
     function migrate(v, raw) {
-        if (raw.soundV === 3 || !["volume", "musicVolume", "fxVolume", "bossFxVolume", "bossMusic", "levelMusic"].some(k => k in raw)) { v.soundV = 3; return v; }
+        if (raw.soundV === 4 || !["volume", "musicVolume", "fxVolume", "bossFxVolume", "bossMusic", "levelMusic", "typingSounds", "clickSounds"].some(k => k in raw)) { v.soundV = 4; return v; }
+        if (raw.soundV === 3) return split(v, raw);
         if (raw.soundV === 2) {                      // the sliders are right; only Master Volume moves to its new curve
             v.volume = masterPosOf(typeof raw.volume === "number" ? raw.volume : 0.96);
-            v.soundV = 3;
-            U.saveRaw(KEY, JSON.stringify(v));
-            return v;
+            return split(v, raw);
         }
         const lin = (k, d) => (typeof raw[k] === "number" ? raw[k] : d);
         v.volume = masterPosOf(posOf(lin("volume", 0.8)));
@@ -834,7 +836,18 @@ const Settings = (() => {
         v.levelMusicVolume = raw.levelMusic === false ? 0 : music;
         v.bossMusicVolume = raw.bossMusic === false ? 0 : music;
         delete v.musicVolume; delete v.bossMusic; delete v.levelMusic;
-        v.soundV = 3;
+        return split(v, raw);
+    }
+    // Boss Fight Effects used to sit under All Effects and cover your abilities too, typing and clicks were switches, and the story
+    // was on Boss Music. Each has a slider of its own now, as loud as it was.
+    function split(v, raw) {
+        const fx = v.fxVolume, boss = v.bossFxVolume;
+        v.bossFxVolume = v.abilityVolume = fx > 0 && boss > 0 ? Math.max(0.01, Math.round((fx + boss - 1) * 100) / 100) : 0;
+        v.typingVolume = raw.typingSounds === false ? 0 : fx;
+        v.clickVolume = raw.clickSounds === false ? 0 : fx;
+        v.storyMusicVolume = v.bossMusicVolume;
+        delete v.typingSounds; delete v.clickSounds;
+        v.soundV = 4;
         U.saveRaw(KEY, JSON.stringify(v));
         return v;
     }

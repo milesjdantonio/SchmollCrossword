@@ -19,11 +19,17 @@ export interface Release {
 
 const RELEASES: Release[] = [
   {
-    name: "Same Everywhere", version: "v0.9.4", date: null, small: true, changes: [
+    name: "Bug Fix", version: "v0.9.4", date: "2026-12-26", small: true, changes: [
       "Your world, light or dark mode, sound levels, keyboard shortcuts and other settings follow your account to every device",
       "Friends, friend challenges, Builder puzzles and the Neon Arcade high score follow you too",
       "Zoom and Performance stay separate on each device, to suit its screen and speed",
       "Coming back to the game after a minute away brings in what you did on another device",
+      "A play button beside every volume slider, so you can hear it before you leave it there, music included",
+      "Separate sliders for Boss Attacks, Your Abilities, Story Music, Typing and Menu Clicks",
+      "A speaker button wherever you hear something: puzzles, boss fights, the campaign, story scenes and the credits. It shows the sliders for that place",
+      "New players set their sound before the game starts",
+      "Streak Freezes have their own button on Home's streak card and on Stats: see how many you have, use one, or switch them on and off",
+      "Everyone gets two Streak Freezes to start with, and General Boxes hold them about twice as often",
     ],
   },
   {

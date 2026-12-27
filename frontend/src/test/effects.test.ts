@@ -96,7 +96,7 @@ function stubs(): Record<string, unknown> {
   const cell = (r: number, c: number) => cells()[r * 5 + c] ?? null;
   return {
     Settings: deep("Settings", { get: (k: string) => settings[k], on: () => {}, gain: () => 1, set: (k: string, v: unknown) => { settings[k] = v; } }),
-    Sound: deep("Sound", { midi: (n: number) => 440 * 2 ** ((n - 69) / 12), bossMusicOn: false, now: () => now / 1000, musicPlaying: null }),
+    Sound: deep("Sound", { midi: (n: number) => 440 * 2 ** ((n - 69) / 12), bossMusicOn: false, storyMusicOn: false, now: () => now / 1000, musicPlaying: null }),
     Bus: { on: (n: string, f: (x: unknown) => void) => { (listeners[n] ??= []).push(f); }, emit: (n: string, x: unknown) => { log("Bus.emit", [n]); (listeners[n] ?? []).forEach(f => f(x)); } },
     Game: deep("Game", {
       cellEl: cell,

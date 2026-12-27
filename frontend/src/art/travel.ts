@@ -2255,6 +2255,7 @@ export const Travel = (() => {
         outlineGlows(el.querySelector(".tv-svg"));
         document.getElementById("overlay").appendChild(el);
         U.frames.screen(el);
+        (globalThis as any).SoundMenu?.scene(el, "scene");
         const cv = el.querySelector("canvas"), card = el.querySelector(".tv-card"), cap = el.querySelector(".tv-cap");
         const k: any = {};
         el.querySelectorAll("[data-k]").forEach(n => { if (n.dataset.k) k[n.dataset.k] = n; });

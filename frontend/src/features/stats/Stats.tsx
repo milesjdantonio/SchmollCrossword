@@ -1,6 +1,7 @@
 // The Stats screen: a player card (your hero, streak, points and rank) over five tabs. Everything comes from what
 // this browser has saved; only the leaderboard tabs ask the server. Looks come from web/css/stats.css.
 import * as freezes from "../../game/freezes";
+import { openFreezes } from "../home/freezes";
 import { formatDate } from "../../core/dates";
 import { type KeyboardEvent, memo, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -155,8 +156,11 @@ const PlayerCard = memo(function PlayerCard({ d }: { d: PageData }) {
           <Count className="st-flame-n" value={d.streaks.current} delay={60} />
         </div>
         <div>
-          <small>{`Day Streak · Best ${d.streaks.best}${ice ? ` · ${ice} ${ice === 1 ? "Freeze" : "Freezes"}` : ""}`}</small>
+          <small>{`Day Streak · Best ${d.streaks.best}`}</small>
           <div className="st-week">{week}</div>
+          <button type="button" className={"sf-ice" + (ice ? "" : " none")} aria-haspopup="dialog" onClick={() => openFreezes(draw)}>
+            <i aria-hidden="true">❄</i><b>{ice === 1 ? "1 Streak Freeze" : `${ice || "No"} Streak Freezes`}</b>
+          </button>
         </div>
       </div>
       <div className="st-score">

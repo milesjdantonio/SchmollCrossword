@@ -1228,7 +1228,7 @@ const HowTo = (() => {
             }
         },
         {
-            title: "Sound", len: 11800, text: "The speaker at the top opens every sound option. Master Volume changes everything, and its button mutes it all. Level Music and Boss Music each have a slider: all the way down turns that music off. Effects has All Effects, the bosses' attacks and your abilities, and switches for typing and clicks. Settings has the same ones, and in a level or a boss fight a slider changes its music.",
+            title: "Sound", len: 11800, text: "The speaker at the top opens every sound option, and each one has a play button so you can hear it. Master Volume changes everything, and its button mutes it all. Music, boss attacks, your abilities, typing and menu clicks each have a slider: all the way down turns that sound off. The speaker in a puzzle, a boss fight or a story scene shows the ones you hear there.",
             async demo(s) {
                 const tools = s.add("ht-tools", { x: 452, y: 14 });
                 s.add("ht-tool", { text: "?" }, tools); s.add("ht-tool", { text: Worlds.current.icon || "🌍" }, tools);
@@ -1236,7 +1236,6 @@ const HowTo = (() => {
                 const menu = s.add("ht-sound", { x: 330, y: 54, w: 280 });
                 menu.style.opacity = "0";
                 const rows = {};
-                const sw = (key, label, on = true) => { const r = s.add("ht-srow2", {}, menu); r.append(U.el("i", { class: "ht-switch" + (on ? " on" : "") }), U.el("span", { text: label })); rows[key] = r; return r; };
                 const sl = (key, label, v) => {
                     const r = s.add("ht-slider", {}, menu);
                     const out = U.el("b", { text: v + "%" }), track = U.el("i", { class: "ht-track" }), fill = U.el("i", { class: "ht-tfill" }), knob = U.el("i", { class: "ht-knob" });
@@ -1247,10 +1246,10 @@ const HowTo = (() => {
                     rows[key] = { r, set, knob, v };
                     return r;
                 };
-                // (the same layout as the real menu: Master, then Music and Effects)
+                // (laid out like the real menu, with a few of its sliders)
                 sl("master", "Master Volume", 96);
                 s.add("ht-shead", { text: "Music" }, menu); sl("level", "Level Music", 100); sl("bossm", "Boss Music", 100);
-                s.add("ht-shead", { text: "Effects" }, menu); sl("fx", "All Effects", 100); sl("boss", "Boss Fight Effects", 100); sw("typing", "Typing Sounds"); sw("clicks", "Click Sounds");
+                s.add("ht-shead", { text: "Boss Fights" }, menu); sl("boss", "Boss Attacks", 100); sl("ability", "Your Abilities", 100); sl("typing", "Typing", 100);
                 const drag = async (key, from, to, ms) => {
                     const row = rows[key];
                     await s.cursor.to(row.knob);
@@ -1275,9 +1274,8 @@ const HowTo = (() => {
                 s.sub("The bosses' attacks and your abilities have their own");
                 await drag("boss", 100, 65, 800);
                 await s.wait(700);
-                s.sub("Typing and clicks can go quiet on their own");
-                await s.cursor.click(rows.typing.querySelector(".ht-switch"));
-                rows.typing.querySelector(".ht-switch").classList.remove("on");
+                s.sub("Typing can go quiet on its own");
+                await drag("typing", 100, 0, 900);
                 await s.wait(1600);
                 s.cursor.hide();
             }

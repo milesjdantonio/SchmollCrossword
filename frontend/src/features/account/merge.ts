@@ -40,7 +40,7 @@ export function keepOf(part: Part, value: unknown): unknown {
   const v = obj(value);
   if (part === "campaign") return { coins: num(v.coins), items: obj(v.items), owned: obj(v.owned), bought: num(v.bought), spent: num(v.spent) };
   if (part === "rewards") return { boxes: arr(v.boxes).map(b => b.id) };
-  if (part === "freezes") return { n: num(v.n) };
+  if (part === "freezes") return { n: num(v.n), gift: num(v.gift) };
   if (part === "achievements") return { counts: obj(v.counts) };
   if (part === "settings") return value;
   return null;
@@ -152,7 +152,11 @@ export function merge(part: Part, base: unknown, mineRaw: unknown, theirsRaw: un
     }
     case "quests": return quests(mine, theirs, "week");
     case "dayquests": return quests(mine, theirs, "day");
-    case "freezes": return { n: count(b.n, mine.n, theirs.n), days: union(theirs.days, mine.days).sort() };
+    case "freezes": {
+      // (the freezes everyone starts with count once, even when both devices gave them)
+      const twice = !b.gift && mine.gift && theirs.gift ? num(mine.gift) : 0, gift = Math.max(num(mine.gift), num(theirs.gift));
+      return { n: Math.max(0, count(b.n, mine.n, theirs.n) - twice), days: union(theirs.days, mine.days).sort(), ...(gift ? { gift } : {}) };
+    }
     case "progress": return { ...theirs, ...mine };
     case "settings": return settings(base == null ? null : b, mine, theirs);
   }

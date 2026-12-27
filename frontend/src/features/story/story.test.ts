@@ -22,7 +22,7 @@ const stubs = {
     dialog: { open: () => note("dialog.open"), close: () => note("dialog.close"), top: () => true },
   }),
   Sound: {
-    get bossMusicOn() { return scored; },
+    get bossMusicOn() { return scored; }, get storyMusicOn() { return scored; },
     musicPlaying: "story-finale" as string | null,
     music: async (...a: unknown[]) => note("music", ...a),
     stopMusic: (s: number) => note("stopMusic", s),

@@ -65,6 +65,7 @@ export const story = (() => {
         const el = U.el("div", { class: "lx-stage " + cls, "aria-hidden": "true", html: `<canvas class="lx-fx"></canvas><div class="lx-scene"></div><p class="lx-caption"></p><p class="lx-skip">Click to skip</p>` });
         document.getElementById("overlay")!.appendChild(el);
         U.frames.screen(el);
+        (globalThis as any).SoundMenu?.scene(el, "scene");
         requestAnimationFrame(() => el.classList.add("in"));
         return el;
     }
@@ -120,7 +121,7 @@ export const story = (() => {
     // story (the intro), story-page and story-finale, composed for the game so every change lands on a scene (the
     // Void tearing the book, the pages scattering, the title...). The scenes wait for it to start, up to 1.5 s.
     // With the music off, the book's own little chimes play instead.
-    const scored = () => Sound.bossMusicOn;            // (Boss Music above 0)
+    const scored = () => Sound.storyMusicOn;            // (Story Music above 0)
     async function storyMusic(c: Cinematic, name: string) {
         c.cleanup(() => { if (Sound.musicPlaying === name) Sound.stopMusic(1.4); });
         if (!scored()) return;

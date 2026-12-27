@@ -556,6 +556,8 @@ export function startCampaign() {
     // The bar along the top: the way back to the Atlas (every world), the world on stage, stars, coins, the Everbook
     // ---------------------------------------------------------------------------------------------
     $("#cm-book").prepend(icon("book"));
+    const speaker = (place: string, cls = "") => (globalThis as any).SoundMenu?.button(place, cls) || null;       // (features/sound/mixer.ts)
+    { const s = speaker("campaign"); if (s) $("#cm-book").before(s); }
     $("#cm-atlas").prepend(icon("map"));
     function drawBar() {
         const si = data.section, s = map[si], w = Worlds.byId[s.world], t = totals();
@@ -1386,6 +1388,7 @@ export function startCampaign() {
         at.head.replaceChildren(
             U.el("div", { class: "at-title" },
                 U.el("div", {}, U.el("h2", { text: "The Atlas" }), U.el("p", { text: `${won} of ${main.length} Pages Won Back` + (found ? ` · ${plural(found, "Secret World")} Found` : "") })),
+                speaker("campaign"),
                 U.el("button", { type: "button", class: "dk-book-btn", "aria-haspopup": "dialog", onclick: () => openBook("contents") }, icon("book"), "Everbook")),
             shelf,
             U.el("div", { class: "at-status" },
@@ -3136,6 +3139,7 @@ export function startCampaign() {
             panel.classList.toggle("phase2", fight.phase >= 2);
             drawAbilityBar();
             wireVolume();
+            { const s = speaker("fight"); if (s) panel.querySelector(".bp-volume").append(s); }
             if (fight.puzzle) {
                 const p = fight.puzzle, board = panel.querySelector(".bp-board");
                 panel.querySelector(".bp-loading").remove();

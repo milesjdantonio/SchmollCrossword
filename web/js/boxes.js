@@ -24,7 +24,8 @@ const Boxes = (() => {
     const SPECIAL = Object.keys(KINDS).filter(k => KINDS[k].only);
     const kindOf = kind => KINDS[kind] || KINDS.general;
     const COIN_CHANCE = 0.2;                                                // (a General Box: one in five is coins)
-    const FREEZE_CHANCE = 0.12;                                             // (about one in eight is streak freezes: rarer ones cover more days)
+    // about one in four is streak freezes (rarer ones cover more days), and nearly half while you have none
+    const freezeChance = () => ((U.store.get("freezes", null) || {}).n > 0 ? 0.25 : 0.45);
     const FREEZES = { common: 1, uncommon: 2, rare: 3, epic: 5, legendary: 7 };
     const COINS = [[20, "common"], [35, "common"], [50, "uncommon"], [80, "uncommon"], [120, "rare"], [250, "epic"]];
     const COIN_WEIGHTS = [28, 26, 20, 14, 9, 3];
@@ -59,7 +60,7 @@ const Boxes = (() => {
         const own = k.only ? pool.filter(p => k.only.includes(p.kind)) : [];
         if (own.length) pool = own;
         const luck = own.length ? 1 : Math.random();
-        if (luck >= COIN_CHANCE && luck < COIN_CHANCE + FREEZE_CHANCE) return freezeItem(Collection.RARITIES[weighted(Collection.RARITIES.map((r) => k.odds[r] || 0))]);
+        if (luck >= COIN_CHANCE && luck < COIN_CHANCE + freezeChance()) return freezeItem(Collection.RARITIES[weighted(Collection.RARITIES.map((r) => k.odds[r] || 0))]);
         if (!pool.length || luck < COIN_CHANCE) return coinItem(...COINS[weighted(COIN_WEIGHTS)]);
         // a rarity by the odds; if there's nothing left of it, the nearest rarity that still has something
         const order = Collection.RARITIES, at = weighted(order.map(r => k.odds[r] || 0));
@@ -71,7 +72,7 @@ const Boxes = (() => {
     }
     function give(item) {
         if (item.kind === "coins") { if (typeof Campaign !== "undefined" && Campaign.addCoins) Campaign.addCoins(item.amount); }
-        else if (item.kind === "freeze") { const f = U.store.get("freezes", null) || {}; U.store.set("freezes", { n: (f.n || 0) + item.amount, days: f.days || [] }); }
+        else if (item.kind === "freeze") { const f = U.store.get("freezes", null) || {}; U.store.set("freezes", { ...f, n: (f.n || 0) + item.amount, days: f.days || [] }); }
         else Collection.give(item.id);
     }
 
@@ -340,6 +341,7 @@ const Boxes = (() => {
         const odds = Collection.RARITIES.map(r => k.odds[r] + (r === "legendary" ? 4 : 0));
         const filler = () => {                                                  // fillers look like what the box can give
             if (!k.only && Math.random() < COIN_CHANCE * 0.6) return coinItem(...COINS[weighted(COIN_WEIGHTS)]);
+            if (!k.only && Math.random() < 0.2) return freezeItem(Collection.RARITIES[weighted(Collection.RARITIES.map(r => k.odds[r] || 0))]);
             const rarity = Collection.RARITIES[weighted(odds)], same = pool.filter(x => x.rarity === rarity), from = same.length ? same : pool;
             return from[Math.floor(Math.random() * from.length)];
         };

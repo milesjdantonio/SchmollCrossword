@@ -896,7 +896,7 @@ export function startPowers() {
     //   fromEl: your board, bossEl: the boss's portrait, bossBoard: the boss's board
     async function cast(a, { fromEl, bossEl, bossBoard }) {
         const fx = a.fx, color = fx.color;
-        Sound.bossLevel(levelOf(a.id, ABILITY_LEVEL), 4500);       // its sound, recording and scene, no louder than the music
+        Sound.bossLevel(levelOf(a.id, ABILITY_LEVEL), 4500, "ability");       // its sound, recording and scene, no louder than the music
         Sound.custom(a.sound);
         smp(SMP[a.kind]);
         await chargeUp(U.center(fromEl), color);

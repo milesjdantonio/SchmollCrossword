@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { calculateStreaks, type Scores } from "../game/score";
-import { read, settle, toCover } from "../game/freezes";
+import { GIFT, read, settle, streaks, toCover, waiting, welcome } from "../game/freezes";
 
 const day = (d: number) => "202612" + String(d).padStart(2, "0");
 const played = (...days: number[]) => Object.fromEntries(days.map(d => [day(d) + "-easy", { points: 100 }])) as unknown as Scores;
@@ -8,9 +8,16 @@ const noon = (d: number) => new Date(2026, 11, d, 12);
 
 describe("streak freezes", () => {
   const saved: Record<string, unknown> = {};
+  let auto = true;
+  const toasts: string[] = [];
   beforeEach(() => {
     for (const k of Object.keys(saved)) delete saved[k];
-    vi.stubGlobal("U", { store: { get: (k: string, d: unknown) => saved[k] ?? d, set: (k: string, v: unknown) => { saved[k] = v; return true; } } });
+    auto = true;
+    toasts.length = 0;
+    vi.useFakeTimers();
+    vi.stubGlobal("Settings", { get: () => auto });
+    vi.stubGlobal("FX", { toast: (t: { title: string }) => toasts.push(t.title) });
+    vi.stubGlobal("U", { view: () => "home", store: { get: (k: string, d: unknown) => saved[k] ?? d, set: (k: string, v: unknown) => { saved[k] = v; return true; } } });
   });
 
   it("cover a missed day and keep the streak without adding to it", () => {
@@ -49,6 +56,36 @@ describe("streak freezes", () => {
     expect(toCover(played(10, 11), { n: 1, days: [day(12)] }, noon(14))).toEqual([day(13)]);
     const scores = { "20261230-easy": { points: 1 }, "20261231-easy": { points: 1 } } as unknown as Scores;
     expect(toCover(scores, { n: 1, days: [] }, new Date(2027, 0, 2, 12))).toEqual(["20270101"]);
+  });
+  it("are given to everyone once, from their first solved daily", () => {
+    expect(welcome({})).toBe(false);
+    expect(streaks(played(12, 13), noon(13)).current).toBe(2);
+    expect(read()).toEqual({ n: GIFT, days: [], gift: GIFT });
+    streaks(played(12, 13), noon(13));
+    expect(read().n).toBe(GIFT);
+    vi.runAllTimers();
+    expect(toasts).toEqual(["You Have 2 Streak Freezes"]);
+  });
+  it("are announced once, and only when nothing is in front", () => {
+    document.body.innerHTML = '<div id="intro"></div>';
+    streaks(played(10, 11, 12), noon(14));
+    vi.advanceTimersByTime(5000);
+    expect(toasts).toEqual([]);
+    document.getElementById("intro")!.hidden = true;
+    vi.runAllTimers();
+    expect(toasts).toEqual(["Your 3-Day Streak Is Safe"]);
+    document.body.innerHTML = "";
+  });
+  it("wait for a yes when they aren't used by themselves", () => {
+    auto = false;
+    saved.freezes = { n: 2, days: [], gift: GIFT };
+    const scores = played(10, 11, 12);
+    expect(streaks(scores, noon(14)).current).toBe(0);
+    expect(waiting(scores, noon(14))).toEqual({ need: 1, streak: 3 });
+    expect(settle(scores, noon(14))).toEqual({ used: 1, left: 1, streak: 3 });
+    expect(read()).toEqual({ n: 1, days: [day(13)], gift: GIFT });
+    expect(waiting(scores, noon(14))).toBeNull();
+    expect(streaks(scores, noon(14)).current).toBe(3);
   });
   it("read a damaged save as none", () => {
     saved.freezes = { n: "lots", days: ["x", 3, day(1)] };

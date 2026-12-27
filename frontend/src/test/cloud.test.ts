@@ -114,6 +114,12 @@ describe("cloud saves", () => {
     expect(cloud.rows.get("campaign")!.data.v).toEqual({ coins: 90, levels: { "paper-1": { stars: 3 } } });
   });
 
+  it("count the freezes everyone starts with once, even when both devices gave them", async () => {
+    const cloud = new Cloud(), a = new Device({ freezes: { n: 2, days: [], gift: 2 } }), b = new Device({ freezes: { n: 3, days: [], gift: 2 } });
+    await a.sync(cloud); await b.sync(cloud); await a.sync(cloud);
+    expect(b.save.freezes).toEqual({ n: 3, days: [], gift: 2 });
+    expect(a.save.freezes).toEqual({ n: 3, days: [], gift: 2 });
+  });
   it("count coins, items, boxes and freezes once when both devices played apart", async () => {
     const cloud = new Cloud(), a = new Device({
       campaign: { coins: 100, items: { stop: 2 }, owned: { x: 1 }, levels: { "paper-1": { stars: 3 } } }, freezes: { n: 3, days: [] }, rewards: { owned: ["i1"], boxes: [{ id: "b1" }, { id: "b2" }] },

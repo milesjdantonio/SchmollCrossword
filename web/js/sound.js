@@ -8,8 +8,11 @@
 // Browsers only allow sound after the first click or key press, so the engine wakes up then.
 
 const Sound = (() => {
-    let ctx = null, master, fxBus, echoIn, noiseBuf = null, crushCurve = null;
+    let ctx = null, master, echoIn, noiseBuf = null, crushCurve = null;
     const gates = {};
+    const CHANNELS = { fx: "fxVolume", boss: "bossFxVolume", ability: "abilityVolume", typing: "typingVolume", click: "clickVolume" };
+    const buses = {};
+    let channel = "fx", quiet = 1;       // what play() is playing now: its channel, and how softly
 
     // an echo (a delay that feeds back into itself) for spacey, dreamy sounds
     let echoOut = null;
@@ -44,9 +47,11 @@ const Sound = (() => {
         soften.type = "lowpass";
         soften.frequency.value = 6500;
         master.connect(soften).connect(comp).connect(ctx.destination);
-        fxBus = ctx.createGain();
-        fxBus.gain.value = fxLevel();
-        fxBus.connect(master);
+        for (const c of Object.keys(CHANNELS)) {
+            buses[c] = ctx.createGain();
+            buses[c].gain.value = fxLevel(c);
+            buses[c].connect(master);
+        }
         makeEcho();
         // 1.5 seconds of white noise, reused by every noise() call
         noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 1.5, ctx.sampleRate);
@@ -73,13 +78,15 @@ const Sound = (() => {
         if (document.hidden) ctx.suspend(); else ctx.resume().catch(() => {});
         // (the level song pauses with everything else: it's played through the same audio context)
     });
-    // All Effects (Settings > Sound, and the sound button's menu), under the Master Volume; every volume follows the
-    // loudness curve in Settings.gain
-    function fxLevel() { return Settings.get("sound") ? 0.6 * Settings.gain("fxVolume") : 0; }
+    // Every sound that isn't music goes through one of these channels, each with its own slider under the Master Volume (every
+    // volume follows the loudness curve in Settings.gain): the bosses' attacks, your abilities, typing on the board,
+    // clicks in the menus, and everything else. play() picks the channel by the sound's name; boss: true means a fight's.
+    function fxLevel(c) { return Settings.get("sound") ? 0.6 * Settings.gain(CHANNELS[c]) : 0; }
+    const audible = c => Settings.gain(CHANNELS[c]) > 0;
     Settings.on(key => {
         if (!ctx) return;
         if (key === "volume") master.gain.setTargetAtTime(Settings.gain("volume"), ctx.currentTime, 0.05);
-        if (key === "sound" || key === "fxVolume") fxBus.gain.setTargetAtTime(fxLevel(), ctx.currentTime, 0.05);
+        for (const c of Object.keys(CHANNELS)) if (key === "sound" || key === CHANNELS[c]) buses[c].gain.setTargetAtTime(fxLevel(c), ctx.currentTime, 0.05);
     });
 
     const ready = () => ctx && ctx.state === "running";
@@ -113,22 +120,29 @@ const Sound = (() => {
     // ---- building blocks ----
     // Boss-fight sounds (powers.js and the spells files mark theirs boss: true) play at a level set for each move or
     // ability, from how loud each one measured, so none is louder than the boss music. bossLevel(x, ms): for the next ms, marked sounds play at x (the
-    // quietest one wins when two overlap). Everything else is left alone. On top of that, the player's own Boss Fight
-    // Effects volume (bossFxVolume, in the sound menu) scales all of them.
+    // quietest one wins when two overlap). Everything else is left alone. kind: "boss" (an attack) or "ability" (yours):
+    // which slider they're on; the latest one wins.
     const levels = [];
-    function bossLevel(x, ms) { levels.push({ x, until: performance.now() + ms }); }
+    function bossLevel(x, ms, kind = "boss") { levels.push({ x, kind, until: performance.now() + ms }); }
+    function channelOf(boss) {
+        if (!boss) return channel;
+        const now = performance.now();
+        for (let i = levels.length - 1; i >= 0; i--) if (levels[i].until >= now) return levels[i].kind;
+        return "boss";
+    }
     function bossGain() {
         const now = performance.now();
         for (let i = levels.length - 1; i >= 0; i--) if (levels[i].until < now) levels.splice(i, 1);
         let g = 1;
         for (const l of levels) g = Math.min(g, l.x);
-        return g * Settings.gain("bossFxVolume");
+        return g;
     }
     function tone({ f = 440, f2, type = "sine", t = 0, d = 0.15, v = 0.2, a = 0.006, filt, echo = 0, crush = false, detune = 0, vib = 0, boss = false }) {
         if (!ctx) return;
         v *= quiet;                                        // small, frequent sounds play softer (see play)
+        const ch = channelOf(boss);
         if (boss) v *= bossGain();
-        if (!(v > 0)) return;                              // silent (Boss Fight Effects at 0): nothing to play, and a ramp to 0 would throw
+        if (!(v > 0) || !audible(ch)) return;              // silent: nothing to play, and a ramp to 0 would throw
         if (f > 1800) v *= 0.5;                            // very high notes sound piercing: turn them down
         const start = ctx.currentTime + t;
         const osc = ctx.createOscillator(), gain = ctx.createGain();
@@ -157,8 +171,8 @@ const Sound = (() => {
             out.connect(fl);
             out = fl;
         }
-        out.connect(gain).connect(fxBus);
-        if (echo) { const send = ctx.createGain(); send.gain.value = echo; gain.connect(send).connect(echoIn); }
+        out.connect(gain).connect(buses[ch]);
+        if (echo) { const send = ctx.createGain(); send.gain.value = echo * Settings.gain(CHANNELS[ch]); gain.connect(send).connect(echoIn); }
         osc.start(start);
         osc.stop(start + d + 0.05);
         keep(osc, gain, start);
@@ -166,8 +180,9 @@ const Sound = (() => {
     function noise({ t = 0, d = 0.2, v = 0.2, type = "bandpass", f = 1000, f2, q = 1, a = 0.005, echo = 0, boss = false }) {
         if (!ctx) return;
         v *= quiet;
+        const ch = channelOf(boss);
         if (boss) v *= bossGain();
-        if (!(v > 0)) return;                              // silent (Boss Fight Effects at 0): nothing to play, and a ramp to 0 would throw
+        if (!(v > 0) || !audible(ch)) return;              // silent: nothing to play, and a ramp to 0 would throw
         // No crash or clap sounds : short bursts of noise (claps, clicks, hi-hats,
         // crackles) and hissy high-pass noise (cymbal crashes) are skipped everywhere. Soft whooshes, wind and
         // low rumbles still play.
@@ -183,8 +198,8 @@ const Sound = (() => {
         gain.gain.setValueAtTime(0.0001, start);
         gain.gain.exponentialRampToValueAtTime(v, start + a);
         gain.gain.exponentialRampToValueAtTime(0.0001, start + d);
-        src.connect(fl).connect(gain).connect(fxBus);
-        if (echo) { const send = ctx.createGain(); send.gain.value = echo; gain.connect(send).connect(echoIn); }
+        src.connect(fl).connect(gain).connect(buses[ch]);
+        if (echo) { const send = ctx.createGain(); send.gain.value = echo * Settings.gain(CHANNELS[ch]); gain.connect(send).connect(echoIn); }
         src.start(start, Math.random());
         src.stop(start + d + 0.05);
         keep(src, gain, start);
@@ -232,7 +247,7 @@ const Sound = (() => {
     // play("word") -> the current world's "word" sound if it has one, otherwise the shared one
     // The sounds that happen all the time (clicks, moving, typing) are kept quiet, so they never feel in your face
     const SOFT = { select: 0.35, nav: 0.45, move: 0.35, type: 0.55, erase: 0.5, flip: 0.4, tile: 0.6, toggle: 0.5, blip: 0.4 };
-    // two groups the player can turn off on their own (the sound menu): typing on the board, and clicks in the menus
+    // two groups with sliders of their own (the sound menu): typing on the board, and clicks in the menus
     const TYPING = { type: 1, erase: 1, move: 1 }, CLICKS = { select: 1, nav: 1, toggle: 1, blip: 1 };
     // The everyday sounds are standard interface sounds (Kenney's CC0 Interface Sounds, audio/sfx/ui/), the same in
     // every world: clean clicks, selects, confirmations and errors. Each has a few takes, played in turn with a touch
@@ -291,14 +306,18 @@ const Sound = (() => {
         recWarm = true;
         for (const [g, n] of Object.entries(TAKES)) for (let i = 1; i <= n; i++) load(`audio/sfx/ui/${g}${i}.mp3`);
     }
-    let quiet = 1;
     function play(name, ...args) {
         if (!Settings.get("sound") || !init() || !ready()) return;
-        if ((TYPING[name] && Settings.get("typingSounds") === false) || (CLICKS[name] && Settings.get("clickSounds") === false)) return;
+        const on = TYPING[name] ? "typing" : CLICKS[name] ? "click" : "fx";
+        if (!audible(on)) return;
         const now = performance.now();
         const gap = name === "type" || name === "tile" ? 28 : 45;   // no machine-gun repeats
         if (now - (gates[name] || 0) < gap) return;
         gates[name] = now;
+        channel = on;
+        try { voice(name, args); } finally { channel = "fx"; }
+    }
+    function voice(name, args) {
         const world = typeof Worlds !== "undefined" && Worlds.current;
         warmRec();
         if (CLICK_SOUNDS[name]) { click(); return; }
@@ -359,26 +378,27 @@ const Sound = (() => {
         while (musicUsed.length > MUSIC_KEEP) { const old = musicUsed.shift(); if (!track || `audio/music/${track.name}.mp3` !== old) { delete buffers[old]; delete loadingBuf[old]; } }
     }
     // start loading a song now, so it can play the moment it's needed (a boss's next phase)
-    function preloadMusic(name) { if (!init() || !name || !musicOn()) return; const path = `audio/music/${name}.mp3`; keepSong(path); load(path); }
+    function preloadMusic(name) { if (!init() || !name || !musicOn(kindOf(name))) return; const path = `audio/music/${name}.mp3`; keepSong(path); load(path); }
     function sample(name, { v = 0.5, rate = 1, t = 0, boss = false } = {}) {
+        const ch = channelOf(boss);
         if (boss) v *= bossGain();
-        if (!(v > 0)) return;                              // silent (Boss Fight Effects at 0): nothing to play, and a ramp to 0 would throw
+        if (!(v > 0) || !audible(ch)) return;
         if (!Settings.get("sound") || !init() || !ready()) return;
         const path = `audio/sfx/${name}.mp3`, buf = buffers[path];
         if (!buf) {
             // the first time: played as soon as it's here, unless its moment has passed
             const asked = performance.now();
-            load(path).then(b => { const late = (performance.now() - asked) / 1000; if (b && (late < 0.15 || late < t)) start(b, v, rate, Math.max(0, t - late)); });
+            load(path).then(b => { const late = (performance.now() - asked) / 1000; if (b && (late < 0.15 || late < t)) start(b, v, rate, Math.max(0, t - late), ch); });
             return;
         }
-        start(buf, v, rate, t);
+        start(buf, v, rate, t, ch);
     }
-    function start(buf, v, rate, t) {
+    function start(buf, v, rate, t, ch) {
         const src = ctx.createBufferSource(), gain = ctx.createGain();
         src.buffer = buf;
         src.playbackRate.value = rate;
         gain.gain.value = v;
-        src.connect(gain).connect(fxBus);
+        src.connect(gain).connect(buses[ch]);
         const at = ctx.currentTime + t;
         src.start(at, starts.get(buf) || 0);
         keep(src, gain, at);
@@ -403,21 +423,28 @@ const Sound = (() => {
             gain = ctx.createGain();
             src.buffer = buf;
             gain.gain.value = v;
-            src.connect(gain).connect(fxBus);
+            src.connect(gain).connect(buses.fx);
             src.start(0, Math.max(0, late));
         });
         return handle;
     }
-    // Music: two buses under the Master Volume, each with its own slider and no switch:
-    // Boss Music (boss songs, the story, winning and losing: music() below) and Level Music (levelSong()). A slider
-    // at 0 is off: that kind of song isn't even downloaded.
-    let musicBus = null, levelBus = null, track = null;
-    const musicOn = () => !!Settings.get("sound") && (Settings.get("bossMusicVolume") ?? 1) > 0;
-    const musicLevel = () => (Settings.get("sound") ? Settings.gain("bossMusicVolume") : 0);
-    const levelLevel = () => (Settings.get("sound") ? Settings.gain("levelMusicVolume") : 0);
+    // Music: three buses under the Master Volume, each with its own slider: Boss Music (the boss songs) and Story Music (the
+    // story's scenes, winning and losing), both played by music() below, and Level Music (levelSong()). A slider at 0 is
+    // off: that kind of song isn't even downloaded.
+    const MUSIC = { boss: "bossMusicVolume", story: "storyMusicVolume", level: "levelMusicVolume" };
+    const musicBuses = {};
+    let track = null, trial = null;
+    const kindOf = name => (/^(story|win$|lose$)/.test(name) ? "story" : "boss");
+    const musicOn = kind => !!Settings.get("sound") && (Settings.get(MUSIC[kind]) ?? 1) > 0;
+    // (while one kind is being previewed, the others hold their breath)
+    const musicLevel = kind => (Settings.get("sound") && (!trial || trial.kind === kind) ? Settings.gain(MUSIC[kind]) : 0);
     const makeBus = () => {
-        if (!musicBus) { musicBus = ctx.createGain(); musicBus.gain.value = musicLevel(); musicBus.connect(master); }
-        if (!levelBus) { levelBus = ctx.createGain(); levelBus.gain.value = levelLevel(); levelBus.connect(master); }
+        for (const kind of Object.keys(MUSIC)) {
+            if (musicBuses[kind]) continue;
+            const bus = musicBuses[kind] = ctx.createGain();
+            bus.gain.value = musicLevel(kind);
+            bus.connect(master);
+        }
     };
     // songs.json: each boss song's loop points. A song file starts with its build-up, the song proper starts at "hit", then the browser loops
     // [loopStart, loopEnd] exactly, forever (built so the seam can't be heard; see audio/CREDITS.txt)
@@ -434,7 +461,7 @@ const Sound = (() => {
         const me = (track = { name, gain: null, src: null, hit: 0, t0: 0, rate, offset, ready: new Promise(r => (started = r)), args: { loop, v, rate, then, thenOpts } });
         // music switched off: remember what would be playing, but don't download or decode it (a song is ~50 MB
         // decoded); it starts if music is switched back on (see Settings.on below)
-        if (!musicOn()) { started(false); return; }
+        if (!musicOn(kindOf(name))) { started(false); return; }
         keepSong(path);
         const [buf, list] = await Promise.all([buffers[path] || load(path), songList()]);
         if (!buf || track !== me) { started(false); return; }
@@ -449,7 +476,7 @@ const Sound = (() => {
         if (fromLoop && info && info.loopStart) offset = info.loopStart;               // skip the intro (a fight that's already going)
         gain.gain.setValueAtTime(0.0001, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(v, ctx.currentTime + 0.25);
-        src.connect(gain).connect(musicBus);
+        src.connect(gain).connect(musicBuses[kindOf(name)]);
         src.start(0, offset);
         me.gain = gain;
         me.src = src;
@@ -461,7 +488,7 @@ const Sound = (() => {
     // no music (or it's off); never later than max ms.
     async function buildDone(max = 12000, lead = 0) {
         const me = track;
-        if (!me || !musicOn()) return;
+        if (!me || !musicOn(kindOf(me.name))) return;
         const ok = await Promise.race([me.ready, new Promise(r => setTimeout(() => r(false), 4000))]);
         if (!ok || track !== me || !me.hit) return;
         const pos = me.offset + (ctx.currentTime - me.t0) * me.rate, wait = (me.hit - pos) / me.rate - lead / 1000;
@@ -477,13 +504,13 @@ const Sound = (() => {
         old.src.stop(ctx.currentTime + fade + 0.05);
     }
     Settings.on(key => {
-        if (musicBus && (key === "sound" || key === "bossMusicVolume")) musicBus.gain.setTargetAtTime(musicLevel(), ctx.currentTime, 0.05);
-        if (levelBus && (key === "sound" || key === "levelMusicVolume")) levelBus.gain.setTargetAtTime(levelLevel(), ctx.currentTime, 0.05);
-        // Boss Music down to 0: the song stops (but is remembered, so turning it back up brings it back)
-        if (key === "bossMusicVolume" && !musicOn() && track && track.src) { const { name, args } = track; stopMusic(0.4); track = { name, src: null, args, hit: 0, ready: Promise.resolve(false) }; }
+        for (const kind of Object.keys(musicBuses)) if (key === "sound" || key === MUSIC[kind]) musicBuses[kind].gain.setTargetAtTime(musicLevel(kind), ctx.currentTime, 0.05);
+        const kind = track && kindOf(track.name);
+        // its slider down to 0: the song stops (but is remembered, so turning it back up brings it back)
+        if (track && key === MUSIC[kind] && !musicOn(kind) && track.src) { const { name, args } = track; stopMusic(0.4); track = { name, src: null, args, hit: 0, ready: Promise.resolve(false) }; }
         if (key === "sound" || key === "levelMusicVolume") { if (songOn()) wakeSong(); else pauseSong(); }
         // turned back up in the middle of a fight: the song that was skipped starts now (from its loop, no build-up)
-        if ((key === "sound" || key === "bossMusicVolume") && musicOn() && track && !track.src && track.args && track.args.loop) {
+        if (track && (key === "sound" || key === MUSIC[kind]) && musicOn(kind) && !track.src && track.args && track.args.loop) {
             const { name, args } = track;
             music(name, { ...args, fade: 0.05, fromLoop: true });
         }
@@ -497,7 +524,7 @@ const Sound = (() => {
     // it loops the whole). Only one plays at a time and only it is kept decoded; it's under the Level Music slider (0
     // = off), and a boss song (or the win or lose music) stops it.
     let song = null, loops = null;
-    const songOn = () => !!Settings.get("sound") && (Settings.get("levelMusicVolume") ?? 1) > 0;
+    const songOn = () => musicOn("level");
     const loopList = () => loops || (loops = fetch("audio/music/level-loops.json").then(r => (r.ok ? r.json() : {})).catch(() => ({})));
     function levelSong(name, { v = 0.55, fade = 1.2 } = {}) {
         if (name && song && song.name === name) { wakeSong(); return; }
@@ -543,7 +570,7 @@ const Sound = (() => {
             [me.buf, me.loop] = [got[0], got[1][me.name] || null];
         }
         if (me.src || !songOn()) return;
-        if (!me.gain) { me.gain = ctx.createGain(); me.gain.gain.value = 0.0001; me.gain.connect(levelBus); }
+        if (!me.gain) { me.gain = ctx.createGain(); me.gain.gain.value = 0.0001; me.gain.connect(musicBuses.level); }
         const src = ctx.createBufferSource(), L = me.loop, dur = me.buf.duration;
         src.buffer = me.buf;
         src.loop = true;
@@ -559,6 +586,39 @@ const Sound = (() => {
         }
     }
 
+    // A few seconds of one kind of music at its own volume, for the sound menu ("level", "boss" or "story"); other music goes
+    // quiet meanwhile. Gives how long it lasts in ms, or 0 when that music is already playing (or its slider is at 0).
+    const TRIALS = { level: 0.55, boss: 0.4, story: 0.38 };           // (as loud as the real songs)
+    async function previewMusic(kind) {
+        stopPreview();
+        if (!musicOn(kind) || !init()) return 0;
+        makeBus();
+        if (kind === "level" ? song && song.src : track && track.src && kindOf(track.name) === kind) return 0;
+        const me = trial = { kind };
+        const buf = await load(`audio/music/preview-${kind}.mp3`);
+        if (trial !== me) return 0;
+        if (!buf) { trial = null; return 0; }
+        for (const k of Object.keys(musicBuses)) musicBuses[k].gain.setTargetAtTime(musicLevel(k), ctx.currentTime, 0.08);
+        me.src = ctx.createBufferSource();
+        me.gain = ctx.createGain();
+        me.src.buffer = buf;
+        me.gain.gain.value = TRIALS[kind];
+        me.src.connect(me.gain).connect(musicBuses[kind]);
+        me.src.onended = () => { if (trial === me) stopPreview(); };
+        me.src.start();
+        return buf.duration * 1000;
+    }
+    function stopPreview() {
+        const me = trial;
+        if (!me) return;
+        trial = null;
+        if (me.src) {
+            me.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.05);
+            try { me.src.stop(ctx.currentTime + 0.3); } catch (err) { /* already over */ }
+        }
+        for (const k of Object.keys(musicBuses)) musicBuses[k].gain.setTargetAtTime(musicLevel(k), ctx.currentTime, 0.3);
+    }
+
     // a one-off sound written somewhere else (each campaign ability and boss move has its own, see powers.js)
     function custom(fn, ...args) {
         if (!Settings.get("sound") || !init() || !ready() || !fn) return;
@@ -566,5 +626,5 @@ const Sound = (() => {
     }
 
     const hasSong = async name => !!(await songList())[name];
-    return { play, hush, custom, sample, cue, bossLevel, preload, preloadMusic, music, stopMusic, hasSong, buildDone, levelSong, get levelSongName() { return song ? song.name : null; }, get bossMusicOn() { return musicOn(); }, get musicPlaying() { return track ? track.name : null; }, tone, noise, chord, midi, init, LIB, get ctx() { return ctx; } };
+    return { play, hush, custom, sample, cue, bossLevel, preload, preloadMusic, music, stopMusic, hasSong, buildDone, levelSong, previewMusic, stopPreview, get levelSongName() { return song ? song.name : null; }, get bossMusicOn() { return musicOn("boss"); }, get storyMusicOn() { return musicOn("story"); }, get musicPlaying() { return track ? track.name : null; }, tone, noise, chord, midi, init, LIB, get ctx() { return ctx; } };
 })();

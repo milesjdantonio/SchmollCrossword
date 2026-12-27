@@ -961,6 +961,7 @@ export function startBosses() {
         const b = info(world), still = U.motion() === "still";
         const root = U.el("div", { class: `bfx-intro ${kind}${still ? " still" : ""}`, style: { "--boss": b.color, "--a1": b.arena[0], "--a2": b.arena[1] }, "aria-hidden": "true" });
         document.getElementById("overlay").appendChild(root);
+        (globalThis as any).SoundMenu?.scene(root, "intro");
         c.cleanup(() => root.remove());
         const home = typeof Lairs !== "undefined" && Lairs.url(world, "still");            // the boss comes forward out of its lair
         if (home) {

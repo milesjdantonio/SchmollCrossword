@@ -31,7 +31,7 @@ async function show({ ending: afterStory = false } = {}): Promise<void> {
   const close = U.el("button", { type: "button", class: "btn cr-close", text: "Close" });
   const root = createRoot(scroller);
   flushSync(() => root.render(<Roll data={data} />));
-  stage.append(U.el("div", { class: "cr-veil" }), scroller, U.el("div", { class: "cr-bar" }, label, close));
+  stage.append(U.el("div", { class: "cr-veil" }), scroller, U.el("div", { class: "cr-bar" }, label, (globalThis as any).SoundMenu?.button("credits"), close));
   document.body.appendChild(stage);
   U.dialog.open(stage);
   const page = document.getElementById("app");

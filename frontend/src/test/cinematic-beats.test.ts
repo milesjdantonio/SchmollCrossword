@@ -41,7 +41,7 @@ async function sheet(scene: (c: any) => Promise<unknown>, { skipAt = 0, motion =
   document.body.innerHTML = `<div id="app"></div><div id="overlay"></div>`;
   document.documentElement.className = "";
   g.Sound = {
-    bossMusicOn: score, musicPlaying: null, midi: (n: number) => n,
+    bossMusicOn: score, storyMusicOn: score, musicPlaying: null, midi: (n: number) => n,
     tone: () => beat("sound tone"), noise: () => beat("sound noise"), play: quiet("sound play"), sample: quiet("sound sample"), custom: () => beat("sound custom"),
     music: (name: string) => { beat("music " + name); g.Sound.musicPlaying = name; return new Promise(r => setTimeout(r, 400)); },
     stopMusic: () => beat("music stop"),

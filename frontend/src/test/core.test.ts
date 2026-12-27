@@ -246,12 +246,12 @@ describe("the shared scripts", () => {
   });
 
   it("util: helpers, the bus and the settings, old saves included", async () => {
-    for (const saved of [{}, { "schmoll.settings": { volume: 0.5, musicVolume: 0.3, levelMusic: false, bossMusic: true } }, { "schmoll.settings": { soundV: 2, volume: 0.7 } }, { "schmoll.settings": "not json" }]) {
+    for (const saved of [{}, { "schmoll.settings": { volume: 0.5, musicVolume: 0.3, levelMusic: false, bossMusic: true } }, { "schmoll.settings": { soundV: 2, volume: 0.7 } }, { "schmoll.settings": { soundV: 3, volume: 0.6, fxVolume: 0.8, bossFxVolume: 0.7, bossMusicVolume: 0.4, typingSounds: false, clickSounds: true } }, { "schmoll.settings": "not json" }]) {
       await same(async mark => {
         const { U, Settings, Bus } = g;
         note(say(Object.keys(U)));
         note(say(Settings.all()));
-        for (const k of ["volume", "fxVolume", "bossMusicVolume", "levelMusicVolume", "bossFxVolume"]) for (const v of [0, 0.01, 0.4, 0.8, 1]) { Settings.set(k, v); note(say(Settings.gain(k))); }
+        for (const k of ["volume", "fxVolume", "bossMusicVolume", "levelMusicVolume", "bossFxVolume", "abilityVolume", "typingVolume", "clickVolume", "storyMusicVolume"]) for (const v of [0, 0.01, 0.4, 0.8, 1]) { Settings.set(k, v); note(say(Settings.gain(k))); }
         Settings.on((k: string, v: unknown) => log("changed", [k, v]));
         Settings.set("theme", "dark"); Settings.set("theme", "dark"); Settings.reset(); note(say(Settings.all()));
         Bus.on("a", (x: number) => log("heard", [x])); Bus.on("a", () => { throw new Error("one bad listener"); }); Bus.emit("a", 1); Bus.emit("none");
@@ -295,6 +295,7 @@ describe("the shared scripts", () => {
       mark("library");
       attempt(() => Sound.play("type", 3));
       attempt(() => Sound.bossLevel(0.4, 2000));
+      attempt(() => Sound.bossLevel(0.4, 1000, "ability"));
       attempt(() => Sound.custom(() => { Sound.tone?.({ f: 300, boss: true }); Sound.noise?.({ f: 900, d: 0.2, boss: true }); }));
       attempt(() => Sound.preload(["a", "b"]));
       attempt(() => Sound.sample("a", { v: 0.4, rate: 1.1 }));
@@ -308,7 +309,11 @@ describe("the shared scripts", () => {
       attempt(() => Sound.music("space", { v: 0.3 }));
       attempt(() => Sound.buildDone(8000, 100).then(() => log("hit", [])));
       await run(100, 100);
-      note(say(Sound.bossMusicOn));
+      note(say([Sound.bossMusicOn, Sound.storyMusicOn]));
+      attempt(() => Sound.previewMusic("boss").then((ms: number) => log("already playing", [ms])));
+      attempt(() => Sound.previewMusic("level").then((ms: number) => log("sample", [ms])));
+      await run(10);
+      attempt(() => Sound.stopPreview());
       Settings.set("bossMusicVolume", 0); await run(5); Settings.set("bossMusicVolume", 0.5); await run(5);
       attempt(() => Sound.music("two", { loop: false, then: "space" }));
       attempt(() => Sound.stopMusic(0.2));
@@ -322,7 +327,7 @@ describe("the shared scripts", () => {
       attempt(() => Sound.levelSong("level-paper-2", { fade: 0.5 }));
       await run(10, 200);
       attempt(() => Sound.levelSong(null));
-      for (const [k, v] of [["volume", 0.3], ["fxVolume", 0.2], ["sound", false], ["sound", true], ["typingSounds", false], ["clickSounds", false]] as const) Settings.set(k, v);
+      for (const [k, v] of [["volume", 0.3], ["fxVolume", 0.2], ["sound", false], ["sound", true], ["typingVolume", 0], ["clickVolume", 0], ["abilityVolume", 0.3]] as const) Settings.set(k, v);
       attempt(() => { Sound.play("type"); Sound.play("select"); });
       Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
       document.dispatchEvent(new Event("visibilitychange"));

@@ -1,6 +1,7 @@
 // The screens around the game: Home, Settings, the top bar and its menus, switching screens (#daily, #stats...), the
 // start-up intro and the update notice. Until the new app ships, web/js/app.js does the same: change both.
 import { flashNoticeSeen } from "../core/flash-notice";
+import { firstSound, startMixer, stopSample } from "../features/sound/mixer";
 import { homeScreen } from "../features/home/Home";
 import { leaderboardPage } from "../features/leaderboard/LeaderboardPage";
 import { settingsPage } from "../features/settings/Settings";
@@ -8,7 +9,8 @@ import { saveNow } from "../features/account/cloud";
 import { eraseCloudData, useAuth } from "../features/account/auth";
 import { saveNote } from "../features/account/saving";
 import * as freezes from "../game/freezes";
-import { dayKey } from "../game/score";
+import { openFreezes } from "../features/home/freezes";
+import { dayKey, type Scores } from "../game/score";
 
 /** Starts the page. Call once every old script has run. */
 export function startApp() {
@@ -286,7 +288,8 @@ export function startApp() {
       drawCountdown();
       Quests.draw($("#home-quests"));
       const streaks = freezes.streaks(all as Record<string, { surrendered?: boolean }>), ice = freezes.read();
-      homeScreen.streak({ ...streaks, freezes: ice.n });
+      homeScreen.streak(streaks);
+      homeScreen.freezes({ n: ice.n, on: freezes.automatic(), save: freezes.waiting(all as unknown as Scores)?.streak ?? 0, open: () => openFreezes(drawHome) });
       // this week, Sunday to Saturday
       const now = new Date(), sunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
       homeScreen.week(Array.from({ length: 7 }, (_, i) => {
@@ -324,7 +327,6 @@ export function startApp() {
   function drawSettings() {
       worldCards($("#world-cards"));
       drawKeys();                           // (draws the whole form)
-      syncSound();
   }
   // the choices and switches save themselves (Settings.tsx); a slider saves when it's let go, which React can't hear
   form.addEventListener("change", e => {
@@ -535,85 +537,9 @@ export function startApp() {
   });
 
   // ---------------------------------------------------------------------------------------------
-  // Sound: every option. Built the same way in Settings > Sound and in the sound button's menu; both show
-  // the same settings, so changing one moves the other (syncSound).
-  // The layout: one Master Volume (with a mute button: the `sound` setting) for everything;
-  // Music: Level Music (each campaign level's chill song) and Boss Music (the boss fights, the story, winning and
-  // losing), sliders with no switches (0 = off; the same settings as the sliders in a level and in a boss fight);
-  // Effects: All Effects and Boss Fight Effects (the bosses' moves and your abilities), plus the Typing Sounds and
-  // Click Sounds switches. Sliders move in 1% steps and ignore the mouse wheel (it scrolls the page, as it should).
+  // Sound: the sliders in Settings > Sound and in the speaker's menu, and the speaker by the timer (features/sound/mixer.ts)
   // ---------------------------------------------------------------------------------------------
-  const SOUND_GROUPS = [
-      { key: "all", rows: [["master", "volume", "Master Volume"]] },
-      { key: "music", head: "Music", rows: [["range", "levelMusicVolume", "Level Music"], ["range", "bossMusicVolume", "Boss Music"]] },
-      { key: "fx", head: "Effects", rows: [["range", "fxVolume", "All Effects"], ["range", "bossFxVolume", "Boss Fight Effects"], ["switch", "typingSounds", "Typing Sounds"], ["switch", "clickSounds", "Click Sounds"]] }
-  ];
-  const SOUND_KEYS = new Set(["sound", ...SOUND_GROUPS.flatMap(g => g.rows.map(r => r[1]))]);
-  const soundOn = (key: string) => Settings.get(key) !== false;              // the switches (older saves may not have the new ones)
-  const level = (key: string) => Math.round(U.clamp(Settings.get(key) ?? 1, 0, 1) * 100);
-  const SPEAKER = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M4 9h4l5-4v14l-5-4H4z"/><path class="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg>`;
-  // a short sound at the new level when a slider is let go, so you hear what you picked
-  const PREVIEW: Record<string, () => void> = {
-      volume: () => Sound.play("word"),
-      fxVolume: () => Sound.play("word"),
-      bossFxVolume: () => Sound.custom(() => {
-          Sound.tone({ f: 196, f2: 98, d: 0.35, v: 0.3, type: "sawtooth", filt: { f: 900 }, boss: true });
-          Sound.tone({ t: 0.08, f: 392, f2: 784, d: 0.3, v: 0.12, type: "triangle", boss: true });
-      })
-  };
-  function soundControls(box: HTMLElement) {
-      box.innerHTML = "";
-      for (const g of SOUND_GROUPS) {
-          const group = U.el("div", { class: "snd-group", "data-group": g.key }, g.head ? U.el("h3", { class: "snd-head", text: g.head }) : null);
-          for (const [kind, key, label] of g.rows) {
-              if (kind === "switch") {
-                  const input = U.el("input", { type: "checkbox", "data-skey": key }) as HTMLInputElement;
-                  input.addEventListener("change", () => {
-                      Settings.set(key, input.checked);
-                      Sound.play("toggle", input.checked);
-                  });
-                  group.appendChild(U.el("label", { class: "switch snd-row" + (key === "sound" ? " snd-master" : "") }, input, U.el("span", { class: "track" }), label));
-              } else {
-                  const input = U.el("input", { type: "range", min: "0", max: "100", step: "1", "data-skey": key, "aria-label": label }) as HTMLInputElement;
-                  const out = U.el("output", { "data-sout": key });
-                  input.addEventListener("input", () => {
-                      Settings.set(key, Number(input.value) / 100);
-                      if (Number(input.value) > 0 && !Settings.get("sound")) Settings.set("sound", true);    // turning a volume up unmutes
-                      syncSound();
-                  });
-                  input.addEventListener("change", () => { if (PREVIEW[key]) PREVIEW[key]!(); });
-                  const line = U.el("div", { class: "snd-line" });
-                  if (kind === "master") {                     // Master Volume's mute button: all sound off and on again
-                      const mute = U.el("button", { type: "button", class: "snd-mute", "data-smute": "1", "aria-label": "Mute all sound" });
-                      mute.innerHTML = SPEAKER;
-                      mute.addEventListener("click", () => { Settings.set("sound", !Settings.get("sound")); if (Settings.get("sound")) Sound.play("toggle", true); syncSound(); });
-                      line.appendChild(mute);
-                  }
-                  line.appendChild(input);
-                  group.appendChild(U.el("div", { class: "range snd-row" + (kind === "master" ? " snd-master" : "") },
-                      U.el("span", { class: "snd-label", text: label }), out, line));
-              }
-          }
-          box.appendChild(group);
-      }
-      syncSound();
-  }
-  function syncSound() {
-      for (const input of document.querySelectorAll<HTMLInputElement>("[data-skey]")) {
-      const key = input.dataset.skey!;
-          if (input.type === "checkbox") input.checked = soundOn(key);
-          else if (document.activeElement !== input) input.value = String(level(key));
-      }
-      const on = !!Settings.get("sound");
-      for (const out of document.querySelectorAll<HTMLElement>("[data-sout]")) { const v = level(out.dataset.sout!); out.textContent = v === 0 || (!on && out.dataset.sout === "volume") ? "Off" : v + "%"; }
-      for (const b of document.querySelectorAll<HTMLElement>("[data-smute]")) { b.classList.toggle("off", !on); b.setAttribute("aria-pressed", String(!on)); b.title = on ? "Mute All Sound" : "Unmute"; }
-      // muted: everything below Master is dimmed (still changeable); a slider at 0 dims its own row
-      for (const g of document.querySelectorAll<HTMLElement>(".snd-group")) g.classList.toggle("dim", g.dataset.group !== "all" && !on);
-      for (const r of document.querySelectorAll(".snd-row.range")) { const i = r.querySelector<HTMLElement>("[data-skey]"); r.classList.toggle("zero", !!i && level(i.dataset.skey!) === 0); }
-  }
-  soundControls($("#sound-controls"));
-  soundControls($("#sound-pop-controls"));
-  Settings.on(key => { if (SOUND_KEYS.has(key)) syncSound(); });
+  startMixer();
 
   // ---------------------------------------------------------------------------------------------
   // The top bar: How to Play (howto.js), the world menu and the sound menu, right after Settings
@@ -626,7 +552,7 @@ export function startApp() {
   const pops: { set(open: boolean): void; pop: HTMLElement }[] = [];
   function closePops() { for (const p of pops) p.set(false); }
   function popMenu(btn: HTMLElement, pop: HTMLElement, onOpen?: () => void) {
-      const set = (open: boolean) => { pop.hidden = !open; btn.setAttribute("aria-expanded", String(open)); };
+      const set = (open: boolean) => { if (!open && !pop.hidden) stopSample(); pop.hidden = !open; btn.setAttribute("aria-expanded", String(open)); };
       pops.push({ set, pop });
       btn.addEventListener("click", (e: Event) => {
         e.stopPropagation();
@@ -641,7 +567,7 @@ export function startApp() {
   }
   const pop = $("#world-pop");
   popMenu($("#world-toggle"), pop, () => worldCards($("#world-pop-cards"), { compact: true }));
-  popMenu($("#sound-toggle"), $("#sound-pop"), syncSound);
+  popMenu($("#sound-toggle"), $("#sound-pop"));
   popMenu($("#me-more"), $("#me-pop"));
   $("#me-pop").addEventListener("click", e => {
       if (!(e.target as Element).closest("a, button")) return;
@@ -794,6 +720,10 @@ export function startApp() {
           Sound.init();
           Sound.play("introStart");
           pressBurst(box);
+          if (firstVisit) {
+              box.querySelector(".intro-press")!.classList.add("away");
+              await firstSound(box);
+          }
           if (daily) {
               location.hash = "#daily";
               await leaveStart(box);

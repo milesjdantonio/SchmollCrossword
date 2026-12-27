@@ -279,8 +279,34 @@ body {
 .snd-line { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
 .snd-line input { flex: 1; min-width: 0; width: 100%; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .snd-row output { min-width: 0; color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
-/* Music and Effects: their sliders sit under the group's name, indented a little */
-.snd-group[data-group="music"] .snd-row, .snd-group[data-group="fx"] .snd-row { margin-left: 10px; }
+/* plays a sample at that volume; a square to stop it while it plays */
+.snd-play { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1.5px solid var(--line); border-radius: 50%; background: var(--surface-2, transparent); color: var(--ink); cursor: pointer; }
+.snd-play::after { content: ""; position: absolute; inset: -6px; }
+.snd-play svg { width: 16px; height: 16px; fill: currentColor; }
+.snd-play .stop, .snd-play.on .go { display: none; }
+.snd-play.on { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.snd-play.on .stop { display: inline; }
+.snd-play:disabled { opacity: .35; cursor: default; }
+/* the speaker in a puzzle, a fight, the campaign, a scene and the credits, and the panel it opens */
+.snd-btn { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1.5px solid var(--line); border-radius: 50%; background: var(--surface-solid); color: var(--ink); cursor: pointer; }
+.snd-btn::after { content: ""; position: absolute; inset: -4px; }
+.snd-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.snd-btn .fill { fill: currentColor; stroke: none; }
+.snd-btn .x, .snd-btn.off .waves { display: none; }
+.snd-btn.off .x { display: inline; }
+.snd-btn:focus-visible, .snd-play:focus-visible, .snd-mute:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.snd-scene { position: fixed; top: max(14px, env(safe-area-inset-top)); right: 14px; z-index: 9550; width: 42px; height: 42px; border-color: rgba(255, 255, 255, .35); background: rgba(12, 10, 18, .72); color: #fff; }
+.snd-float { position: fixed; z-index: 9700; max-height: calc(100dvh - 16px); width: min(310px, calc(100vw - 16px)); box-sizing: border-box; padding: 14px 16px 16px; overflow: hidden auto; overscroll-behavior: contain; color: var(--ink); background: var(--surface-solid); border: 1.5px solid var(--line); border-radius: var(--radius); box-shadow: 0 24px 60px rgba(0, 0, 0, .35); font-family: var(--font-body); }
+.snd-float.out { visibility: hidden; }
+.snd-float .sound-controls { gap: 10px; }
+.snd-float .snd-group + .snd-group { padding-top: 0; border-top: 0; }
+/* the first start (mixer.ts firstSound) */
+.intro-press.away { visibility: hidden; position: absolute; }
+.snd-first { position: relative; z-index: 3; box-sizing: border-box; width: min(420px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 24px; color: var(--ink); background: var(--surface-solid); border: 2px solid var(--line); border-radius: 20px; cursor: default; }
+.snd-first h2 { margin: 0 0 6px; font: 700 calc(1.9rem * var(--head-scale)) var(--font-head); }
+.snd-first p { margin: 0 0 18px; color: var(--muted); font: 600 1rem/1.45 var(--font-body); }
+.snd-first .btn { width: 100%; margin-top: 20px; }
+@media (max-height: 560px) { .snd-first { padding: 14px 18px; } .snd-first p { margin-bottom: 10px; } .snd-first .btn { margin-top: 12px; } }
 .snd-mute { flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface-2, transparent); color: var(--ink); cursor: pointer; transition: transform .15s, background .2s; }
 .snd-mute { position: relative; }
 .snd-mute::after { content: ""; position: absolute; inset: -6px; }

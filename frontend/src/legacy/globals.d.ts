@@ -132,6 +132,10 @@ declare global {
     stopMusic(fade?: number): void;
     musicPlaying: string | null;
     bossMusicOn: boolean;
+    storyMusicOn: boolean;
+    bossLevel(level: number, ms: number, kind?: "boss" | "ability"): void;
+    previewMusic(kind: string): Promise<number>;
+    stopPreview(): void;
     levelSong(name: string | null, options?: { v?: number; fade?: number }): void;
   };
   const Chaos: { worlds: string[] };
