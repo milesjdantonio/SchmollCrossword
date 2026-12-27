@@ -344,17 +344,6 @@ const BossLooks = (() => {
         return el;
     }
 
-    // a press: everything it has, at once
-    function burst(el) {
-        const world = (el.className.match(/\bbl-(?!actor|stage|secret|plain)([a-z]+)\b/) || [])[1], s = S[world];
-        if (!s || el.classList.contains("bl-secret") || el.classList.contains("ult")) return;
-        const ring = U.el("span", { class: "bl-ult" });
-        for (let i = 0; i < 12; i++) ring.append(U.el("i", { style: { "--a": i * 30 + "deg", "--i": i }, html: s.ammo }));
-        el.append(ring);
-        el.classList.add("ult");
-        if (typeof Sound !== "undefined") Sound.play("slam");
-        setTimeout(() => { ring.remove(); el.classList.remove("ult"); }, 1100);
-    }
     // the boss leans after the pointer while it's over the picture
     function follow(host) {
         const el = host.querySelector(".bl");
@@ -381,5 +370,5 @@ const BossLooks = (() => {
         });
     }
 
-    return { SCENES: S, icon, banner, burst, follow, hidden };
+    return { SCENES: S, icon, banner, follow, hidden };
 })();

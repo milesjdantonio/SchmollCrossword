@@ -8,7 +8,6 @@ interface Looks {
   SCENES: Record<string, Record<string, unknown>>;
   icon(world: string, rarity: string): HTMLElement;
   banner(world: string, rarity: string): HTMLElement;
-  burst(el: Element): void;
 }
 
 type Props = { class?: string; html?: string; text?: string; style?: Record<string, unknown>; [name: string]: unknown };
@@ -67,9 +66,6 @@ describe("boss looks", () => {
         const banner = fresh.banner(world, "epic"), oldBanner = old.banner(world, "epic");
         expect(icon.outerHTML, `${world} icon`).toBe(oldIcon.outerHTML);
         expect(banner.outerHTML, `${world} banner`).toBe(oldBanner.outerHTML);
-        fresh.burst(icon);
-        old.burst(oldIcon);
-        expect(icon.outerHTML, `${world} burst`).toBe(oldIcon.outerHTML);
       }
     }
   });

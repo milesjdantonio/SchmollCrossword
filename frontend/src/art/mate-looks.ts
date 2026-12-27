@@ -5,7 +5,7 @@
 // Canvases move only while "live", pressed or pointed at, and one shared loop draws them; it stops when nothing
 // that should move is on screen. Everything else keeps one still picture.
 export function startMateLooks() {
-    const TAU = Math.PI * 2, LOOP = 4.4;
+    const TAU = Math.PI * 2, LOOP = 4.4, POP = 1500;
     // banner gradient (light, dark), accent, how it moves, what flies, its pattern, particle colours, word
     const M = {
         paper: ["#7fa8e0", "#2a4478", "#ffd54a", "spin", "spark", "burst", ["#ffd54a", "#ff8a9a", "#ffffff"], "INK"],
@@ -174,8 +174,7 @@ export function startMateLooks() {
         }
         companion(g, v.world, u, t, v, size / 2, size / 2 + size * .015, size * .98);
         g.scale(k, k);
-        effect(g, m, act);
-        if (pop >= 0) effect(g, { shape: m.shape, colors: m.colors, pattern: "burst" }, pop, 22);
+        effect(g, m, act, pop >= 0 ? 24 : 14);
         g.restore();
     }
 
@@ -221,12 +220,8 @@ export function startMateLooks() {
         g.save(); g.globalAlpha = .22 + (act >= 0 ? Math.sin(act * Math.PI) * .38 : 0); g.fillStyle = glow; g.fillRect(0, 0, W, H); g.restore();
         companion(g, v.world, u, t, v, cx, cy, size);
         const around = (a: number, mm, count: number) => { g.save(); g.translate(cx - size / 2, cy - size / 2); g.scale(size / 160, size / 160); effect(g, mm, a, count); g.restore(); };
-        around(act, m, 14);
+        around(act, m, pop >= 0 ? 24 : 14);
         if (!v.small) squares(g, v, W, H, u, { x: cx - size * .18, y: cy - size * .05 });
-        if (pop >= 0) {
-            around(pop, { shape: m.shape, colors: m.colors, pattern: "burst" }, 22);
-            for (let i = 0; i < 26; i++) { const k = clamp(pop * 1.3 - (i % 6) / 20, 0, 1); if (k <= 0 || k >= 1) continue; g.save(); g.globalAlpha = 1 - k; shape(g, m.shape, cx - k * W * (.25 + (i * .137) % .72), H * ((i * .31) % 1) + Math.sin(k * 7 + i) * H * .16, H * (.07 + (i % 3) * .035), m.colors[i % m.colors.length], k * 9 + i); g.restore(); }
-        }
     }
 
     // ---- the pictures, and the one loop that moves them ----
@@ -249,9 +244,9 @@ export function startMateLooks() {
         const moving = now != null;
         let t = moving ? now / 1000 + v.offset : 1, u = moving ? (t / LOOP) % 1 : v.banner ? DONE : REST, pop = -1;
         if (v.popAt != null) {
-            const k = (performance.now() - v.popAt) / 1300;
+            const k = (performance.now() - v.popAt) / POP;
             if (k >= 1) v.popAt = null;
-            else { pop = k; u = .4 + k * .45; t = k * LOOP + 1; }
+            else { pop = k; u = k < .22 ? .3 + k / .22 * .16 : .46 + (k - .22) / .78 * .38; t = k * LOOP + 1; }        // (winding up already, then the trick)
         }
         v.small = v.banner && !!el.closest(".me-banner, .lb-who");
         (v.banner ? drawBanner : drawIcon)(g, v, v.w, v.h, u, t, pop);
@@ -320,15 +315,13 @@ export function startMateLooks() {
     const icon = (world: string, rarity = "r") => make(world, rarity, false);
     const banner = (world: string, rarity = "r") => make(world, rarity, true);
 
-    // a press: the whole trick at once
+    // a press: straight into its trick (press.ts adds the sound and what flies out of the frame)
     function burst(el) {
         const v = el && el._mate;
-        if (!v || v.hidden || v.popAt != null) return;
+        if (!v || v.hidden || (v.popAt != null && performance.now() - v.popAt < 350)) return false;
         v.popAt = performance.now(); v.seen = true;
-        el.classList.add("ult");
-        setTimeout(() => el.classList.remove("ult"), 700);
-        if (typeof Sound !== "undefined") Sound.play("sparkle");
         wake();
+        return true;
     }
     // it watches the pointer and leans toward it
     function follow(host) {

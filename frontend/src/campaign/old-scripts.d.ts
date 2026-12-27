@@ -26,6 +26,8 @@ interface ParentNode {
 // more of what the old scripts use. (only the translated files' check reads this one; the strict code keeps the exact shapes)
 declare const BossLooks: any;
 declare const MateLooks: any;
+declare const IconModels: { svg(key: string): string | null } | undefined;
+declare const Press: { play(el: HTMLElement, light: (plain: string) => string): void } | undefined;
 declare const IconActs: any;
 interface WorldsApi { [more: string]: any }
 interface GlyphApi { [more: string]: any }

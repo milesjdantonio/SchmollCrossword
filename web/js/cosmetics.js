@@ -76,7 +76,7 @@ const Cosmetics = (() => {
         if (item.boss) { const el = BossLooks.icon(item.boss, item.rarity); el.classList.toggle("live", live); return el; }
         if (item.mate) { const el = MateLooks.icon(item.mate, item.rarity); el.classList.toggle("live", live); return el; }
         const [act, bit, how] = ICON_PLAY[item.glyph] || ["own", "sparkle", "burst"];
-        return U.el("span", { class: `pi r-${item.rarity}${item.move ? " pi-" + item.move : ""} act-${act} how-${how}${live ? " live" : ""}`, "aria-hidden": "true", "data-bit": bit, style: { "--a": item.a, "--b": item.b } },
+        return U.el("span", { class: `pi r-${item.rarity}${item.move ? " pi-" + item.move : ""} act-${act} how-${how}${live ? " live" : ""}`, "aria-hidden": "true", "data-bit": bit, "data-art": item.glyph, style: { "--a": item.a, "--b": item.b } },
             U.el("i", { class: "pi-g", style: { "background-image": `url("/img/bn/i-${item.glyph}.webp")` } }),
             item.move === "rays" || item.move === "orbit" || item.move === "shine" ? U.el("i", { class: "pi-fx" }) : null,
             item.glyph === "globe" ? spinningGlobe() : U.el("span", { class: "pi-art", html: moving(item.glyph) }),
@@ -87,19 +87,20 @@ const Cosmetics = (() => {
     const lit = new Map();
     const mix = (hex, to, k) => "#" + [1, 3, 5].map((at, i) => Math.round(parseInt(hex.slice(at, at + 2), 16) * (1 - k) + to[i] * k).toString(16).padStart(2, "0")).join("");
     function moving(key) {
-        if (!lit.has(key)) {
-            const used = new Set(), plain = (typeof IconActs !== "undefined" && IconActs.svg(key)) || Glyph.svg(key);
-            const art = plain.replace(/<path d="[^"]*" fill="rgba\(255,255,255,\.7\)"[^>]*\/>/g, "")
-                .replace(/fill="(#[0-9a-f]{3}(?:[0-9a-f]{3})?)"/gi, (all, c) => {
-                    const hex = (c.length === 4 ? "#" + [...c.slice(1)].map(x => x + x).join("") : c).toLowerCase();
-                    if (hex === "#2b2233") return all;                          // (the ink)
-                    used.add(hex);
-                    return `fill="url(#lit-${hex.slice(1)})"`;
-                });
-            const defs = [...used].map(hex => `<linearGradient id="lit-${hex.slice(1)}" x1=".28" y1="0" x2=".72" y2="1"><stop stop-color="${mix(hex, [255, 250, 225], 0.42)}"/><stop offset=".45" stop-color="${hex}"/><stop offset="1" stop-color="${mix(hex, [48, 14, 74], 0.36)}"/></linearGradient>`).join("");
-            lit.set(key, art.replace(/(<svg[^>]*>)/, `$1<defs>${defs}</defs>`));
-        }
+        if (!lit.has(key)) lit.set(key, light((typeof IconModels !== "undefined" && IconModels.svg(key)) || (typeof IconActs !== "undefined" && IconActs.svg(key)) || Glyph.svg(key)));
         return lit.get(key);
+    }
+    function light(plain) {
+        const used = new Set();
+        const art = plain.replace(/<path d="[^"]*" fill="rgba\(255,255,255,\.7\)"[^>]*\/>/g, "")
+            .replace(/fill="(#[0-9a-f]{3}(?:[0-9a-f]{3})?)"/gi, (all, c) => {
+                const hex = (c.length === 4 ? "#" + [...c.slice(1)].map(x => x + x).join("") : c).toLowerCase();
+                if (hex === "#2b2233") return all;                          // (the ink)
+                used.add(hex);
+                return `fill="url(#lit-${hex.slice(1)})"`;
+            });
+        const defs = [...used].map(hex => `<linearGradient id="lit-${hex.slice(1)}" x1=".28" y1="0" x2=".72" y2="1"><stop stop-color="${mix(hex, [255, 250, 225], 0.42)}"/><stop offset=".45" stop-color="${hex}"/><stop offset="1" stop-color="${mix(hex, [48, 14, 74], 0.36)}"/></linearGradient>`).join("");
+        return art.replace(/(<svg[^>]*>)/, `$1<defs>${defs}</defs>`);
     }
     // the Globe icon: a ball whose continents travel across it (two copies of the world side by side, so it never ends)
     const LANDS = ["M4 6C8 3.5 14 6 12.5 9.5C10.500 11.500 9 10.500 10 12.500C12 15 15.500 16 13.500 19.500C12 21.500 12 25 9 28C6.500 25 8 21.500 6.500 19.500C4 18 5 15.500 3.500 13.500C2.500 11 2.500 8 4 6Z",
@@ -139,26 +140,16 @@ const Cosmetics = (() => {
         if (item.boss) { const el = BossLooks.banner(item.boss, item.rarity); el.classList.toggle("live", live); return el; }
         if (item.mate) { const el = MateLooks.banner(item.mate, item.rarity); el.classList.toggle("live", live); return el; }
         const s = slug(item.name), pic = (n) => `url("/img/bn/${s}${n}.webp")`;
-        return U.el("span", { class: `bn bn-art r-${item.rarity}${live ? " live" : ""}`, "aria-hidden": "true", "data-bit": "sparkle", style: { "--a": item.a, "--tile": pic("-s"), "--whole": pic("") } },
+        return U.el("span", { class: `bn bn-art r-${item.rarity}${live ? " live" : ""}`, "aria-hidden": "true", "data-art": s, style: { "--a": item.a, "--tile": pic("-s"), "--whole": pic("") } },
             U.el("span", { class: "bn-w" }, U.el("i", { class: "bn-p" }), U.el("i", { class: "bn-q" }), ...(BANNER_ART[s] || []).map(([how, time, from, at], i) =>
                 U.el("i", { class: "bn-l mv-" + how, style: { "--pic": how === "sweep" ? "none" : pic("-" + i), "--t": time + "s", "--d": (from || 0) + "s", "--at": at || "50% 50%" } }))));
     }
 
     // ---- pressing and pointing, for every icon and banner ----
     const lookIn = host => host.querySelector(".pi, .bn");
-    // a press: the icon or banner does everything at once (bosses and companions have their own)
+    // a press: what each one does is in press.ts
     function burst(el) {
-        if (!el) return;
-        if (el.classList.contains("bl")) return BossLooks.burst(el);
-        if (el.classList.contains("mate")) return MateLooks.burst(el);
-        if (el.classList.contains("ult") || el.classList.contains("pi-none") || el.classList.contains("bn-none")) return;
-        const art = Glyph.svg(el.dataset.bit || "sparkle");
-        const ring = pieces("cos-ult", art, 12);
-        el.querySelectorAll("svg.ia").forEach(s => s.replaceWith(s.cloneNode(true)));          // its own act starts over
-        el.append(ring);
-        el.classList.add("ult");
-        if (typeof Sound !== "undefined") Sound.play("sparkle");
-        setTimeout(() => { ring.remove(); el.classList.remove("ult"); }, 1000);
+        if (el && !el.classList.contains("pi-none") && !el.classList.contains("bn-none") && typeof Press !== "undefined") Press.play(el, light);
     }
     // it tilts toward the pointer while it's over the picture
     function follow(host) {

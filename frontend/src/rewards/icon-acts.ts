@@ -12,11 +12,13 @@ export type Shape = [string, string, number, string];
 type Point = [number, number];
 /** where a group is at one moment: moved, turned, sized, and how solid */
 type Pose = { x?: number; y?: number; r?: number; s?: number; sx?: number; sy?: number; o?: number };
-type Frames = Record<string, Pose>;
+export type Frames = Record<string, Pose>;
 /** o is the pivot, d how long a turn is (in turns of the picture), delay how far behind */
 type Options = { o?: number[]; d?: number; delay?: number; ease?: "linear" | "step" };
-type Group = Options & { frames: Frames; kids: Item[] };
-type Item = number | Shape | Group;
+export type Group = Options & { frames: Frames; kids: Item[] };
+export type Item = number | Shape | Group;
+/** a numbered part of a picture: one shape, or several that move together */
+export type Part = Shape | Shape[];
 type Full = { x: number; y: number; r: number; sx: number; sy: number; o: number };
 type Stop = [number, Full];
 
@@ -274,24 +276,31 @@ function at(list: Stop[], t: number, ease?: string): Full {
     return Object.fromEntries((Object.keys(BASE) as (keyof Full)[]).map(key => [key, u[key] + (v[key] - u[key]) * k])) as Full;
 }
 // every act worked out once: its markup (each moving group with its own class) and the style that moves them
-function build(key: string, art: Shape[], t: number | null = null) {
+const parts = (part: Part) => (Array.isArray(part[0]) ? part as Shape[] : [part as Shape]).map(shape).join("");
+/** once: the act plays one time (over --press) and ends as it began, in place of round and round. */
+export function compile(key: string, items: Item[], art: Part[], t: number | null = null, once = false) {
+    const run = once ? "var(--press,1.4s)" : "var(--run,3.4s)", mark = once ? "ip" : "ia";
     let count = 0, css = "";
     const draw = (item: Item): string => {
-        if (typeof item === "number") { if (!art[item]) throw new Error(`${key} has no shape ${item}`); return shape(art[item]); }
+        if (typeof item === "number") { if (!art[item]) throw new Error(`${key} has no shape ${item}`); return parts(art[item]); }
         if (Array.isArray(item)) return shape(item);
-        const name = `ia-${key}-${count++}`, list = stops(item.frames), [ox, oy] = item.o || [16, 16], first = list[0][1];
+        const name = `${mark}-${key}-${count++}`, list = stops(item.frames), [ox, oy] = item.o || [16, 16], first = list[0][1];
         if (t == null) {
             const d = item.d || 1, delay = item.delay || 0, timing = item.ease === "step" ? "steps(1, end)" : item.ease === "linear" ? "linear" : "ease-in-out";
-            css += `.${name}{transform-box:view-box;transform-origin:${ox}px ${oy}px;animation:${name} calc(var(--run,3.4s)*${d}) ${timing} calc(var(--run,3.4s)*${n(delay)}) infinite}`
+            css += `.${name}{transform-box:view-box;transform-origin:${ox}px ${oy}px;animation:${name} calc(${run}*${d}) ${timing} calc(${run}*${n(delay)}) ${once ? "both" : "infinite"}}`
                 + `@keyframes ${name}{${list.map(([p, q]) => `${p}%{transform:translate(${n(q.x)}px,${n(q.y)}px) rotate(${n(q.r)}deg) scale(${n(q.sx)},${n(q.sy)});opacity:${n(q.o)}}`).join("")}}`;
             return `<g class="${name}"${first.o !== 1 ? ` opacity="${first.o}"` : ""}>${item.kids.map(draw).join("")}</g>`;
         }
         const phase = (((t - (item.delay || 0)) / (item.d || 1)) % 1 + 1) % 1, q = at(list, t >= 1 && !item.d && !item.delay ? 1 : phase, item.ease);
         return `<g transform="translate(${n(q.x)} ${n(q.y)}) translate(${ox} ${oy}) rotate(${n(q.r)}) scale(${n(q.sx) || 0.001} ${n(q.sy) || 0.001}) translate(${-ox} ${-oy})" opacity="${n(q.o)}">${item.kids.map(draw).join("")}</g>`;
     };
-    const body = ACTS[key]().map(draw).join("");
+    const body = items.map(draw).join("");
     return { svg: `<svg class="glyph ia ia-${key}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${body}</svg>`, css };
 }
+
+function build(key: string, art: Shape[], t: number | null = null) { return compile(key, ACTS[key](), art, t); }
+/** A picture's own act, for one that's drawn another way (models.ts). */
+export const actOf = (key: string): Item[] | null => (Object.hasOwn(ACTS, key) ? ACTS[key]() : null);
 
 const made = new Map<string, string>();
 function svg(key: string): string | null {
@@ -321,3 +330,5 @@ const stopsOf = (key: string) => {
 };
 
 export const iconActs = { svg, frame, keys, stops: stopsOf, moved, css };
+
+export { INK, C, E, P, L, star, f, ln, spark, G, range, fly, glint, throwOut, dot, sway, loop, n };

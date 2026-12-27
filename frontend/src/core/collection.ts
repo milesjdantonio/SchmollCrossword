@@ -129,9 +129,10 @@ export function startCollection() {
         ["Hearts", "r", [{ shape: "text", text: "♥", colors: ["#ff4a7a", "#ff8fb0", "#e0203a"], n: 34, speed: [180, 460], gravity: 260, size: [14, 22] }]],
         ["Music", "e", [{ shape: "text", text: ["♪", "♫", "♬"], colors: ["#8a5ad8", "#3aa0ff", "#ff6aa8"], n: 34, speed: [160, 420], gravity: -40, drag: 1.4, size: [16, 24], life: [1.6, 2.2], wobble: 2 }]],
         ["Gold Rush", "e", [{ shape: "coin", colors: ["#ffd23f", "#f0a800", "#f6c63a"], n: 54, speed: [260, 640], gravity: 700, size: [8, 13] }, { shape: "star", colors: ["#ffffff"], n: 16, speed: [100, 300], gravity: 0, size: [5, 8] }]],
-        ["Fireworks", "l", [{ shape: "spark", colors: ["#ff4a5a", "#ffd23f"], n: 50, speed: [340, 620], gravity: 220, glow: true, size: [3, 5], at: [-0.3, -0.25] },
-            { shape: "spark", colors: ["#3aa0ff", "#ffffff"], n: 50, speed: [340, 620], gravity: 220, glow: true, size: [3, 5], at: [0.3, -0.3], delay: 0.35 },
-            { shape: "spark", colors: ["#3ac47a", "#ffe27a"], n: 60, speed: [380, 700], gravity: 220, glow: true, size: [3, 5], at: [0, -0.05], delay: 0.7 }]],
+        ["Fireworks", "l", [[["#ff4a5a", "#ffd23f"], [-0.3, -0.25], 0.55], [["#3aa0ff", "#ffffff"], [0.3, -0.3], 0.9], [["#3ac47a", "#ffe27a"], [0, -0.05], 1.25]].flatMap(([colors, at, delay]: any, i) => [
+            { shape: "spark", colors, n: 50 + i * 5, speed: [340, 640], gravity: 220, glow: true, size: [3, 5], at, delay, lift: 0.7 },
+            { ring: true, color: colors[0], r0: 6, r1: 90, dur: 0.5, width: 5, at, delay },
+            { shape: "glint", colors: [colors[1], "#ffffff"], n: 14, speed: [90, 330], gravity: 90, size: [2, 3], life: [0.7, 1.2], at, delay: delay + 0.3 }])],
         ["Galaxy", "l", [{ shape: "star", colors: ["#c8b8ff", "#8a7aff", "#ffffff"], n: 70, speed: [120, 520], gravity: 0, drag: 1.2, size: [5, 10], life: [1.6, 2.4], glow: true },
             { shape: "spark", colors: ["#6a4aff", "#3ae0ff"], n: 40, speed: [300, 600], gravity: 0, glow: true, size: [2, 4] }]]
     ];
@@ -331,10 +332,17 @@ export function startCollection() {
     let trying: Record<string, string> | null = null;
     function rehearse(looks: Record<string, string> | null) { trying = looks; apply(); }
     const equipped = kind => { if (trying && kind in trying) return trying[kind]; const id = KIND[kind] ? store()[KIND[kind].field] : ""; return id && owns(id) ? id : ""; };
+    // a rocket that climbs to a burst and gets there as it goes off
+    function lift(b, at, height) {
+        const T = 0.55, G = 500;
+        FX.burst({ shape: "meteor", colors: [b.colors[1]], n: 2, even: true, angle: -Math.PI / 2, spread: 0, speed: height / T + G * T / 2, gravity: G, drag: 0, life: T, fade: false, size: 4,
+            x: at.x, y: at.y + height, over: true, delay: Math.max(0, (b.delay || 0) - T) });
+    }
     // the win effect and the typing trail, played (game.js's "win" and "type")
     function fire(list, x, y, width) {
         for (const b of list) {
             const at = { x: x + (b.at ? b.at[0] * width : 0), y: y + (b.at ? b.at[1] * width : 0) };
+            if (b.lift) lift(b, at, b.lift * width);
             if (!b.ring) { FX.burst({ ...b, ...at, over: true, delay: b.delay || 0 }); continue; }
             const ring = () => FX.ring({ ...b, ...at });
             if (b.delay) setTimeout(ring, b.delay * 1000); else ring();

@@ -52,17 +52,6 @@
 .hit-crush .bl-sq svg { animation-name: sq-crush; }
 @keyframes sq-crush { 0%, 53.5% { transform: none; } 55% { transform: translate(-12%, 6%) scale(1.45, .22); } 62% { transform: translate(calc((var(--n) - 1) * 40%), 4%) scale(1.25, .4) rotate(calc((var(--n) - 1) * 18deg)); } 78% { transform: translate(calc((var(--n) - 1) * 40%), 4%) scale(1.2, .45) rotate(calc((var(--n) - 1) * 18deg)); } 85% { transform: translateY(-34%) scale(.85, 1.2); } 91% { transform: scale(1.1, .88); } 96%, 100% { transform: none; } }
 
-/* ---------- a press on its picture: everything at once ---------- */
-.bl .bl-ult { position: absolute; inset: 0; z-index: 4; display: block; pointer-events: none; }
-.bl .bl-ult i { position: absolute; left: 50%; top: 50%; display: block; width: 34%; aspect-ratio: 1.5; translate: -50% -50%; animation: bl-ult .9s cubic-bezier(.15, .6, .35, 1) both; animation-delay: calc(var(--i) * .012s); }
-.bn.bl .bl-ult i { width: auto; height: 38%; left: 62%; }
-@keyframes bl-ult { 0% { transform: rotate(var(--a)) translateX(0) scale(.2); opacity: 0; } 15% { opacity: 1; } 100% { transform: rotate(var(--a)) translateX(210%) scale(1.15); opacity: 0; } }
-.pi.bl.ult, .bn.bl.ult { animation: bl-slam 1s ease-out; }
-.bl.ult .bl-actor { animation: bl-rage 1s ease-out !important; }
-.pi.bl.ult .bl-ult, .pi.bl.ult .bl-ult *, .bn.bl.ult, .bn.bl.ult *, .pi.bl.ult, .pi.bl.ult * { animation-play-state: running !important; }
-@keyframes bl-slam { 0% { filter: brightness(2.4); } 25% { filter: brightness(1.25) saturate(1.4); } 100% { filter: none; } }
-@keyframes bl-rage { 0% { transform: scale(1); } 12% { transform: scale(.82, .7); } 30% { transform: scale(1.3) rotate(-7deg); } 45% { transform: scale(1.24) rotate(7deg); } 60% { transform: scale(1.18) rotate(-4deg); } 100% { transform: scale(1); } }
-
 /* a boss you haven't found: only a shadow */
 .bl-secret .bl-actor { filter: brightness(0) drop-shadow(0 0 3px color-mix(in srgb, var(--c) 90%, #fff)) !important; opacity: .85; }
 .bl-secret .bl-actor * { animation-name: none !important; }
@@ -416,7 +405,7 @@
 .me-banner .bn-lair.bl .bn-boss { right: 3%; top: 4%; bottom: 3%; }
 .look-card .bn-lair.bl .bn-boss { opacity: .95; }
 .lb-who .bn-lair.bl .bn-boss { right: 1%; opacity: .8; }
-:is(.me-banner, .lb-who) .bn-lair :is(.bl-word, .bl-ammo, .bl-puff, .bl-flash, .bl-ult) { display: none; }
+:is(.me-banner, .lb-who) .bn-lair :is(.bl-word, .bl-ammo, .bl-puff, .bl-flash) { display: none; }
 :is(.me-banner, .lb-who) .bn-lair :is(.bl-flight, .bl-stage) { animation: none; }
 
 /* in a leaderboard row the portraits are tiny: the attack plays, the boss's own small fidgets don't */

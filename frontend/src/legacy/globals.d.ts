@@ -53,6 +53,8 @@ export interface SavedSlot {
 declare global {
   interface GlyphApi { shapes(key: string): import("../rewards/icon-acts").Shape[] }
   const Glyph: GlyphApi;
+  // from src/art/mate-looks.ts
+  const MateLooks: { MATES: Record<string, { shape: string; colors: string[] }>; burst(el: Element): boolean };
   const U: {
     describe(...args: any[]): any;
     need(...args: any[]): any;
