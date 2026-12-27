@@ -107,7 +107,7 @@ export function Roll({ data }: { data: MusicData }) {
         <Note>All under the SIL Open Font License, served from this site.</Note>
       </Section>
       <Section title="Licenses">
-        <Note>{"Code: MIT License, © 2026 Miles D'Antonio. "}<Link text="Source on GitHub" href="https://github.com/milesjdantonio/SchmollCrossword" />{"."}</Note>
+        <Note>{"Code, art and animations: © 2026 Miles D'Antonio, all rights reserved. "}<Link text="Source on GitHub" href="https://github.com/milesjdantonio/SchmollCrossword" />{"."}</Note>
         <Note>{"Word lists, puzzles and clues: "}{nc}{". Fonts: SIL Open Font License."}</Note>
         <Note>
           {"Music and sound effects: public domain (CC0 1.0), except the songs marked above with their license: "}
@@ -115,7 +115,7 @@ export function Roll({ data }: { data: MusicData }) {
           <Link text="CC BY 4.0" href="https://creativecommons.org/licenses/by/4.0/" />{", "}
           <Link text="OGA-BY 3.0" href="https://static.opengameart.org/OGA-BY-3.0.txt" />{" and one "}
           <Link text="CC BY-SA 4.0" href="https://creativecommons.org/licenses/by-sa/4.0/" />
-          {". We cut, looped and mastered them for the game. Our edited copy of the CC BY-SA one is shared under CC BY-SA 4.0 too. Composed music: MIT."}
+          {". We cut, looped and mastered them for the game. Our edited copy of the CC BY-SA one is shared under CC BY-SA 4.0 too. Composed music: all rights reserved."}
         </Note>
         <Note>Schmoll Crossword is an independent project, not affiliated with any newspaper or puzzle publisher.</Note>
       </Section>

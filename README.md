@@ -27,11 +27,8 @@ scene, sounds, mascot and win animation, plus a plain Classic look.
 highlights, win effects and typing trails, all earned by playing. Nothing is for sale.
 
 **Yours.** Progress, scores, streaks, stats, achievements and settings are saved in your browser. No account is
-needed (signing in with Google is optional, and off unless the host sets it up: see [SUPABASE.md](SUPABASE.md)), and
-there are no analytics or trackers.
-
-**Beta.** The campaign map has a Beta strip in its corner (+500 Coins, Unlock All) for testing. Set `BETA` to `false`
-in `web/js/campaign.js` to hide it.
+needed. Signing in with Google is optional and carries your progress to your other devices (off unless the host sets it
+up: see [SUPABASE.md](SUPABASE.md)). There are no cookies or trackers; visits are counted only as daily totals.
 
 ## How the puzzles are made
 
@@ -104,7 +101,8 @@ src/test/js/                     tests for the game's own scripts (node --test)
 
 Made by Miles D'Antonio. The music composed for the game was composed by Claude, an AI model by Anthropic.
 
-- **Code:** [MIT License](LICENSE).
+- **Code, art, animations, story and characters:** © 2026 Miles D'Antonio, all rights reserved. You're welcome to read the
+  code and play the game, but not to republish it or build on it without permission: see [LICENSE](LICENSE).
 - **Word lists, puzzles and clues:** [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), because
   the answer list is adapted from [Spread the Word(list)](https://www.spreadthewordlist.com/) by Brooke Husic and
   Enrique Henestroza Anguiano. It is also built from [SCOWL](http://wordlist.aspell.net/) by Kevin Atkinson

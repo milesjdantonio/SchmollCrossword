@@ -1,4 +1,4 @@
-// "The Boss Is Using the Page": the Big Eraser's ultimate, Clean Sheet (BOSS_ULTIMATES.md). This is the order of
+// "The Boss Is Using the Page": the Big Eraser's ultimate, Clean Sheet. This is the order of
 // events. GSAP holds the movement, on a paused timeline that is moved from the game's shared frame clock by wall time;
 // the drawing that needs the graphics card is the layer's (layer.ts), which can be swapped for a stand-in in tests.
 import { gsap } from "gsap";

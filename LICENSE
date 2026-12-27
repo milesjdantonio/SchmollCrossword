@@ -1,21 +1,37 @@
-MIT License
+Schmoll Crossword
+Copyright (c) 2026 Miles D'Antonio. All rights reserved.
 
-Copyright (c) 2026 Miles D'Antonio
+This is the source code of the game at https://www.schmollcrossword.com. It is public so that people can read it and see
+how the game works. It is not open source.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+You may:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+  - play the game at its official address, and share links, screenshots, videos and streams of it;
+  - read this code and quote short parts of it, with credit;
+  - run an unchanged copy on your own computer to study it;
+  - use what GitHub's Terms of Service allow for any public repository (viewing it, and forking it within GitHub).
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Without written permission you may not:
+
+  - publish, host, sell or hand out the game or any part of it, changed or unchanged;
+  - make another game or product from its code, art, characters, story, animations or music;
+  - say or suggest that the game or any part of it is your own work, or remove this notice;
+  - use the name "Schmoll Crossword", its logo or its characters in a way that suggests your work comes from this game or
+    is approved by it.
+
+To ask for permission: schmollcrossword@gmail.com
+
+What this doesn't cover. Some files belong to other people or carry their own license, and those licenses still apply
+to them: the word lists, puzzles and clues (CC BY-NC-SA 4.0), recorded music and sounds, fonts and libraries. NOTICE.md
+lists them all.
+
+Earlier versions. Versions of this repository that were published with the MIT License in them were offered under it, and
+anyone who received one keeps the rights that license gave them for that version. This license covers this version and
+the ones after it.
+
+Nothing here takes away rights that the law gives you and that can't be given up, such as fair use.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

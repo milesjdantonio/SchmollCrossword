@@ -54,3 +54,19 @@ frontend/.islands/
 
 # Vite's dev cache
 frontend/.vite/
+
+# working notes and one-off measuring scripts, kept on this computer
+/BOSS_*.md
+/*_PLAN.md
+/PERF_*.md
+/REWRITE_*.md
+/LAUNCH.md
+/LIBRARIES.md
+/MAJOR_UPDATE.md
+/PROGRESS.md
+/REVIEW.md
+/TECHSTACK.md
+/SchmollCrossword-review.zip
+/docs/
+/frontend/scripts/pickup/
+/frontend/scripts/ux-tools/

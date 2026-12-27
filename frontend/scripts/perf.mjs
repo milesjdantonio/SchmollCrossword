@@ -1,4 +1,4 @@
-// Performance of the old site and the new build, measured in the hidden test browser (the plan is PERF_PLAN.md).
+// Performance of the old site and the new build, measured in the hidden test browser.
 // Needs the game server on localhost:8090, `npm run build`, the old site built with web-build/build.mjs, and the local
 // test-browser helper. Run it with nothing else busy on the computer.
 //     node scripts/perf.mjs run <folder> <old|old2|new> <wide|phone> <old site's folder>

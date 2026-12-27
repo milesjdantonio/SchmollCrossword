@@ -1,15 +1,16 @@
 # Licenses: what covers what
 
 Schmoll Crossword mixes code, data and media under different licenses. This file lists which license
-applies to which files. Anything not listed below is under the **MIT License** in [LICENSE](LICENSE),
-© 2026 Miles D'Antonio.
+applies to which files. Anything not listed below (the code, art, animations, story and characters) is
+© 2026 Miles D'Antonio, **all rights reserved**, under the terms in [LICENSE](LICENSE): you can read it and play the
+game, but not republish it or build on it without permission.
 
 ## CC BY-NC-SA 4.0: the word lists and everything built from them
 
 The answer list is adapted from **Spread the Word(list)** by Brooke Husic and Enrique Henestroza Anguiano,
 which is licensed under [Creative Commons Attribution-NonCommercial-ShareAlike 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 ShareAlike means adaptations must carry the same license, so these files are shared under
-**CC BY-NC-SA 4.0**, not MIT:
+**CC BY-NC-SA 4.0**:
 
 | Files | What they are |
 |---|---|
@@ -52,7 +53,7 @@ These songs are not CC0. They may be shared and changed, but only with credit:
 Each was changed for the game (cut, looped, mastered, converted to MP3). Our edited `candy.mp3` is shared under
 CC BY-SA 4.0, like the mix it comes from.
 
-The pieces composed for the game by Claude (the story music, the win and lose music, the Sphinx's second song) are covered by the MIT License with the code. They were rendered with the
+The pieces composed for the game by Claude (the story music, the win and lose music, the Sphinx's second song) are covered by [LICENSE](LICENSE), like the code. They were rendered with the
 [GeneralUser GS](https://schristiancollins.com/generaluser.php) SoundFont by S. Christian Collins, whose
 license allows any use of music made with it.
 
@@ -94,5 +95,4 @@ Google's trademark, shown as their sign-in branding rules ask.
 
 ## The new frontend's libraries (`frontend/`)
 
-All MIT unless noted: React and React DOM (© Meta), Vite, Vitest, Zustand, PixiJS (© Mathew Groves, Chad Engler). GSAP (© GreenSock) is listed for the animation work and isn't in the built site yet; if used, only the core, under its
-standard no-charge licence (check its terms before shipping).
+All MIT unless noted: React and React DOM (© Meta), Vite, Vitest, Zustand, PixiJS (© Mathew Groves, Chad Engler). GSAP (© GreenSock), core only, is used under its standard no-charge licence.

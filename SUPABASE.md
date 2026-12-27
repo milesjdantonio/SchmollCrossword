@@ -1,12 +1,14 @@
 # Accounts and the database (Supabase)
 
-## What exists now
+## What exists
 
-- **Sign in with Google** at `#account`, through Supabase Auth (`js/account.js`, `vendor/supabase/`).
-- It is **off** until the server has `SUPABASE_URL` and `SUPABASE_ANON_KEY` (`SignInConfig.java`; setup steps in
-  [REVIEW.md](REVIEW.md)). A secret key put there by mistake is refused.
-- Signing in changes nothing else yet: progress is still saved only in the browser.
-- [supabase/schema.sql](supabase/schema.sql) creates the tables below and the Delete Account function.
+- **Sign in with Google** at `#account`, through Supabase Auth (`frontend/src/features/account/auth.ts`). It is **off**
+  until the server has `SUPABASE_URL` and `SUPABASE_ANON_KEY` (`SignInConfig.java`). A secret key put there by mistake
+  is refused.
+- **Cloud saves** (`features/account/cloud.ts`): while someone is signed in, their progress is saved to their account and
+  brought to their other devices.
+- [supabase/schema.sql](supabase/schema.sql) makes the tables below and the Delete Account function. Run it in Supabase's
+  **SQL Editor**; it is safe to run again after a change. Until the tables exist, saves simply stay in the browser.
 
 ## Tables
 
@@ -19,21 +21,19 @@
 Row level security is on for both, so the public key in the browser can only read and write the signed-in player's
 own rows.
 
-## Plan, in order
+## How saves are combined
 
-1. **Cloud saves.** On sign-in, read `saves`; merge with this browser's copy part by part, keeping the best of both
-   (the campaign already merges two tabs this way: `mergeCampaign` in campaign.js; daily scores keep the first score
-   of each daily; achievements keep every unlock). Write changed parts back a few seconds after they change, and when
-   the page is hidden. Offline, keep playing and sync later. Never overwrite a bigger save with an empty one.
-2. **Leaderboard names tied to accounts.** The browser sends its Supabase access token with a leaderboard post; the
-   Java server checks it (the project's public signing keys) and uses the account id instead of the random player id,
-   so one person is one name across devices. The server still works out every score itself.
-3. **Moving the leaderboard into the database** (a `daily_scores` table written only by the server with the secret
-   key, which stays on the server), so it survives host restarts. Weekly rankings and friend challenges build on it.
+Each part of the progress (scores, campaign, rewards...) is one row. A device remembers what it last agreed on with the
+account, so two devices' changes are combined and not overwritten (`merge.ts`): finished puzzles and unlocks are kept
+from both, and coins, items and boxes add up what each device earned and spent. A row is only written if it hasn't
+changed since it was read (`updated_at`), otherwise it is read and combined again. A copy from another device replaces
+this one's only on a quiet screen, never during a puzzle.
+
+Settings, the friends list, Builder drafts and challenges stay on the device.
 
 ## Rules
 
 - The browser only ever gets the anon (publishable) key. The secret / `service_role` key, if the server ever needs
   it, is a host environment setting and is never printed or logged.
 - Every new table: row level security on, in `schema.sql`, before anything writes to it.
-- What's stored is listed in the Privacy Notice (`js/legal.js`); change both together.
+- What's stored is listed in the Privacy Notice (`features/legal/documents.ts`); change both together.

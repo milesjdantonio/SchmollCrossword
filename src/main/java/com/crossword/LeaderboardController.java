@@ -180,7 +180,7 @@ public class LeaderboardController {
         return player != null && PLAYER.matcher(player).matches() ? player : null;
     }
 
-    // "Remove My Name" (the privacy review, 2026-10-11): every line this player posted, on every day, is deleted.
+    // "Remove My Name": every line this player posted, on every day, is deleted.
     // Only the browser that posted knows its random player id, so knowing it is what proves it's you.
     public record Forget(String player) {}
     @PostMapping(value = "/api/leaderboard/forget", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)

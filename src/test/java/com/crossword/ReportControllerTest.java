@@ -81,4 +81,19 @@ class ReportControllerTest {
         assertThrows(ResponseStatusException.class, () -> controller.save(new ReportController.Report(3L, "daily", "easy", null, "hi", null, "<script>"), "c", 0));
         assertEquals(2, controller.count());
     }
+
+    @Test
+    void reportsAreDeletedAfterAYear() throws Exception {
+        Path file = folder.resolve("old.jsonl");
+        ReportController controller = new ReportController(file, "secret");
+        long day = 86_400_000L, now = 500 * day;
+        assertEquals(0, controller.forgetOld(now));
+        controller.save(new ReportController.Report(1L, "daily", "easy", null, "old", null), "1.2.3.4", now - 366 * day);
+        controller.save(new ReportController.Report(2L, "daily", "easy", null, "newer", null), "1.2.3.4", now - 364 * day);
+        assertEquals(1, controller.forgetOld(now));
+        List<String> lines = Files.readAllLines(file);
+        assertEquals(1, lines.size());
+        assertTrue(lines.get(0).contains("newer"));
+        assertEquals(0, controller.forgetOld(now));
+    }
 }

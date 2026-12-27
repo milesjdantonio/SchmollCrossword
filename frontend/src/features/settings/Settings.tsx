@@ -172,7 +172,7 @@ function SettingsForm({ values }: { values: Values | null }) {
           <p><b>Schmoll Crossword</b> is free, with no ads. Five new puzzles every day: Easy, Medium, Hard, a bigger Challenge and a Boss.</p>
           <dl className="credits">
             <dt>Code</dt>
-            <dd>{"© Miles D'Antonio. MIT License: anyone may reuse it as long as the copyright notice stays. "}
+            <dd>{"© Miles D'Antonio. All rights reserved. The code is public to read, not to republish or reuse. "}
               <Out href="https://github.com/milesjdantonio/SchmollCrossword">Source code on GitHub</Out></dd>
             <dt>Word list</dt>
             <dd>{"Built from "}<Out href="http://wordlist.aspell.net/">SCOWL</Out>{" by Kevin Atkinson and "}
@@ -191,7 +191,7 @@ function SettingsForm({ values }: { values: Values | null }) {
               <Out href="https://opengameart.org/">OpenGameArt</Out>
               {" (vitalezzz, nene, Umplix, HydroGene, Emma_MA, MintoDog, Spring Spring, Zane Little Music, Bobjt, glitchart, Kistol, Pro Sensory, Tozan, cynicmusic, congusbongus and more), plus music composed for the game by Claude with the GeneralUser GS SoundFont (the story, the win and losing music, the Sphinx's second song and the Phantom Librarian's two songs). Almost all public domain (CC0); some songs, including those by Kevin MacLeod (incompetech.com) and Matthew Pablo, are under licenses that need credit. Every track and author is in the Credits (Help & Legal, above)."}</dd>
             <dt>{"Art & Sound"}</dt>
-            <dd>Every scene and animation is drawn in code for this game, and most sounds are made live in code.</dd>
+            <dd>Every scene and animation is drawn in code for this game, and most sounds are made live in code. © Miles D'Antonio.</dd>
           </dl>
         </fieldset>
         <fieldset className="card danger-zone">

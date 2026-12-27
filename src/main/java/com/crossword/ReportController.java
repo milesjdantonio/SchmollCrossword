@@ -4,12 +4,20 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -31,7 +39,7 @@ import jakarta.servlet.http.HttpServletRequest;
  *
  * To read them: open that file, or online use the admin page (/admin.html) with the ADMIN_KEY the host sets. The key
  * goes in the X-Admin-Key header; without a key set, the reports page doesn't exist.
- * No IP addresses or names are saved, only what the player typed.
+ * No IP addresses or names are saved, only what the player typed. Reports are deleted after KEEP_DAYS days.
  */
 @RestController
 public class ReportController {
@@ -39,6 +47,10 @@ public class ReportController {
     static final Path REPORTS_FILE = Path.of(System.getenv().getOrDefault("PUZZLE_DIR", "puzzles"), "reports.jsonl");
     static final int MAX_MESSAGE = 1000;          // characters
     static final int MAX_CLUE = 300;
+    static final int KEEP_DAYS = 365;
+
+    private static final Logger LOG = LoggerFactory.getLogger(ReportController.class);
+    private static final Pattern TIME = Pattern.compile("^\\{\"time\":\"([^\"]+)\"");
 
     static final List<String> CATEGORIES = List.of("wrong-answer", "unclear-clue", "typo", "offensive", "technical", "other");
 
@@ -114,6 +126,37 @@ public class ReportController {
         if (text == null) return "";
         String s = text.replaceAll("[\\p{Cntrl}&&[^\\n]]", " ").trim();
         return s.length() > max ? s.substring(0, max) : s;
+    }
+
+    @Scheduled(initialDelayString = "PT3M", fixedDelayString = "PT24H")
+    public void tidy() {
+        try {
+            forgetOld(System.currentTimeMillis());
+        } catch (IOException e) {
+            LOG.warn("Couldn't tidy the reports ({})", e.getMessage());
+        }
+    }
+
+    // Deletes reports older than KEEP_DAYS; gives back how many went. A line whose time can't be read stays.
+    int forgetOld(long nowMillis) throws IOException {
+        synchronized (ReportController.class) {
+            if (!Files.exists(file)) return 0;
+            String oldest = Instant.ofEpochMilli(nowMillis).minus(Duration.ofDays(KEEP_DAYS)).toString();
+            List<String> kept = new ArrayList<>();
+            int gone = 0;
+            for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+                if (line.isBlank()) continue;
+                Matcher time = TIME.matcher(line);
+                if (time.find() && time.group(1).compareTo(oldest) < 0) gone++;
+                else kept.add(line);
+            }
+            if (gone > 0) {
+                Path next = file.resolveSibling(file.getFileName() + ".new");
+                Files.writeString(next, kept.isEmpty() ? "" : String.join("\n", kept) + "\n", StandardCharsets.UTF_8);
+                Files.move(next, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+            return gone;
+        }
     }
 
     // Every report (one JSON object per line), only with the admin key. Without a key set, this page doesn't exist.

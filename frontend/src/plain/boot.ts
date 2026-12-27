@@ -11,9 +11,13 @@
 //   rift           corruption.js: a Celestial Rift corruption level in progress
 //   leaderboard    leaderboard.js: your name and which dailies were posted;  player: your random leaderboard id
 //   release        changelog.js: the released update this player has been told about
+//   age            core/age.ts: whether names and sign-in are allowed (yes or no, never the birthday)
+//   freezes        freezes.ts: streak freezes left and the days they covered
+//   cloud, auth    the signed-in account's session and what was last saved to it (account/cloud.ts, auth.ts)
 //   introSeen, restoreTip, arcade.hi, fresh, noUnlimited: small flags
 // "schmoll-damaged.<name>" holds a save that couldn't be read (below). sessionStorage: schmoll.noticeSeen (the
-// update page) and schmoll.adminKey (admin.html). Nothing is ever sent to the server except leaderboard posts.
+// update page) and schmoll.adminKey (admin.html). What is sent to the server, and when,
+// is listed in the Privacy Notice (features/legal/documents.ts).
 
 // Whether this browser has played before, read before anything below writes to it (changelog.js only tells
 // returning players about an update)
