@@ -7,9 +7,10 @@
 //
 // The board is drawn by hand, not with React: a keystroke only writes what changed.
 import {
-  SCORING, bossScoreBreakdown, calculateStreaks, dailyStanding, dayKey, scoreBreakdown, scoreKey, seedDay,
+  SCORING, bossScoreBreakdown, dailyStanding, dayKey, scoreBreakdown, scoreKey, seedDay,
   timeBonusNow, todayIsDone, weekKey,
 } from "./score";
+import { streaks } from "./freezes";
 import type {
   ArchiveRecord, Entry, GameState, Hit, Puzzle, SavedGame, ScoreEntry, SavedState, Square, WeeklyRecord, WinInfo,
   CampaignWin, QuestRow, Result,
@@ -912,7 +913,7 @@ export function startPuzzleScreen() {
   function drawPointsToday() {
       const p = game.puzzle, all = scores();
       const record = p && p.mode === "daily" ? all[scoreKey(p)] : null;
-      const streaks = calculateStreaks(all), parts = [];
+      const run = streaks(all), parts = [];
       if (p && p.mode === "campaign") { pointsTodayEl.textContent = Campaign.bestLine(p); return; }
       if (p && p.mode === "archive") { pointsTodayEl.textContent = "Practice"; return; }
       if (p && p.mode === "custom") { pointsTodayEl.textContent = ""; return; }
@@ -922,7 +923,7 @@ export function startPuzzleScreen() {
           return;
       }
       if (record) parts.push(record.surrendered ? `Today's ${cap(p!.difficulty)}: Revealed` : `Today's ${cap(p!.difficulty)}: ${record.points} pts`);
-      if (streaks.current > 0) parts.push(`\u{1F525} ${streaks.current}-Day Streak`);
+      if (run.current > 0) parts.push(`\u{1F525} ${run.current}-Day Streak`);
       pointsTodayEl.textContent = parts.join(" · ");
   }
 
@@ -1017,7 +1018,7 @@ export function startPuzzleScreen() {
           if (day3.every(r => r && !r.surrendered && typeof r.seconds === "number")) info.trio = day3.reduce((a, r) => a + r!.seconds, 0);
           info.scoreKey = scoreKey(p);
           info.firstToday = info.counted && !dayWasDone;
-          info.streak = calculateStreaks(scores()).current;
+          info.streak = streaks(scores()).current;
           info.left = dailiesLeft(p.seed);
           if (!info.counted) info.note = "This daily was already completed, so no extra points.";
           else if (before != null && game.seconds < before) info.best = before;     // a new personal best for this difficulty
@@ -1040,7 +1041,7 @@ export function startPuzzleScreen() {
               if (before && info.counted) info.note = `New best today: ${info.points} points (it was ${before.points}).`;
               info.scoreKey = day + "-boss";
               info.firstToday = info.counted && !dayWasDone;
-              info.streak = calculateStreaks(scores()).current;
+              info.streak = streaks(scores()).current;
               info.left = dailiesLeft(Number(day + "0"));
               if (!info.counted) info.note = `Your best today is still ${before ? before.points : 0} points.`;
           }
@@ -1164,7 +1165,7 @@ export function startPuzzleScreen() {
           withAge(box, () => Leaderboard.afterWeek(info.week!, weeklyRecords()[info.week!], box));
       }
       if (p.mode === "daily" || info.daily) {
-          const s = calculateStreaks(scores());
+          const s = streaks(scores());
           card.appendChild(U.el("div", { class: "res-streak" }, streakBadge(s)));
       }
       if (info.unlocked && info.unlocked.length) {

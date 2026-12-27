@@ -69,6 +69,18 @@ async function keptFirst(request, cacheName, refresh) {
     return fresh;
 }
 
+// What the worker itself downloads, added to the site's daily total (visits.ts counts the rest). Only a number is sent.
+let downloaded = 0;
+try {
+    new PerformanceObserver(list => {
+        for (const e of list.getEntries()) if (!e.name.includes("/api/visit")) downloaded += e.transferSize || 0;
+        if (downloaded < 1e6 || navigator.globalPrivacyControl) return;
+        const kb = Math.round(downloaded / 1000);
+        downloaded = 0;
+        fetch("/api/visit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kb }) }).catch(() => {});
+    }).observe({ type: "resource", buffered: true });
+} catch (err) { /* an old browser: not counted */ }
+
 self.addEventListener("fetch", event => {
     const req = event.request;
     if (req.method !== "GET") return;

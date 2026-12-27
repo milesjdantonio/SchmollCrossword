@@ -1,5 +1,6 @@
 // The Stats screen: a player card (your hero, streak, points and rank) over five tabs. Everything comes from what
 // this browser has saved; only the leaderboard tabs ask the server. Looks come from web/css/stats.css.
+import * as freezes from "../../game/freezes";
 import { formatDate } from "../../core/dates";
 import { type KeyboardEvent, memo, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -29,7 +30,7 @@ const render = screen("stats-view");
 
 function draw(): void {
   const gathered = gather(Game.scores() as Gathered["all"]);
-  const data: PageData = { ...gathered, streaks: calculateStreaks(gathered.all), today: dayKey(new Date()), ach: Achievements.load() };
+  const data: PageData = { ...gathered, streaks: freezes.streaks(gathered.all), today: dayKey(new Date()), ach: Achievements.load() };
   // a new visit is a new page: numbers count up again and every panel arrives
   render(<Stats key={++visit} data={data} />);
 }
@@ -120,19 +121,21 @@ const PlayerCard = memo(function PlayerCard({ d }: { d: PageData }) {
 
   const now = new Date();
   const done = new Set(d.solved.map(dayOf));
+  const iced = new Set(freezes.read().days);
   const week = Array.from({ length: 7 }, (_, w) => {
     const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() + w);
     const key = dayKey(day);
     return (
       <i
         key={key}
-        className={"st-day" + (done.has(key) ? " done" : "") + (key === d.today ? " today" : "") + (day > now ? " future" : "")}
-        title={formatDate(day, { weekday: "long" }) + (done.has(key) ? ": solved" : "")}
+        className={"st-day" + (done.has(key) ? " done" : iced.has(key) ? " iced" : "") + (key === d.today ? " today" : "") + (day > now ? " future" : "")}
+        title={formatDate(day, { weekday: "long" }) + (done.has(key) ? ": solved" : iced.has(key) ? ": streak freeze" : "")}
       >
         <span>{formatDate(day, { weekday: "narrow" })}</span>
       </i>
     );
   });
+  const ice = freezes.read().n;
   const face = look ? Hero.svg(look) : `<span class="st-face-logo">${["S", "C", "", "R"].map(c => `<i>${c}</i>`).join("")}</span>`;
 
   // the banner is its own strip along the top, so nothing sits on its art
@@ -152,7 +155,7 @@ const PlayerCard = memo(function PlayerCard({ d }: { d: PageData }) {
           <Count className="st-flame-n" value={d.streaks.current} delay={60} />
         </div>
         <div>
-          <small>{`Day Streak · Best ${d.streaks.best}`}</small>
+          <small>{`Day Streak · Best ${d.streaks.best}${ice ? ` · ${ice} ${ice === 1 ? "Freeze" : "Freezes"}` : ""}`}</small>
           <div className="st-week">{week}</div>
         </div>
       </div>

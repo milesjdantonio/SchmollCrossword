@@ -40,6 +40,7 @@
 .st-week { display: grid; grid-template-columns: repeat(7, 26px); gap: 0; border: 2px solid var(--grid); background: var(--grid); column-gap: 2px; width: max-content; }
 .st-day { display: grid; place-items: center; height: 26px; background: var(--cell); color: var(--cell-ink); font: 800 .72rem var(--font-body); font-style: normal; }
 .st-day.done { background: var(--accent); color: var(--accent-ink); }
+.st-day.iced { background: #d9f0ff; color: #1b6aa8; }
 .st-day.today { box-shadow: inset 0 0 0 2.5px var(--accent-2); }
 .st-day.future { opacity: .55; }
 .st-score { min-width: 0; text-align: right; }

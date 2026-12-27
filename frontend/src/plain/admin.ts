@@ -90,7 +90,7 @@
   }
 
   function drawStatus(s) {
-    const d = s.dailies || {}, c = s.claudeSinceStart || {}, sv = s.server || {};
+    const d = s.dailies || {}, c = s.claudeSinceStart || {}, sv = s.server || {}, t = s.traffic || {};
     const tiles = $("tiles");
     tiles.replaceChildren(
       tile("Dailies Ready", d.daysInStock + (d.daysInStock === 1 ? " day" : " days"),
@@ -100,6 +100,8 @@
       tile("API Key", s.apiKeySet ? "Set" : "Missing", "", !s.apiKeySet),
       tile("Saving", s.dataFolderWritable ? "Works" : "Can't Write", s.dataFolderWritable ? "" : "Check the disk's owner", !s.dataFolderWritable),
       tile("Players Today", s.playersToday ?? "?", (s.playersYesterday ?? "?") + " yesterday"),
+      tile("Visits Today", t.visitsToday ?? "?", (t.firstToday ?? 0) + " new · " + (t.visitsYesterday ?? 0) + " yesterday"),
+      tile("Traffic This Month", (t.percent ?? 0) + "%", "About " + (t.usedGb ?? 0) + " of " + (t.limitGb ?? 0) + " GB, heading for " + (t.projectedGb ?? 0), (t.percent ?? 0) >= 80),
       tile("Reports", s.reports ?? "?", "All time"),
       tile("Up For", upFor(s.upMinutes), "Server date " + s.serverDate),
       tile("Memory", sv.heapUsedMb != null ? sv.heapUsedMb + " MB" : "?", sv.heapMaxMb ? "of " + sv.heapMaxMb + " MB" : "", sv.heapMaxMb && sv.heapUsedMb / sv.heapMaxMb > 0.85),
@@ -110,8 +112,11 @@
     const notes = [];
     if (d.lastError) notes.push("Last error: " + d.lastError);
     if (s.error) notes.push(s.error);
+    if (t.percent >= 80) notes.push("Traffic is an estimate: check the host's Billing page");
     $("status-note").textContent = notes.join(" · ");
     $("status-note").className = "note" + (notes.length ? " bad" : "");
+    const from = Object.entries(t.sources || {}).map(([k, v]) => cap(k) + " " + v);
+    $("visit-note").textContent = from.length ? "Visits in the last 7 days: " + from.join(", ") : "";
   }
 
   function upFor(mins) {

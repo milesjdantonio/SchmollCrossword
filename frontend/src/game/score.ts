@@ -96,25 +96,27 @@ export function dailyStanding(day: string, now = new Date()): "today" | "grace" 
 
 /**
  * current = consecutive days up to today (or yesterday, if today isn't done yet); best = the longest run ever.
- * Any one of a day's dailies keeps the streak; a surrendered one doesn't.
+ * Any one of a day's dailies keeps the streak; a surrendered one doesn't. A frozen day (freezes.ts) keeps it going
+ * without adding to it.
  */
-export function calculateStreaks(scores: Scores, today = new Date()): { current: number; best: number } {
+export function calculateStreaks(scores: Scores, today = new Date(), frozen: string[] = []): { current: number; best: number } {
   const done = new Set(Object.keys(scores).filter(key => !scores[key]!.surrendered).map(key => key.slice(0, 8)));
+  const kept = new Set(frozen);
 
   let current = 0;
   const day = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   if (!done.has(dayKey(day))) day.setDate(day.getDate() - 1);
-  while (done.has(dayKey(day))) {
-    current++;
+  while (done.has(dayKey(day)) || kept.has(dayKey(day))) {
+    if (done.has(dayKey(day))) current++;
     day.setDate(day.getDate() - 1);
   }
 
   let best = 0, run = 0;
   let previous: Date | null = null;
-  for (const key of [...done].sort()) {
+  for (const key of [...new Set([...done, ...kept])].sort()) {
     const date = new Date(Number(key.slice(0, 4)), Number(key.slice(4, 6)) - 1, Number(key.slice(6, 8)));
     const next: Date | null = previous && new Date(previous.getFullYear(), previous.getMonth(), previous.getDate() + 1);
-    run = next && dayKey(next) === key ? run + 1 : 1;
+    run = (next && dayKey(next) === key ? run : 0) + (done.has(key) ? 1 : 0);
     best = Math.max(best, run);
     previous = date;
   }

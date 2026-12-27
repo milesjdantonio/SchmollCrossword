@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicLong;
@@ -29,18 +30,20 @@ public class HealthReport {
     private final DailyMaker maker;
     private final ReportController reports;
     private final LeaderboardController leaderboard;
+    private final Traffic traffic;
     private final Instant started = Instant.now();
     private final Path historyFile;
 
     @Autowired
-    public HealthReport(DailyMaker maker, ReportController reports, LeaderboardController leaderboard) {
-        this(maker, reports, leaderboard, PuzzleStore.DAILY_FOLDER.toAbsolutePath().getParent().resolve("player-history.tsv"));
+    public HealthReport(DailyMaker maker, ReportController reports, LeaderboardController leaderboard, Traffic traffic) {
+        this(maker, reports, leaderboard, traffic, PuzzleStore.DAILY_FOLDER.toAbsolutePath().getParent().resolve("player-history.tsv"));
     }
 
-    HealthReport(DailyMaker maker, ReportController reports, LeaderboardController leaderboard, Path historyFile) {
+    HealthReport(DailyMaker maker, ReportController reports, LeaderboardController leaderboard, Traffic traffic, Path historyFile) {
         this.maker = maker;
         this.reports = reports;
         this.leaderboard = leaderboard;
+        this.traffic = traffic;
         this.historyFile = historyFile;
     }
 
@@ -130,6 +133,7 @@ public class HealthReport {
         }
         claude.put("byModel", byModel);
         m.put("claudeSinceStart", claude);
+        m.put("traffic", traffic.status(today));
 
         try {
             m.put("reports", reports.count());
@@ -153,6 +157,12 @@ public class HealthReport {
         }
     }
 
+    // Starts the daily email's subject when the month's traffic is nearly used up or over
+    String warning(LocalDate today) {
+        int percent = traffic.percent(today);
+        return percent >= 80 ? "WARNING, traffic at " + percent + "%: " : "";
+    }
+
     // The same as plain text, for the email
     String text(LocalDate today) {
         Map<String, Object> s = status(today);
@@ -168,6 +178,13 @@ public class HealthReport {
         b.append("API key set: ").append(Boolean.TRUE.equals(s.get("apiKeySet")) ? "yes" : "NO").append("\n");
         b.append("Data folder writable: ").append(Boolean.TRUE.equals(s.get("dataFolderWritable")) ? "yes" : "NO").append("\n");
         b.append("Players: ").append(s.get("playersYesterday")).append(" yesterday, ").append(s.get("playersToday")).append(" so far today\n");
+        Traffic.Day seen = traffic.day(today.minusDays(1));
+        b.append("Visits: ").append(seen.visits).append(" yesterday (").append(seen.first).append(" new)");
+        Map<String, Long> from = traffic.sources(today, 7);
+        if (!from.isEmpty()) b.append("; last 7 days from ").append(TrafficAlert.list(from));
+        b.append("\n");
+        b.append(String.format(Locale.US, "Traffic this month: about %.1f of %.0f GB (%d%%), heading for %.1f%n",
+                traffic.usedGb(today), traffic.limitGb(), traffic.percent(today), traffic.projectedGb(today)));
         b.append("Reports (all time): ").append(s.get("reports")).append("\n");
         if (s.containsKey("error")) b.append("Problem: ").append(s.get("error")).append("\n");
         b.append("Server up for ").append(s.get("upMinutes")).append(" minutes\n");

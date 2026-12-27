@@ -105,26 +105,24 @@ function dailyStanding(day, now = new Date()) {
 
 // { current, best }: current = consecutive days up to today (or up to yesterday, if today isn't done yet,
 // so a streak doesn't look broken in the morning); best = the longest run ever.
-function calculateStreaks(scores, today = new Date()) {
-    // A surrendered daily (whole puzzle revealed) doesn't count as done for the streak
-    // A day counts once, whichever difficulties were solved ("20261007-easy" -> "20261007")
+function calculateStreaks(scores, today = new Date(), frozen = []) {
     const done = new Set(Object.keys(scores).filter(key => !scores[key].surrendered).map(key => key.slice(0, 8)));
+    const kept = new Set(frozen);
 
     let current = 0;
     const day = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    if (!done.has(dayKey(day))) day.setDate(day.getDate() - 1);     // today not done yet: start from yesterday
-    while (done.has(dayKey(day))) {
-        current++;
+    if (!done.has(dayKey(day))) day.setDate(day.getDate() - 1);
+    while (done.has(dayKey(day)) || kept.has(dayKey(day))) {
+        if (done.has(dayKey(day))) current++;
         day.setDate(day.getDate() - 1);
     }
 
-    let best = 0;
-    let run = 0;
+    let best = 0, run = 0;
     let previous = null;
-    for (const key of [...done].sort()) {
+    for (const key of [...new Set([...done, ...kept])].sort()) {
         const date = new Date(Number(key.slice(0, 4)), Number(key.slice(4, 6)) - 1, Number(key.slice(6, 8)));
-        const nextAfterPrevious = previous && new Date(previous.getFullYear(), previous.getMonth(), previous.getDate() + 1);
-        run = nextAfterPrevious && dayKey(nextAfterPrevious) === key ? run + 1 : 1;
+        const next = previous && new Date(previous.getFullYear(), previous.getMonth(), previous.getDate() + 1);
+        run = (next && dayKey(next) === key ? run : 0) + (done.has(key) ? 1 : 0);
         best = Math.max(best, run);
         previous = date;
     }

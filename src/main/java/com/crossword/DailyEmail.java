@@ -44,7 +44,7 @@ public class DailyEmail {
             SimpleMailMessage m = new SimpleMailMessage();
             m.setTo(to);
             if (!from.isEmpty()) m.setFrom(from);
-            m.setSubject("Schmoll Crossword: daily summary for " + today);
+            m.setSubject("Schmoll Crossword: " + health.warning(today) + "daily summary for " + today);
             m.setText(health.text(today));
             sender.send(m);
             LOG.info("Daily summary emailed");

@@ -4,7 +4,7 @@
 //   3. The reward is revealed in its rarity's colour. A speech bubble over it offers to use it; underneath are
 //      Continue Opening and Open Later.
 // What a box gives is decided before the spin, by its odds, from the things you don't own yet: never a repeat.
-//   General Box (most of them): coins, or anything at all from the Collection, now and then something grand
+//   General Box (most of them): coins, streak freezes (freezes.ts), or anything at all from the Collection, now and then something grand
 //   A box for one kind of reward (Icon, Banner, Colour, Font, Highlight, Effect): always that kind, never coins, better odds.
 //     Once you own everything of its kind, it opens like a General Box.
 // Unopened boxes are saved (Collection's store, "boxes"), so a reload never loses or repeats one.
@@ -12,7 +12,7 @@ export function startBoxes() {
     const SPECIAL_ODDS = { common: 22, uncommon: 30, rare: 28, epic: 15, legendary: 5 };
     // colors: the box, its shade, its ribbon; holds: what's inside, said on the opening screen
     const KINDS = {
-        general: { name: "General Box", holds: "Coins or Any Reward", colors: ["#5fbf6a", "#256a3a", "#ffd95a"], emblem: "star",
+        general: { name: "General Box", holds: "Coins, Streak Freezes or Any Reward", colors: ["#5fbf6a", "#256a3a", "#ffd95a"], emblem: "star",
             odds: { common: 44, uncommon: 30, rare: 17, epic: 7, legendary: 2 } },
         icon: { name: "Icon Box", holds: "A Player Icon", only: ["icon"], colors: ["#2ab8b0", "#0e5a62", "#ffe9a8"], emblem: "icon", odds: SPECIAL_ODDS },
         banner: { name: "Banner Box", holds: "A Banner", only: ["banner"], colors: ["#e8506a", "#8a1c3e", "#ffd45a"], emblem: "banner", odds: SPECIAL_ODDS },
@@ -24,6 +24,8 @@ export function startBoxes() {
     const SPECIAL = Object.keys(KINDS).filter(k => KINDS[k].only);
     const kindOf = (kind: string) => KINDS[kind] || KINDS.general;
     const COIN_CHANCE = 0.2;                                                // (a General Box: one in five is coins)
+    const FREEZE_CHANCE = 0.12;                                             // (about one in eight is streak freezes: rarer ones cover more days)
+    const FREEZES = { common: 1, uncommon: 2, rare: 3, epic: 5, legendary: 7 };
     const COINS = [[20, "common"], [35, "common"], [50, "uncommon"], [80, "uncommon"], [120, "rare"], [250, "epic"]];
     const COIN_WEIGHTS = [28, 26, 20, 14, 9, 3];
     // A box of its own kind now and then (chance), otherwise a General Box. The same text always gives the same box,
@@ -45,6 +47,7 @@ export function startBoxes() {
 
     // ---- what a box gives ----
     function coinItem(amount, rarity) { return { id: "coins-" + amount, kind: "coins", name: `${amount} Coins`, amount, rarity }; }
+    function freezeItem(rarity: string) { const n = FREEZES[rarity]; return { id: "freeze-" + n, kind: "freeze", name: n === 1 ? "Streak Freeze" : `${n} Streak Freezes`, amount: n, rarity }; }
     function weighted(weights: number[]) {
         let x = Math.random() * weights.reduce((a, b) => a + b, 0);
         for (let i = 0; i < weights.length; i++) if ((x -= weights[i]) < 0) return i;
@@ -55,7 +58,9 @@ export function startBoxes() {
         let pool = Collection.unowned();
         const own = k.only ? pool.filter(p => k.only.includes(p.kind)) : [];
         if (own.length) pool = own;
-        if (!pool.length || (!own.length && Math.random() < COIN_CHANCE)) return (coinItem as any)(...COINS[weighted(COIN_WEIGHTS)]);
+        const luck = own.length ? 1 : Math.random();
+        if (luck >= COIN_CHANCE && luck < COIN_CHANCE + FREEZE_CHANCE) return freezeItem(Collection.RARITIES[weighted(Collection.RARITIES.map((r: string) => k.odds[r] || 0))]);
+        if (!pool.length || luck < COIN_CHANCE) return (coinItem as any)(...COINS[weighted(COIN_WEIGHTS)]);
         // a rarity by the odds; if there's nothing left of it, the nearest rarity that still has something
         const order = Collection.RARITIES, at = weighted(order.map((r: number) => k.odds[r] || 0));
         for (let d = 0; d < order.length; d++) for (const i of [at - d, at + d]) {
@@ -66,6 +71,7 @@ export function startBoxes() {
     }
     function give(item) {
         if (item.kind === "coins") { if (typeof Campaign !== "undefined" && Campaign.addCoins) Campaign.addCoins(item.amount); }
+        else if (item.kind === "freeze") { const f = U.store.get("freezes", null) || {}; U.store.set("freezes", { n: (f.n || 0) + item.amount, days: f.days || [] }); }
         else Collection.give(item.id);
     }
 
@@ -140,13 +146,23 @@ export function startBoxes() {
             `<linearGradient id="${id}c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d89a58"/><stop offset="1" stop-color="#7a4420"/></linearGradient></defs>` +
             `<ellipse cx="60" cy="108" rx="48" ry="8" fill="rgba(60,30,0,.2)"/>${art}</svg>`;
     }
+    // a streak freeze: a snowflake on ice, one flake for each day it covers (up to three)
+    function freezeArt(amount: number) {
+        const id = "fz" + (++uid);
+        const flake = (x: number, y: number, r: number) => `<g transform="translate(${x} ${y})" stroke="#fff" stroke-width="${(r * .17).toFixed(1)}" stroke-linecap="round" fill="none">` +
+            [0, 60, 120, 180, 240, 300].map(a => `<path transform="rotate(${a})" d="M0 0V${-r}M0 ${-r * .58}L${-r * .28} ${-r * .84}M0 ${-r * .58}L${r * .28} ${-r * .84}"/>`).join("") + "</g>";
+        const flakes = amount === 1 ? flake(60, 60, 27) : amount === 2 ? flake(45, 52, 20) + flake(76, 72, 17) : flake(60, 42, 18) + flake(40, 73, 15) + flake(80, 73, 15);
+        return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfeaff"/><stop offset=".5" stop-color="#4fb0ea"/><stop offset="1" stop-color="#1f5fb8"/></linearGradient></defs>` +
+            `<ellipse cx="60" cy="110" rx="40" ry="6" fill="rgba(0,20,60,.25)"/><path d="M60 8L102 32V84L60 108L18 84V32Z" fill="url(#${id})" stroke="#12356e" stroke-width="3.5" stroke-linejoin="round"/>` +
+            `<path d="M60 8L18 32L60 24ZM18 32V84L28 58Z" fill="#fff" opacity=".35"/><path d="M102 84L60 108L64 96Z" fill="#0d2f66" opacity=".35"/>${flakes}</svg>`;
+    }
     function picture(item) {
         if (Collection.KIND[item.kind]) { const p = Collection.preview(item); p.classList.add("bx-pic"); return p; }
         if (item.kind === "hero") {                                           // the part itself, on a hero
             const look = Hero.fix({ name: "Hero", top: 0, outfit: 0, item: 0, [item.key]: item.index });
             return U.el("span", { class: "bx-pic bx-hero", html: Hero.svg(look, "", { still: true }) });
         }
-        return U.el("span", { class: "bx-pic bx-coins", html: coinArt(item.amount) });
+        return U.el("span", { class: "bx-pic bx-coins", html: item.kind === "freeze" ? freezeArt(item.amount) : coinArt(item.amount) });
     }
     const label = item => (item.kind === "hero" ? `${item.name} (for your hero)` : Collection.nameOf(item));
 
@@ -261,6 +277,7 @@ export function startBoxes() {
             bubble,
             U.el("div", { class: "bx-show" }, U.el("i", { class: "bx-rays", "aria-hidden": "true" }), U.el("div", { class: "bx-prize" }, picture(item))),
             title,
+            item.kind === "freeze" ? U.el("p", { class: "bx-note", text: item.amount === 1 ? "Saves your streak if you miss a day. It works by itself." : `Saves your streak if you miss up to ${item.amount} days. They work by themselves.` }) : null,
             actions);
         stage.appendChild(reveal);
         layer.classList.add("can-close");
@@ -327,7 +344,7 @@ export function startBoxes() {
             return from[Math.floor(Math.random() * from.length)];
         };
         const items = Array.from({ length: N }, (_, i) => (i === AT ? prize : filler()));
-        const kindName = { icon: "Player Icon", banner: "Banner", colour: "Board Colour", letters: "Font", effect: "Win Effect", trail: "Trail", highlight: "Highlight", hero: "Hero", coins: "Coins" };
+        const kindName = { icon: "Player Icon", banner: "Banner", colour: "Board Colour", letters: "Font", effect: "Win Effect", trail: "Trail", highlight: "Highlight", hero: "Hero", coins: "Coins", freeze: "Streak Freeze" };
         const strip = U.el("div", { class: "bx-strip" }, ...items.map(it => U.el("div", { class: "bx-card r-" + it.rarity, style: { "--rc": Collection.RARITY_COLOR[it.rarity] } },
             picture(it), U.el("b", { text: it.name }), U.el("small", { text: kindName[it.kind] || "" }))));
         const reel = U.el("div", { class: "bx-reel" }, strip, U.el("i", { class: "bx-marker", "aria-hidden": "true" }));
@@ -365,5 +382,5 @@ export function startBoxes() {
         Collection.save(r);
     })();
 
-    return { add, count, openAll, boxSvg, coinArt, kindFor, SPECIAL, KINDS };
+    return { add, count, openAll, boxSvg, coinArt, freezeArt, kindFor, SPECIAL, KINDS };
 }

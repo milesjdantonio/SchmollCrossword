@@ -14,7 +14,7 @@ const lines = {
   "daily-status": screen("daily-status"),
 };
 
-export interface WeekDay { key: string; today: boolean; future: boolean; solved: number; title: string; letter: string }
+export interface WeekDay { key: string; today: boolean; future: boolean; solved: number; frozen?: boolean; title: string; letter: string }
 
 export const homeScreen = {
   /** One of the lines of text. Saying the same thing again writes nothing to the page. */
@@ -24,20 +24,21 @@ export const homeScreen = {
   countdown(left: string): void {
     countdown(<>New Puzzles in <b>{left}</b></>);
   },
-  streak({ current, best }: { current: number; best: number }): void {
+  streak({ current, best, freezes = 0 }: { current: number; best: number; freezes?: number }): void {
     streak(
       <>
         <b className="sf-num">{String(current)}</b>
         <span className="sf-label">Day Streak</span>
+        {freezes ? <span className="sf-ice" title="Each one saves your streak if you miss a day"><i aria-hidden="true">❄</i>{`${freezes} ${freezes === 1 ? "Freeze" : "Freezes"}`}</span> : null}
         <span className="sf-best">{`Best ${best}`}</span>
       </>,
     );
   },
   week(days: WeekDay[]): void {
     week(days.map(d => (
-      <div key={d.key} className={"wk-day" + (d.today ? " today" : "") + (d.future ? " future" : "")} data-n={d.solved} title={d.title}>
+      <div key={d.key} className={"wk-day" + (d.today ? " today" : "") + (d.future ? " future" : "") + (d.frozen ? " frozen" : "")} data-n={d.solved} title={d.title}>
         <span>{d.letter}</span>
-        <i>{d.solved ? String(d.solved) : ""}</i>
+        <i>{d.solved ? String(d.solved) : d.frozen ? "❄" : ""}</i>
       </div>
     )));
   },

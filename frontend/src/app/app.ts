@@ -4,7 +4,8 @@ import { flashNoticeSeen } from "../core/flash-notice";
 import { homeScreen } from "../features/home/Home";
 import { leaderboardPage } from "../features/leaderboard/LeaderboardPage";
 import { settingsPage } from "../features/settings/Settings";
-import { calculateStreaks, dayKey } from "../game/score";
+import * as freezes from "../game/freezes";
+import { dayKey } from "../game/score";
 
 /** Starts the page. Call once every old script has run. */
 export function startApp() {
@@ -281,14 +282,14 @@ export function startApp() {
       homeScreen.line("hello-fact", left <= 0 ? ". All Done for Today" : !solved ? `. ${WORDS[total] || total} Puzzles Today` : `. ${WORDS[left] || left} Left Today`);
       drawCountdown();
       Quests.draw($("#home-quests"));
-      const streaks = calculateStreaks(all as Record<string, { surrendered?: boolean }>);
-      homeScreen.streak(streaks);
+      const streaks = freezes.streaks(all as Record<string, { surrendered?: boolean }>), ice = freezes.read();
+      homeScreen.streak({ ...streaks, freezes: ice.n });
       // this week, Sunday to Saturday
       const now = new Date(), sunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
       homeScreen.week(Array.from({ length: 7 }, (_, i) => {
           const d = new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + i), key = dayKey(d);
           const n = ["easy", "medium", "hard", "challenge", "boss"].filter(x => all[key + "-" + x] && !all[key + "-" + x]!.surrendered).length + (all[key] && !all[key]!.surrendered ? 1 : 0);
-          return { key, today: key === today, future: d > now, solved: Math.min(5, n), title: d.toDateString() + (n ? ` · ${n} solved` : ""), letter: d.toLocaleDateString(undefined, { weekday: "narrow" }) };
+          return { key, today: key === today, future: d > now, solved: Math.min(5, n), frozen: !n && ice.days.includes(key), title: d.toDateString() + (n ? ` · ${n} solved` : ice.days.includes(key) ? " · Streak Freeze" : ""), letter: d.toLocaleDateString(undefined, { weekday: "narrow" }) };
       }));
       const ach = Achievements.load(), got = Object.keys(ach.unlocked);
       // the latest three achievements won, or (before any) the next three to win

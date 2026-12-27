@@ -40,7 +40,8 @@ class DailyEmailTest {
     private static HealthReport health(Path folder) {
         DailyMaker maker = new DailyMaker(folder.resolve("daily"), 2, 10, (date, kind) -> {});
         return new HealthReport(maker, new ReportController(folder.resolve("reports.jsonl"), "a-long-test-key"),
-                new LeaderboardController(folder.resolve("leaderboard"), "a-long-test-key"));
+                new LeaderboardController(folder.resolve("leaderboard"), "a-long-test-key"), new Traffic(folder.resolve("traffic.tsv"), 5),
+                folder.resolve("player-history.tsv"));
     }
 
     @Test

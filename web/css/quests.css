@@ -332,6 +332,7 @@
 .bx-reveal h2 { position: relative; margin: 6px 0 0; font: 700 calc(2rem * var(--head-scale)) var(--font-head); }
 .bx-reveal .res-actions { position: relative; margin-top: 10px; }
 .bx-rarity { position: relative; z-index: 1; }
+.bx-note { position: relative; max-width: 34ch; margin: 0; font-weight: 700; opacity: .85; }
 .bx-reveal .btn.ghost { background: rgba(255, 255, 255, .08); color: #fff; border: 1px solid rgba(255, 255, 255, .45); }
 @media (prefers-reduced-motion: reduce) { .bx-charge, .bx-pillar, .bx-prize::after, .bx-prize > *, .bx-rays, .bx-spark, .bx-box, .bx-glow, .bx-card.won, .bx-reveal, .bx-reveal.r-legendary .bx-prize, .bx-bubble, .qx-open { animation: none !important; } }
 
