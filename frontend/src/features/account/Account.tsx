@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { age } from "../../core/age";
 import { screen } from "../../legacy/screen";
 import { check, comeBack, deleteAccount, erasedElsewhere, removeForAge, drawButton, keepSaves, nameOf, signIn, signOut, suggestName, useAuth, wakeSession } from "./auth";
-import { sayIfSynced, useCloud } from "./cloud";
+import { useCloud } from "./cloud";
 import { save } from "./saving";
 import { friends } from "./FriendsCard";
 import { welcome } from "./SignedIn";
@@ -35,6 +35,7 @@ export const account = { show, user: () => useAuth.getState().user };
 /** The top bar's name, changes of name and look, and coming back from Google. */
 export function startAccount(): void {
   document.addEventListener("schmoll:look", redraw);
+  document.addEventListener("schmoll:synced", () => { redraw(); drawButton(); });
   document.addEventListener("schmoll:name", () => {
     usePage.setState({ draft: null });
     redraw();
@@ -53,7 +54,6 @@ export function startAccount(): void {
   addEventListener("load", async () => {
     dropUnusedId();
     drawButton();
-    sayIfSynced();
     if (age.known() === false) void removeForAge();       // (what couldn't be removed last time)
     if (await comeBack(() => void show(), user => void welcome(nameOf(user), user.email))) return;
     wakeSession();

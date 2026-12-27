@@ -6,8 +6,8 @@ import { create } from "zustand";
 import { age } from "../../core/age";
 import type { Part } from "./merge";
 import { PARTS } from "./merge";
-import { type Shared, clearShared, putLive, putShared, readShared } from "./shared";
-import { type Known, type Local, type Row, type Table, changed, push, sync } from "./sync";
+import { type Shared, clearShared, putShared, readShared } from "./shared";
+import { type Known, type Local, type Row, type Table, changed, hashOf, push, sync } from "./sync";
 
 interface Reply<T> { data: T | null; error: { code?: string; message?: string } | null }
 interface Query<T> extends PromiseLike<Reply<T>> { eq(column: string, value: string): Query<T>; select(columns: string): Query<T> }
@@ -48,8 +48,8 @@ function table(d: Database, id: string): Table {
   const ok = <T,>(r: Reply<T>): T => { if (r.error) throw Object.assign(new Error(r.error.message || "saves"), { code: r.error.code }); return r.data as T; };
   return {
     list: async () => ok(await d.from("saves").select("name,data,updated_at")),
-    async write(part, value, at) {
-      const data = { v: value };
+    async write(part, value, at, by) {
+      const data = { v: value, by };
       if (at) return ok(await d.from("saves").update({ data }).eq("user_id", id).eq("name", part).eq("updated_at", at).select("updated_at"))[0]?.updated_at ?? null;
       const r = await d.from("saves").insert({ user_id: id, name: part, data }).select("updated_at");
       return r.error?.code === "23505" ? null : ok(r)[0]?.updated_at ?? null;                       // (23505: it's there already)
@@ -61,15 +61,27 @@ const read = (): Known | null => { const k = U.store.get<Known | null>("cloud", 
 /** The database doesn't have the table (schema.sql hasn't been run): saves stay in the browser, quietly. */
 const missing = (err: unknown) => ["42P01", "PGRST205", "PGRST204", "23514"].includes((err as { code?: string })?.code ?? "");
 
-// A copy from the account replaces what the running page holds in memory, so the page starts again with it. Never in the
-// middle of something: only on a screen where nothing is being played.
-export const quiet = () => ["home", "account", "settings", "stats", "leaderboard", "archive"].includes(U.view()) && !document.querySelector("#overlay .results, .signed-in, #intro:not([hidden])");
-function bringDown(down: Partial<Record<Part, unknown>>, known: Known): void {
+// What comes from the account is taken in while the page runs, and the screen is drawn again with it. Never in the middle of
+// something: only on a screen where nothing is being played, with nothing open over it and no box or slider in use.
+export const quiet = () => ["home", "account", "settings", "stats", "leaderboard", "archive"].includes(U.view())
+  && !document.querySelector("#overlay .results, .signed-in, #intro:not([hidden]), .snd-float") && !document.activeElement?.matches("input, select, textarea")
+  && ![...document.querySelectorAll("[aria-modal=true]")].some(e => e.getClientRects().length);
+function takeIn(down: Partial<Record<Part, unknown>>): void {
+  const parts = Object.keys(down) as Part[], games = U.store.get<Record<string, unknown>>("progress", {});
+  for (const part of parts) put(part, down[part]);
+  if (parts.includes("campaign")) Campaign.takeIn();
+  if (parts.includes("progress")) Game.takeIn(games);
+  document.dispatchEvent(new CustomEvent("schmoll:synced"));
+}
+/** Before a save leaves: which one it is (sync.ts). */
+const note = (sent: Known["sent"]) => { U.store.set("cloud", { ...(read() ?? { user, parts: {} }), sent }); };
+
+/** Another account's progress takes this browser's place: the page starts again with it. */
+function swapIn(down: Partial<Record<Part, unknown>>, known: Known): void {
   Game.stopSaving();
   useCloud.setState({ state: "saved", at: Date.now() });              // (the page starts again by itself: nothing to ask about)
   for (const [part, value] of Object.entries(down)) put(part as Part, value);
   U.store.set("cloud", known);
-  try { sessionStorage.setItem("schmoll.synced", "1"); } catch { /* storage blocked */ }
   location.reload();
 }
 
@@ -83,6 +95,7 @@ function later(): void {
 
 async function full(): Promise<void> {
   if (!db || !quiet()) { later(); return; }
+  Game.flushSave();
   const before = read();
   let known: Known = before ?? { user, parts: {} };
   if (known.user !== user) {
@@ -94,20 +107,26 @@ async function full(): Promise<void> {
     for (const p of PARTS) { if (p === "identity") { U.store.remove("player"); U.store.remove("leaderboard"); } else if (p === "settings") clearShared(); else U.store.remove(p); }
     known = { user, parts: {} };
     for (const r of rows) if ((PARTS as readonly string[]).includes(r.name)) down[r.name as Part] = r.data.v;
-    bringDown(down, known);
+    swapIn(down, known);
     return;
   }
-  const r = await sync(local, table(db, user), known);
+  const r = await sync(local, table(db, user), known, note);
   if (r.erased) { document.dispatchEvent(new CustomEvent("schmoll:erased")); return; }
   stale = r.again;
-  if (Object.keys(r.down).length) {
-    if (!quiet()) { later(); return; }                                 // (a puzzle was opened meanwhile: later)
-    // a new world or mode is put on as the page runs
-    if (Object.keys(r.down).length === 1 && r.down.settings && putLive(r.down.settings as Shared)) { U.store.set("cloud", r.known); return; }
-    bringDown(r.down, r.known);
-    return;
+  // a part that changed here while the answer was on its way, or a puzzle opened meanwhile: matched again soon, from where it was
+  const ready = quiet(), sent = read()?.sent;
+  for (const p of Object.keys(r.down) as Part[]) {
+    if (ready && hashOf(local.read(p)) === r.from[p]) continue;
+    delete r.down[p];
+    if (known.parts[p]) r.known.parts[p] = known.parts[p]; else delete r.known.parts[p];
+    if (sent?.[p]) r.known.sent = { ...r.known.sent, [p]: sent[p] };
+    stale = true;
   }
+  if (Object.keys(r.down).length) takeIn(r.down);
   U.store.set("cloud", r.known);
+  if (Object.keys(r.down).length && !Object.keys(known.parts).length)
+    setTimeout(() => FX.toast({ icon: "☁️", kicker: "ACCOUNT", title: "Your Progress Is Here", text: "The latest from your account is on this device.", ms: 4200 }), 900);
+  if (stale) later();
 }
 
 function run(all: boolean): Promise<void> {
@@ -122,9 +141,9 @@ function run(all: boolean): Promise<void> {
       if (known?.user !== user || ((all || stale) && quiet())) await full();
       else {
         if (all || stale) later();
-        const r = await push(local, table(db!, user), known);
+        const r = await push(local, table(db!, user), known, note);
         U.store.set("cloud", r.known);
-        if (!r.clean) stale = true;
+        if (!r.clean) later();
       }
       if (db && useCloud.getState().state === "saving") useCloud.setState(stale ? { state: "waiting" } : { state: "saved", at: Date.now() });
     } catch (err) {
@@ -205,13 +224,4 @@ export async function eraseSaves(database: Database, id: string): Promise<void> 
 export function forget(): void {
   stop();
   U.store.remove("cloud");
-}
-
-/** Says so once after the page started again with the account's copy. */
-export function sayIfSynced(): void {
-  try {
-    if (!sessionStorage.getItem("schmoll.synced")) return;
-    sessionStorage.removeItem("schmoll.synced");
-  } catch { return; }
-  setTimeout(() => FX.toast({ icon: "☁️", kicker: "ACCOUNT", title: "Your Progress Is Here", text: "The latest from your account is on this device.", ms: 4200 }), 900);
 }

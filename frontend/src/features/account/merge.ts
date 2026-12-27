@@ -157,7 +157,11 @@ export function merge(part: Part, base: unknown, mineRaw: unknown, theirsRaw: un
       const twice = !b.gift && mine.gift && theirs.gift ? num(mine.gift) : 0, gift = Math.max(num(mine.gift), num(theirs.gift));
       return { n: Math.max(0, count(b.n, mine.n, theirs.n) - twice), days: union(theirs.days, mine.days).sort(), ...(gift ? { gift } : {}) };
     }
-    case "progress": return { ...theirs, ...mine };
+    case "progress": {                                          // each puzzle as it was left last
+      const out = entries(mine, theirs);
+      for (const k of Object.keys(mine)) if (!theirs[k] || num(mine[k]?.at) >= num(theirs[k]?.at)) out[k] = mine[k];
+      return out;
+    }
     case "settings": return settings(base == null ? null : b, mine, theirs);
   }
 }

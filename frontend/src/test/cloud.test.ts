@@ -9,13 +9,15 @@ const copy = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 class Cloud implements Table {
   rows = new Map<string, Row>();
   clock = 0;
+  lost = false;                                               // the save arrives, its answer doesn't
   constructor(public down = false) {}
   list = async () => { if (this.down) throw new Error("offline"); return [...this.rows.values()].map(copy); };
-  write = async (part: Part, value: unknown, at: string | null) => {
+  write = async (part: Part, value: unknown, at: string | null, by: string[]) => {
     if (this.down) throw new Error("offline");
     if ((this.rows.get(part)?.updated_at ?? null) !== at) return null;
     const updated_at = "t" + ++this.clock;
-    this.rows.set(part, { name: part, data: { v: JSON.parse(canon(value)) }, updated_at });
+    this.rows.set(part, { name: part, data: { v: JSON.parse(canon(value)), by }, updated_at });
+    if (this.lost) throw new Error("closed");
     return updated_at;
   };
 }
@@ -23,13 +25,14 @@ class Device {
   known: Known = { user: "u", parts: {} };
   constructor(public save: Save = {}) {}
   local = { read: (p: Part) => (this.save[p] == null ? null : copy(this.save[p])) };
+  note = (sent: Known["sent"]) => { this.known = { ...this.known, sent: copy(sent) }; };
   async sync(cloud: Table) {
-    const r = await sync(this.local, cloud, this.known);
+    const r = await sync(this.local, cloud, this.known, this.note);
     this.known = r.known;
     Object.assign(this.save, copy(r.down));
     return Object.keys(r.down);
   }
-  async push(cloud: Table) { const r = await push(this.local, cloud, this.known); this.known = r.known; return r.clean; }
+  async push(cloud: Table) { const r = await push(this.local, cloud, this.known, this.note); this.known = r.known; return r.clean; }
 }
 
 describe("cloud saves", () => {
@@ -85,7 +88,7 @@ describe("cloud saves", () => {
   });
 
   it("put settings back exactly as they were read, and leave this device's own alone", async () => {
-    const { readShared, putShared, putLive, clearShared } = await import("../features/account/shared");
+    const { readShared, putShared, clearShared } = await import("../features/account/shared");
     const DEF = { theme: "light", design: "classic", zoom: 1, performance: "auto", keys: { next: "Enter" } };
     let kept: Record<string, any> = {}, now: Record<string, any> = { ...DEF };
     vi.stubGlobal("U", { view: () => "home", store: { get: (k: string, d: unknown) => kept[k] ?? d, set: (k: string, v: unknown) => { kept[k] = copy(v); }, remove: (k: string) => { delete kept[k]; } } });
@@ -98,9 +101,8 @@ describe("cloud saves", () => {
     putShared({ set: {} });                                   // everything at its default is a choice too
     expect(readShared()).toEqual({ set: {} });
     expect(now.theme).toBe("light");
-    expect(putLive({ set: { design: "snow" } })).toBe(true);
+    putShared({ set: { design: "snow" } });
     expect(now.design).toBe("snow");
-    expect(putLive({ set: {}, friends: [{ code: "AAAA2222" }] })).toBe(false);
     kept.friends = [1]; clearShared();
     expect(readShared()).toEqual({ set: { design: "snow" } });
   });
@@ -175,6 +177,40 @@ describe("cloud saves", () => {
     expect(await b.push(cloud)).toBe(false);
     await b.sync(cloud);
     expect(b.save.freezes.n).toBe(5);
+  });
+
+  it("know their own save when its answer never arrived, and count nothing twice", async () => {
+    const cloud = new Cloud(), a = new Device({ campaign: { coins: 100, levels: { "paper-1": { stars: 3 } } } }), b = new Device();
+    await a.sync(cloud); await b.sync(cloud);
+    const lose = async (send: () => Promise<unknown>) => { cloud.lost = true; await expect(send()).rejects.toThrow(); cloud.lost = false; };
+    a.save.campaign.coins = 140;
+    await lose(() => a.push(cloud));                          // sent as the page closed
+    expect(await a.sync(cloud)).toEqual([]);                  // nothing comes back, so nothing is taken in
+    expect(a.save.campaign.coins).toBe(140);
+    expect(a.known.sent?.campaign).toBeUndefined();
+    a.save.campaign.coins = 150;
+    await lose(() => a.push(cloud));
+    a.save.campaign.coins = 155;                              // and more was earned before the next match
+    await a.sync(cloud);
+    expect(cloud.rows.get("campaign")!.data.v).toMatchObject({ coins: 155 });
+    a.save.campaign.coins = 165;
+    await lose(() => a.push(cloud));
+    b.save.campaign.coins = 107;                              // the other device put its own on top first
+    await b.sync(cloud);
+    expect(b.save.campaign.coins).toBe(172);
+    a.save.campaign.coins = 166;
+    await a.sync(cloud); await b.sync(cloud);
+    expect([a.save.campaign.coins, b.save.campaign.coins]).toEqual([173, 173]);
+    b.save.campaign.coins = 180; a.save.campaign.coins = 183;
+    await b.sync(cloud);
+    await lose(() => a.sync(cloud));                          // the two were put together, but this page never got to use it
+    await a.sync(cloud); await b.sync(cloud);
+    expect([a.save.campaign.coins, b.save.campaign.coins]).toEqual([190, 190]);
+  });
+
+  it("keep each puzzle as it was left last", () => {
+    expect(merge("progress", null, { x: { at: 5, state: 1 }, y: { at: 9, state: 1 } }, { x: { at: 8, state: 2 }, y: { at: 7, state: 2 }, z: { at: 1 } }))
+      .toEqual({ x: { at: 8, state: 2 }, y: { at: 9, state: 1 }, z: { at: 1 } });
   });
 
   it("change nothing here when the account can't be reached", async () => {

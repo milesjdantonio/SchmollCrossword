@@ -33,6 +33,12 @@ export function startCampaign() {
     // ---------------------------------------------------------------------------------------------
     let data: Record<string, any> = { levels: {}, section: 0, sel: 1, playing: null, ...U.store.get<object>("campaign", {}) };
     const save = () => U.store.set("campaign", data);
+    /** Another device's campaign is in the save now. A fight left open here stays the one being played. */
+    function takeIn() {
+        const playing = fight && !fight.over ? data.playing : undefined;
+        data = { levels: {}, section: 0, sel: 1, playing: null, ...U.store.get<object>("campaign", {}) };
+        if (playing) data.playing = playing;
+    }
 
     // Another tab of the game saved the campaign: take its copy in, so this tab never writes an older copy back over
     // it, keeping what only this tab has (a better result on a level, further along, a secret found) and this tab's
@@ -18366,7 +18372,7 @@ export function startCampaign() {
 
     return {
         statsRecord, onView, complete: campaignDone, openRift: () => playRiftArrival(), showMap, warmStage, play, playSpecial, heroLook, hero: () => (data.hero ? heroLook() : null), biome, prop: (world, r) => PROPS[biome(world).prop](r), editHero, secretOpen, secretEarned, beatenBosses, backToMode, ready: fetchMap, storyPages, storyAfterBoss, playIntro: () => FX.cinematic(c => Story.intro(c, storyPages())), isSecretWorld, corrupts, glitched, anySecret: () => remixOn() || SECRETS.some(s => secretOpen(s.world)), nextPhase, next, slotName, apiUrl, titles, cardInfo, onWin, bestLine, bossFinale, drawHomeCard, bossSvg, openShop,
-        isBossLevel, syncSlots, addCoins: n => { data.coins = (data.coins || 0) + n; save(); }, spendCoins: n => { if ((data.coins || 0) < n) return false; data.coins -= n; save(); return true; }, get coins() { return data.coins || 0; }, get betaUnlocked() { return !!data.betaUnlock; }, mascotLine, dailyTries, pageWon, pageOf, abilities: ABILITIES, items: ITEMS, unlockedAbilities, useItem, useAbility,
+        isBossLevel, syncSlots, takeIn, addCoins: n => { data.coins = (data.coins || 0) + n; save(); }, spendCoins: n => { if ((data.coins || 0) < n) return false; data.coins -= n; save(); return true; }, get coins() { return data.coins || 0; }, get betaUnlocked() { return !!data.betaUnlock; }, mascotLine, dailyTries, pageWon, pageOf, abilities: ABILITIES, items: ITEMS, unlockedAbilities, useItem, useAbility,
         get playing() { return data.playing; }, get fight() { return fight; }
     };
 }

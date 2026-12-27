@@ -34,11 +34,3 @@ export function putShared(v: Shared): void {
 
 /** Another account's lists leave this browser; how the game is set up stays until that account's own arrives. */
 export const clearShared = (): void => { for (const k of LISTS) U.store.remove(k); };
-
-/** Takes it over while the page runs, when only settings differ. False: the page has to start again with it. */
-export function putLive(v: Shared): boolean {
-  const mine = readShared() ?? {}, rest = (s: Shared) => canon(LISTS.map(k => s[k] ?? null));
-  if (!v.set || rest(mine) !== rest(v) || U.view() === "settings") return false;
-  putSettings(v.set);
-  return true;
-}

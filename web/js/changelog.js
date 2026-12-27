@@ -10,6 +10,13 @@
 const Changelog = (() => {
     const RELEASES = [
         {
+          name: "Bug Fix", version: "v0.9.5", date: "2026-12-27", small: true, changes: [
+            "Saving never reloads the page. What you did on another device appears while you play on",
+            "Closing or refreshing the page during a save no longer counts coins, items or freezes twice",
+            "A puzzle played on two devices keeps the one you played last",
+          ],
+        },
+        {
             name: "Bug Fix", version: "v0.9.4", date: "2026-12-26", small: true, changes: [
                 "Your world, light or dark mode, sound levels, keyboard shortcuts and other settings follow your account to every device",
                 "Friends, friend challenges, Builder puzzles and the Neon Arcade high score follow you too",

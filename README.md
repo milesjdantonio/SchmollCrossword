@@ -36,6 +36,7 @@ up: see [SUPABASE.md](SUPABASE.md)). There are no cookies or trackers; visits ar
 
 | Version | Name | Date | What's new |
 |---|---|---|---|
+| v0.9.5 | Bug Fix | December 27, 2026 | Saving never reloads the page, and nothing is counted twice |
 | v0.9.4 | Bug Fix | December 26, 2026 | Settings and your world follow your account, a slider and a preview for every kind of sound, easier streak freezes |
 | v0.9.3 | Saved & Synced | December 26, 2026 | Cloud saves start for everyone signed in, a saving icon, Save Now, erasing local or cloud data |
 | v0.9.2 | Play Anywhere | December 26, 2026 | Cloud saves, streak freezes, installing the game, a daily reminder, Reduce Flashing on the start screen, a Contact page |

@@ -848,6 +848,16 @@ export function startApp() {
   refreshWorldUI();
   drawTools();
   addEventListener("hashchange", showView);
+  // progress from another device has arrived: the screen being looked at is drawn again with it
+  document.addEventListener("schmoll:synced", () => {
+      Collection.apply();
+      const view = U.view();
+      if (view === "home") drawHome();
+      else if (view === "stats") StatsPage.draw();
+      else if (view === "leaderboard") leaderboardPage.draw();
+      else if (view === "settings") drawSettings();
+      else if (view === "archive") Archive.show();
+  });
   showView();
   updateNotice().then(shown => {
       if (shown === "done") return;

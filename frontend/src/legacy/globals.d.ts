@@ -179,6 +179,7 @@ declare global {
     secretEarned(): boolean;
     secretOpen(world: string): boolean;
     onView(view: string): boolean;
+    fight?: { over?: boolean } | null;
     playing: { special?: string; date?: string; world?: string; level?: number } | null;
     biome(world: string): { ground: string; hill: string; path: string };
     anySecret(): boolean;
@@ -198,6 +199,7 @@ declare global {
     backToMode(): void;
     playSpecial(kind: string): void;
     syncSlots(): void;
+    takeIn(): void;
     ready(): Promise<void>;
     warmStage(): Promise<void>;
     drawHomeCard(): void;

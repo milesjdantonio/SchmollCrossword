@@ -134,6 +134,12 @@ export function startPuzzleScreen() {
   // Progress: each slot's puzzle and game, saved so a reload doesn't lose them
   // ---------------------------------------------------------------------------------------------
   const PROGRESS_KEY = "schmoll.progress";
+  /** Another device's puzzles are in the save now (was: the save before). The ones that differ are opened from it the next time they're played. */
+  function takeIn(was: Record<string, unknown>) {
+      const all = loadProgress(), fight = Campaign.fight && !Campaign.fight.over && game.puzzle ? slotOf(game.puzzle) : "";      // (a fight left open goes on)
+      for (const slot of new Set([...Object.keys(was), ...Object.keys(all)])) if (slot !== fight && JSON.stringify(was[slot]) !== JSON.stringify(all[slot])) forgetSlot(slot);
+      restoreProgress();
+  }
   function loadProgress(): Record<string, SavedGame> {
       try { return JSON.parse(localStorage.getItem(PROGRESS_KEY)!) || {}; } catch (err) { return {}; }
   }
@@ -151,8 +157,9 @@ export function startPuzzleScreen() {
       saveTimer = 0; saveFirst = 0;
       if (!game.puzzle || savingOff) return;
       const all = loadProgress();
-      const mine = slotOf(game.puzzle);
-      all[mine] = { puzzle: game.puzzle, state: snapshot(), difficulty: game.puzzle!.difficulty, at: Date.now() };
+      const mine = slotOf(game.puzzle), state = snapshot(), last = all[mine];
+      if (last && last.puzzle?.seed === game.puzzle.seed && JSON.stringify(last.state) === JSON.stringify(state)) return;      // (nothing new)
+      all[mine] = { puzzle: game.puzzle, state, difficulty: game.puzzle!.difficulty, at: Date.now() };
       // the archive keeps its 12 most recently played games (finished ones go first)
       const past = Object.keys(all).filter(k => k.startsWith("archive-") && k !== mine)
           .sort((a, b) => (all[a].state && all[a].state.solved ? 0 : 1) - (all[b].state && all[b].state.solved ? 0 : 1) || (all[a].at || 0) - (all[b].at || 0));
@@ -2145,7 +2152,7 @@ export function startPuzzleScreen() {
 
   return {
       press: (letter: string, pencil = false) => { if (!blocked() && !game.solved) typeLetter(letter, pencil); },
-      restartSlot, forgetSlot, endLoss, selectEntry, stopSaving, flushSave: flushProgress, checkWin: checkForWin, markBossChanges, restoreAllHits, hitCount, giveLetters, eraseLetters, setLetters, fillCells, wrongCells, markWrong, isLocked, unlockLetters, markCells, startPhase, revealFree, clearWrong, lockRight, stopClock, holdClock, clockStopped, progress,
+      restartSlot, forgetSlot, endLoss, selectEntry, stopSaving, flushSave: flushProgress, takeIn, checkWin: checkForWin, markBossChanges, restoreAllHits, hitCount, giveLetters, eraseLetters, setLetters, fillCells, wrongCells, markWrong, isLocked, unlockLetters, markCells, startPhase, revealFree, clearWrong, lockRight, stopClock, holdClock, clockStopped, progress,
       openReport,
       keys, bindable, DEFAULT_KEYS,
       state: game, difficultyFor, scores, archiveRecords, weeklyRecords, playPast, playCustom, savedSlot: (slot: string) => savedGames[slot] || null, show, showPuzzleFor, loadPuzzle, warmStage, drawDifficultyMarks, streakBadge, render,

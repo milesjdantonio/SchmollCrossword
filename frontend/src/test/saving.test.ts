@@ -7,7 +7,9 @@ const handlers: Record<string, (() => void)[]> = {};
 const store = { get: (k: string, d: unknown) => (kept.has(k) ? JSON.parse(kept.get(k)) : d), set: (k: string, v: unknown) => { kept.set(k, JSON.stringify(v)); return true; }, remove: (k: string) => kept.delete(k) };
 vi.stubGlobal("Settings", { defaults: () => ({}), all: () => ({}), set: () => {}, on: () => {} });
 vi.stubGlobal("U", { store, view: () => view, ask: async (o: { title: string }) => { asks.push(o.title); return false; }, hash: (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) });
-vi.stubGlobal("Game", { stopSaving: () => {}, flushSave: () => {} });
+const taken: string[] = [];
+vi.stubGlobal("Game", { stopSaving: () => { taken.push("page starts again"); }, flushSave: () => {}, takeIn: () => taken.push("games") });
+vi.stubGlobal("Campaign", { takeIn: () => taken.push("campaign") });
 vi.stubGlobal("Bus", { on: (e: string, f: () => void) => { (handlers[e] ??= []).push(f); } });
 vi.stubGlobal("FX", { toast: () => {} });
 
@@ -29,7 +31,7 @@ let cloud: typeof import("../features/account/cloud"), saving: typeof import("..
 beforeEach(async () => {
   vi.useFakeTimers();
   vi.resetModules();
-  kept.clear(); rows = {}; writes = 0; asks = []; down = false; hold = null; view = "home";
+  kept.clear(); rows = {}; writes = 0; asks = []; taken.length = 0; down = false; hold = null; view = "home";
   for (const k of Object.keys(handlers)) delete handlers[k];
   document.body.innerHTML = '<button id="me-save" hidden></button>';
   cloud = await import("../features/account/cloud");
@@ -83,6 +85,39 @@ describe("saving, as the player sees it", () => {
     store.set("dailyScores", { a: 1, b: 2, c: 3 });
     expect(await cloud.saveNow()).toBe("saved");
     expect(Object.keys(rows.dailyScores.data.v)).toHaveLength(3);
+    cloud.stop();
+  });
+
+  it("takes in what another device did without starting the page again, and waits while something is in use", async () => {
+    store.set("age", { ok: true });
+    store.set("campaign", { coins: 100, levels: { "paper-1": { stars: 3 } } });
+    saving.startSaving(); dispatchEvent(new Event("load"));
+    cloud.start(db, "u");
+    await settle(100);
+    let drawn = 0;
+    const synced = () => { drawn++; };
+    document.addEventListener("schmoll:synced", synced);
+    const other = (coins: number) => { rows.campaign = { name: "campaign", data: { v: { coins, levels: { "paper-1": { stars: 3 } } } }, updated_at: "t" + ++clock }; };
+    other(130);
+    expect(await cloud.saveNow()).toBe("saved");
+    expect(store.get("campaign", {} as any).coins).toBe(130);
+    expect([taken, drawn]).toEqual([["campaign"], 1]);
+    // both changed, while a name is being typed: sent up only once the box is left
+    document.body.insertAdjacentHTML("beforeend", "<input id=x>");
+    document.getElementById("x")!.focus();
+    other(150);
+    store.set("campaign", { coins: 135, levels: { "paper-1": { stars: 3 } } });
+    handlers.results!.forEach(f => f());
+    await settle(8000);
+    expect(store.get("campaign", {} as any).coins).toBe(135);
+    document.getElementById("x")!.blur();
+    await settle(3000);
+    expect(store.get("campaign", {} as any).coins).toBe(155);
+    expect(rows.campaign.data.v.coins).toBe(155);
+    expect([taken, drawn]).toEqual([["campaign", "campaign"], 2]);
+    await settle(65_000);
+    expect(drawn).toBe(2);
+    document.removeEventListener("schmoll:synced", synced);
     cloud.stop();
   });
 
