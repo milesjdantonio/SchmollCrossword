@@ -46,7 +46,7 @@ describe("the Settings form", () => {
   });
 
   it("shows what's saved, and keeps the elements others hold", () => {
-    const keep = ["#settings-form", "#world-cards", "#sound-controls", "#key-binds", "#zoom-out", ".help-legal button", "#reset-data"].map(s => host().querySelector(s)!);
+    const keep = ["#settings-form", "#world-cards", "#sound-controls", "#key-binds", "#zoom-out", ".help-legal button", "#reset-local", "#reset-cloud"].map(s => host().querySelector(s)!);
     document.getElementById("world-cards")!.append(document.createElement("canvas"));
     document.getElementById("zoom-card")!.hidden = false;
     settingsPage.draw(null);

@@ -95,6 +95,7 @@ async function full(): Promise<void> {
     return;
   }
   const r = await sync(local, table(db, user), known);
+  if (r.erased) { document.dispatchEvent(new CustomEvent("schmoll:erased")); return; }
   stale = r.again;
   if (Object.keys(r.down).length) {
     if (!quiet()) { later(); return; }                                 // (a puzzle was opened meanwhile: later)
@@ -137,12 +138,12 @@ function soon(): void {
   soonTimer = window.setTimeout(() => void run(false), SOON);
 }
 
-/** Save Now: everything, the letters just typed too. During a puzzle it only sends; what's new in the account waits for a quiet screen. */
-export async function saveNow(): Promise<"saved" | "waiting" | "held"> {
+/** Save Now: everything, the letters just typed too (all: also what's new in the account). During a puzzle it only sends; what's new in the account waits for a quiet screen. */
+export async function saveNow(all = quiet()): Promise<"saved" | "waiting" | "held"> {
   Game.flushSave();
   if (!db) return useCloud.getState().state === "held" ? "held" : "waiting";
   await running;
-  await run(quiet());
+  await run(all);
   const known = read();
   if (db && known?.user === user && !changed(local, known).length) { useCloud.setState({ state: "saved", at: Date.now() }); return "saved"; }
   return "waiting";
@@ -183,16 +184,21 @@ export function stop(): void {
 /** A last save before signing out. */
 export const flush = (): Promise<void> => (db ? run(false) : Promise.resolve());
 
-/** Erase All Data: the account's copy goes too, or it would come straight back. Throws if it couldn't be reached. */
-export async function eraseCloud(): Promise<void> {
-  if (!db) {
-    if (read() && U.store.get("auth", null)) throw new Error("Your account's copy couldn't be reached. Check your connection and try again, or sign out first.");
-    return;
-  }
+/** Erases an account's copy and stops saving, so it isn't sent up again. What's in this browser stays. Throws if it couldn't be reached. */
+export async function eraseSaves(database: Database, id: string): Promise<void> {
+  const failed = new Error("Your account couldn't be reached, so nothing was erased. Check your connection and try again.");
+  const saving = !!db;
   await running;
-  const { error } = await db.from("saves").delete().eq("user_id", user);
-  if (error && !missing(error)) throw new Error("Your account's copy couldn't be erased. Check your connection and try again.");
+  stop();                                                             // (nothing goes up while it's being erased)
+  const { error } = await Promise.resolve(database.from("saves").delete().eq("user_id", id)).catch(() => ({ error: {} as { code?: string } }));
+  if (error && !missing(error)) { if (saving) start(database, id); throw failed; }
+  forget();
+}
+
+/** Stops saving, and forgets what matched: the next sign-in starts fresh. */
+export function forget(): void {
   stop();
+  U.store.remove("cloud");
 }
 
 /** Says so once after the page started again with the account's copy. */

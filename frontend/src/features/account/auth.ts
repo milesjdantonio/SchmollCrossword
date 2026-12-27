@@ -1,6 +1,6 @@
 // Signing in with Google, through Supabase. Signing in is optional: the whole game works without it. The server says
 // whether it's switched on (/api/signin); Supabase's library is loaded only when needed; the session is kept under
-// "schmoll.auth", so Erase All Data removes it. See SUPABASE.md.
+// "schmoll.auth", so Erase Local Data removes it. See SUPABASE.md.
 import { create } from "zustand";
 import { age } from "../../core/age";
 import * as cloud from "./cloud";
@@ -155,6 +155,23 @@ export async function signOut(): Promise<void> {
   await client.auth.signOut({ scope: "local" }).catch(() => {});
   useAuth.setState({ user: null, busy: false, problem: "" });
   drawButton();
+}
+
+/** Erase Cloud Data: the account's copy goes, and this browser signs out so it isn't saved again. False: not signed in. Throws if it couldn't be reached. */
+export async function eraseCloudData(): Promise<boolean> {
+  const c = await connect().catch(() => { throw new Error("Your account couldn't be reached, so nothing was erased. Check your connection and try again."); });
+  const { user } = useAuth.getState();
+  if (!c || !user?.id) return false;
+  await cloud.eraseSaves(c, user.id);
+  await signOut();
+  return true;
+}
+
+/** The account's copy was erased from another device: this one stops saving too, and keeps its own progress. */
+export async function erasedElsewhere(): Promise<void> {
+  cloud.forget();
+  await signOut();
+  FX.toast({ icon: "☁️", kicker: "ACCOUNT", title: "Cloud Data Was Erased", text: "It was erased on another device. Your progress here is still in this browser. Sign in to save it again.", ms: 6500 });
 }
 
 export async function deleteAccount(): Promise<void> {

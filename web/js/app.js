@@ -485,8 +485,8 @@ const App = (() => {
         location.hash = "";
         location.reload();
     }
-    $("#reset-data").addEventListener("click", async () => {
-        if (!(await U.ask({ title: "Erase All Data?", text: "Your saved progress, daily scores, streaks, achievements and settings. This can't be undone.", yes: "Erase", no: "Cancel" }))) return;
+    $("#reset-local").addEventListener("click", async () => {
+        if (!(await U.ask({ title: "Erase Local Data?", text: "Your saved progress, daily scores, streaks, achievements and settings. This can't be undone.", yes: "Erase", no: "Cancel" }))) return;
         // the puzzles made here come down too: their delete keys are about to be erased
         try { await Maker.deleteAll(); }
         catch (err) { FX.toast({ icon: "⚠️", kicker: "BUILDER", title: "Not Erased", text: err.message, ms: 3600 }); return; }

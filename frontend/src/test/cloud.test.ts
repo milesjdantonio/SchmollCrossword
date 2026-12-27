@@ -47,6 +47,22 @@ describe("cloud saves", () => {
     expect(laptop.save).toEqual(phone.save);
   });
 
+  it("stay erased when another device erased them, and keep what's here", async () => {
+    const cloud = new Cloud(), laptop = new Device({ campaign: { coins: 90, levels: { "paper-1": { stars: 3 } } }, dailyScores: { "20261224-easy": { points: 200 } } }), phone = new Device();
+    await laptop.sync(cloud);
+    await phone.sync(cloud);
+    cloud.rows.clear();                                       // Erase Cloud Data, on the laptop
+    phone.save.campaign = { ...phone.save.campaign, coins: 120 };
+    phone.save.freezes = { n: 1, days: [] };                  // (a part the account never had)
+    expect(await phone.push(cloud)).toBe(false);
+    expect((await sync(phone.local, cloud, phone.known)).erased).toBe(true);
+    expect(cloud.rows.size).toBe(0);
+    expect(phone.save.campaign.coins).toBe(120);
+    phone.known = { user: "u", parts: {} };                   // signing in again starts fresh, and saves it all
+    await phone.sync(cloud);
+    expect(cloud.rows.size).toBe(3);
+  });
+
   it("never send an emptied browser over a real save", async () => {
     const cloud = new Cloud(), d = new Device({ campaign: { coins: 90, levels: { "paper-1": { stars: 3 } } } });
     await d.sync(cloud);

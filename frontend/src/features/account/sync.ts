@@ -3,7 +3,8 @@
 //   only this browser changed   -> its copy goes up
 //   only the account changed    -> its copy comes down
 //   both changed, or first time -> the two are put together (merge.ts), and the result goes both ways
-// A part missing here that used to exist (cleared or damaged storage) comes back from the account, never the reverse.
+// A part missing here that used to exist (cleared or damaged storage) comes back from the account, never the reverse:
+// a part missing there means the account's copy was erased from another device, and nothing is sent up again.
 import { type Part, PARTS, blank, canon, keepOf, merge } from "./merge";
 
 export interface Row { name: string; data: { v: unknown }; updated_at: string }
@@ -27,8 +28,9 @@ export const changed = (local: Local, known: Known): Part[] => PARTS.filter(p =>
 });
 
 /** Matches every part. down: what this browser's copy must become (nothing is written here). */
-export async function sync(local: Local, table: Table, known: Known): Promise<{ known: Known; down: Partial<Record<Part, unknown>>; again: boolean }> {
+export async function sync(local: Local, table: Table, known: Known): Promise<{ known: Known; down: Partial<Record<Part, unknown>>; again: boolean; erased?: boolean }> {
   const rows = new Map((await table.list()).map(r => [r.name, r]));
+  if (PARTS.some(p => known.parts[p] && !rows.has(p))) return { known, down: {}, again: false, erased: true };
   const next: Known = { user: known.user, parts: { ...known.parts } }, down: Partial<Record<Part, unknown>> = {};
   let again = false;
   for (const part of PARTS) {
@@ -50,12 +52,12 @@ export async function sync(local: Local, table: Table, known: Known): Promise<{ 
   return { known: next, down, again };
 }
 
-/** Sends up what changed here, when the account's copies are still the ones known. False: something needs a full sync. */
+/** Sends up what changed here, when the account's copies are still the ones known. Not clean: something needs a full sync, as a part the account has never had does. */
 export async function push(local: Local, table: Table, known: Known): Promise<{ known: Known; clean: boolean }> {
   const next: Known = { user: known.user, parts: { ...known.parts } };
   let clean = true;
   for (const part of changed(local, known)) {
-    const value = local.read(part), at = await table.write(part, value, known.parts[part]?.at ?? null);
+    const was = known.parts[part], value = local.read(part), at = was ? await table.write(part, value, was.at) : null;
     if (at) next.parts[part] = matched(part, value, at); else clean = false;
   }
   return { known: next, clean };

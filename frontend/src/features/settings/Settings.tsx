@@ -199,7 +199,8 @@ function SettingsForm({ values }: { values: Values | null }) {
           <div className="hl-buttons">
             <button type="button" className="btn danger" id="reset-leaderboard">Erase Leaderboard Data</button>
             <button type="button" className="btn danger" id="reset-campaign">Erase Campaign Data</button>
-            <button type="button" className="btn danger" id="reset-data">Erase All Data</button>
+            <button type="button" className="btn danger" id="reset-local">Erase Local Data</button>
+            <button type="button" className="btn danger" id="reset-cloud">Erase Cloud Data</button>
           </div>
           <p className="hint">This can't be undone.</p>
         </fieldset>

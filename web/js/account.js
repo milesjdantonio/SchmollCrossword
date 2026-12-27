@@ -4,7 +4,7 @@
 //
 // The server says whether sign-in is switched on and gives the two public values it needs (/api/signin, SignInConfig).
 // Supabase's library (vendor/supabase) is loaded only when it's needed: on the account page, coming back from Google,
-// or when this browser is already signed in. The session is kept under "schmoll.auth", so Erase All Data removes it.
+// or when this browser is already signed in. The session is kept under "schmoll.auth", so Erase Local Data removes it.
 // What the database will hold is planned in SUPABASE.md.
 const Account = (() => {
     const KEY = "schmoll.auth", VERIFIER = KEY + "-code-verifier";

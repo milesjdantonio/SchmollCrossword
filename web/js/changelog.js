@@ -14,7 +14,8 @@ const Changelog = (() => {
                 "Cloud saves now start for players who were already signed in. The game asks one question first, then saves",
                 "A saving icon shows when your progress is being saved, and the browser checks with you before the page closes in the middle of it",
                 "Save Now on the Account page and in the menu beside your account",
-                "Progress goes to your account right after each puzzle, not only every so often"
+                "Progress goes to your account right after each puzzle, not only every so often",
+                "Erase Local Data and Erase Cloud Data, in place of Erase All Data"
             ]
         },
         {

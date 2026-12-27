@@ -4,7 +4,8 @@ import { flashNoticeSeen } from "../core/flash-notice";
 import { homeScreen } from "../features/home/Home";
 import { leaderboardPage } from "../features/leaderboard/LeaderboardPage";
 import { settingsPage } from "../features/settings/Settings";
-import { eraseCloud } from "../features/account/cloud";
+import { saveNow } from "../features/account/cloud";
+import { eraseCloudData, useAuth } from "../features/account/auth";
 import { saveNote } from "../features/account/saving";
 import * as freezes from "../game/freezes";
 import { dayKey } from "../game/score";
@@ -484,14 +485,30 @@ export function startApp() {
       location.hash = "";
       location.reload();
   }
-  $("#reset-data").addEventListener("click", async () => {
-      if (!(await U.ask({ title: "Erase All Data?", text: "Your saved progress, daily scores, streaks, achievements and settings, here and in your account if you're signed in. This can't be undone.", yes: "Erase", no: "Cancel" }))) return;
+  // this browser's copy only: an account's copy stays, and comes back at the next sign-in
+  $("#reset-local").addEventListener("click", async () => {
+      const signedIn = !!U.store.get("auth", null);
+      if (!(await U.ask({ title: "Erase Local Data?", yes: "Erase", no: "Cancel", text: "Everything saved in this browser: progress, scores, streaks, achievements, settings, your friends list and your Builder puzzles. " +
+          (signedIn ? "You'll be signed out. Progress saved to your account stays there and comes back when you sign in." : "This can't be undone.") }))) return;
+      if (signedIn && await Promise.race([saveNow(false), U.wait(6000).then(() => "waiting")]) !== "saved" &&
+          !(await U.ask({ title: "Erase Without Saving?", yes: "Erase Anyway", no: "Cancel", text: "Your latest progress isn't in your account, so it would be lost for good." }))) return;
       // the puzzles made here come down too: their delete keys are about to be erased
       try { await Maker.deleteAll(); }
       catch (err) { FX.toast({ icon: "⚠️", kicker: "BUILDER", title: "Not Erased", text: (err as Error).message, ms: 3600 }); return; }
-      try { await eraseCloud(); }
-      catch (err) { FX.toast({ icon: "⚠️", kicker: "ACCOUNT", title: "Not Erased", text: (err as Error).message, ms: 5000 }); return; }
       eraseAndReload(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("schmoll.")) localStorage.removeItem(k); });
+  });
+  // the account's copy only: this browser signs out, or it would be saved there again
+  $("#reset-cloud").addEventListener("click", async () => {
+      if (!useAuth.getState().user && !U.store.get("auth", null)) {
+          FX.toast({ icon: "☁️", kicker: "ACCOUNT", title: "You're Not Signed In", text: "Sign in first to erase the progress saved to your account.", ms: 4200 });
+          return;
+      }
+      if (!(await U.ask({ title: "Erase Cloud Data?", yes: "Erase", no: "Cancel", text: "The progress saved to your account is erased, and you'll be signed out so it isn't saved again. Progress in this browser stays. Signing in again saves it to your account. This can't be undone." }))) return;
+      try {
+          const done = await eraseCloudData();
+          FX.toast(done ? { icon: "✓", kicker: "ACCOUNT", title: "Cloud Data Erased", text: "You're signed out. Your progress is still in this browser.", ms: 4200 }
+              : { icon: "☁️", kicker: "ACCOUNT", title: "You're Not Signed In", text: "Sign in first to erase the progress saved to your account.", ms: 4200 });
+      } catch (err) { FX.toast({ icon: "⚠️", kicker: "ACCOUNT", title: "Not Erased", text: (err as Error).message, ms: 5000 }); }
   });
   $("#reset-campaign").addEventListener("click", async () => {
       if (!(await U.ask({ title: "Erase Campaign Data?", text: "Your levels, stars, coins, items, abilities, hero and story. Daily scores, streaks and achievements stay. This can't be undone.", yes: "Erase", no: "Cancel" }))) return;

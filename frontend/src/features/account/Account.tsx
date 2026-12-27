@@ -3,7 +3,7 @@ import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "re
 import { create } from "zustand";
 import { age } from "../../core/age";
 import { screen } from "../../legacy/screen";
-import { check, comeBack, deleteAccount, removeForAge, drawButton, keepSaves, nameOf, signIn, signOut, suggestName, useAuth, wakeSession } from "./auth";
+import { check, comeBack, deleteAccount, erasedElsewhere, removeForAge, drawButton, keepSaves, nameOf, signIn, signOut, suggestName, useAuth, wakeSession } from "./auth";
 import { sayIfSynced, useCloud } from "./cloud";
 import { save } from "./saving";
 import { friends } from "./FriendsCard";
@@ -47,6 +47,7 @@ export function startAccount(): void {
     if (U.view() === "account") void friends.draw();
   });
   document.addEventListener("schmoll:signout", () => void signOut());
+  document.addEventListener("schmoll:erased", () => void erasedElsewhere());
   // coming back with the Back button shows the page as it was left: the button works again
   addEventListener("pageshow", e => { if (e.persisted && useAuth.getState().busy) useAuth.setState({ busy: false }); });
   addEventListener("load", async () => {
