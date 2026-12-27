@@ -790,6 +790,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
     box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--lock) 80%, transparent);
 }
 .cell.locked .ltr, .cell.revealed .ltr { color: color-mix(in srgb, var(--cell-ink) 35%, var(--lock)); }
+html.board-deep #board .cell:is(.locked, .revealed) .ltr { color: color-mix(in srgb, var(--cell-ink) 45%, color-mix(in srgb, var(--lock) 45%, #fff)); }
 .cell.locked::before, .cell.revealed::before {
     content: "";
     position: absolute;

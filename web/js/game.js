@@ -427,7 +427,7 @@ const Game = (() => {
             for (let col = 0; col < puzzle.size; col++) {
                 const last = puzzle.size - 1;
                 const corner = row === 0 && col === 0 ? " c-tl" : row === 0 && col === last ? " c-tr" : row === last && col === 0 ? " c-bl" : row === last && col === last ? " c-br" : "";
-                const cell = U.el("div", { class: "cell" + corner, style: { "--i": row * puzzle.size + col } });
+                const cell = U.el("div", { class: "cell" + corner, style: { "--i": row * puzzle.size + col, "--c": col, "--r": row } });
                 if (isBlock(row, col)) { cell.classList.add("block"); cell.setAttribute("aria-hidden", "true"); }
                 else {
                     cell.setAttribute("role", "img");

@@ -7,7 +7,7 @@ import vm from "node:vm";
 
 const read = path => readFileSync(new URL("../../../web/" + path, import.meta.url), "utf8");
 function load() {
-    const node = () => ({ style: {}, dataset: {}, getContext: () => null, appendChild() {}, set textContent(v) {} });
+    const node = () => ({ style: {}, dataset: {}, classList: { toggle() {} }, getContext: () => null, appendChild() {}, set textContent(v) {} });
     const proto = () => ({ prototype: {} });
     const ctx = {
         document: { createElement: node, head: node(), documentElement: node(), getElementById: () => null, addEventListener() {}, dispatchEvent() {} },
@@ -92,7 +92,10 @@ test("every living board has its motion", () => {
     for (const x of living) {
         assert.equal(x.family, "Living", x.name);
         assert.match(x.id, /^board-live-/);
-        for (const sheet of ["a", "b", "c"]) assert.ok(new RegExp("\\.bv-" + x.live + "[^{]*\\." + sheet + "(?![a-z])").test(css), `${x.name} .${sheet}`);
+        const sheets = [...(css.match(new RegExp(`\\.bv-${x.live} \\{([^}]*)`)) || ["", ""])[1].matchAll(/url\(([^)]+)\)/g)].map(m => m[1]);
+        assert.ok(sheets.length >= 2, `${x.name} is painted`);
+        for (const file of sheets) assert.ok(existsSync(new URL("../../../web" + file, import.meta.url)), file);
+        assert.match(css, new RegExp(`\\.bv-${x.live} [^{]*\\{[^}]*animation:`), `${x.name} moves`);
     }
 });
 

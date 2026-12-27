@@ -234,10 +234,11 @@ const Collection = (() => {
         if (l) { css += `html[data-letters] #board{--font-cell:${l.font};--cell-weight:${l.weight};--letter-scale:${l.scale}}`; root.dataset.letters = l.id; }
         else delete root.dataset.letters;
         if (l && l.fx) root.dataset.letterfx = l.fx; else delete root.dataset.letterfx;
-        const h0 = r.highlight && owns(r.highlight) ? ITEMS[r.highlight] : null, h = h0 ? forHighlight(h0, dark) : null;
+        const h0 = r.highlight && owns(r.highlight) ? ITEMS[r.highlight] : null, deep = c ? luminance(c.cell) < 0.35 : dark, h = h0 ? forHighlight(h0, deep) : null;
         if (h) { css += `html[data-highlight] #board{--sel:${h.sel};--word:${h.word}}`; root.dataset.highlight = h.id; }
         else delete root.dataset.highlight;
         if (h && h.fx) root.dataset.hlfx = h.fx; else delete root.dataset.hlfx;
+        root.classList.toggle("board-deep", deep && !!c); root.classList.toggle("hl-deep", !!h && deep);                             // (a painted highlight under light letters)
         // (the finished stylesheet asks for these two as classes: scripts/css-keys.mjs)
         for (const c of fxWorn) root.classList.remove(c);
         fxWorn = [l && l.fx && "on-letterfx-" + l.fx, h && h.fx && "on-hlfx-" + h.fx].filter(Boolean);
@@ -357,7 +358,7 @@ const Collection = (() => {
     // becomes a deep one tinted with its own lines' colour, a dark board a pale one, and a highlight is deepened in dark mode.
     const isDark = () => typeof document !== "undefined" && document.documentElement.dataset.theme === "dark";
     function forMode(c, dark) {
-        if (dark === (luminance(c.cell) < 0.35)) return c;
+        if (c.live || dark === (luminance(c.cell) < 0.35)) return c;               // (a living board is a painted scene: it stays as it is)
         if (dark) {
             const cell = mix("#14141a", c.grid, 0.16);
             return { ...c, cell, grid: mix(cell, "#ffffff", 0.2), ink: mix("#f3efe6", c.grid, 0.12) };
@@ -482,10 +483,10 @@ const Collection = (() => {
         return U.el("span", { class: "cl-burst ta-view" + (text ? " ta-icon" : ""), "aria-hidden": "true" }, U.el("span", { class: "ta-cell", text: "A" }), badge);
     }
     // the highlights that draw over a square need real squares to draw on
-    const DRAWN = ["ants", "brackets", "sonar", "chevrons", "scan", "fizz", "tide", "radar", "comet", "target", "zapline"];
+    const DRAWN = ["rainbow", "aurora", "pulse", "ocean", "fire", "breathe", "stripes", "disco", "twinkle", "lava", "sweep", "holo", "beat", "sunset", "ants", "brackets", "sonar", "chevrons", "scan", "fizz", "tide", "radar", "comet", "target", "zapline"];
     function drawnPreview(h) {
         return U.el("span", { class: "cl-board hl-live hlfx-" + h.fx, "aria-hidden": "true", style: { "--sel": h.sel, "--word": h.word, color: store().ink || "" } },
-            ...Array.from({ length: 9 }, (_, i) => U.el("span", { class: "hc" + (i === 4 ? " sel" : i === 3 || i === 5 ? " word" : ""), text: i === 4 ? "A" : "" })));
+            ...Array.from({ length: 9 }, (_, i) => U.el("span", { class: "hc" + (i === 4 ? " sel" : i === 3 || i === 5 ? " word" : ""), text: i === 4 ? "A" : "", style: { "--c": i % 3 + 1, "--r": 2 } })));
     }
     // a highlight: a little board with the word and the square you're on lit
     function highlightPreview(h) {
