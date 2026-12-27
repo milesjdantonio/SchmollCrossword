@@ -157,7 +157,7 @@ function pressMate(el: HTMLElement) {
 
 export const press = {
   play(el: HTMLElement, light: (plain: string) => string) {
-    if (U.motion() === "still") return Sound.play("select");
+    if (U.motion() === "still") return;
     if (el.classList.contains("bl")) pressBoss(el);
     else if (el.classList.contains("mate")) pressMate(el);
     else if (el.classList.contains("bn")) pressBanner(el);

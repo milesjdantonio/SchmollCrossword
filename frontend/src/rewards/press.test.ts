@@ -106,11 +106,11 @@ describe("presses", () => {
     // gone from the page: nothing more is thrown
     press.play(el, same); el.remove(); burst.mockClear(); vi.advanceTimersByTime(3000);
     expect(burst).not.toHaveBeenCalled();
-    // reduced motion: a click, and nothing moves
+    // reduced motion: nothing moves and nothing is thrown
     vi.stubGlobal("U", { motion: () => "still" });
     document.body.append(el); press.play(el, same);
     expect(el.classList.contains("ult")).toBe(false);
-    expect(play).toHaveBeenCalledWith("select");
+    expect(burst).not.toHaveBeenCalled();
     vi.useRealTimers();
   });
 });
