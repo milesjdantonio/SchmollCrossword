@@ -24,7 +24,7 @@ const Changelog = (() => {
             "Pressing rewards runs more smoothly on phones",
             "Every plain board color is now painted as what it's named after, from Denim and Cocoa to Midnight and Eclipse, and something moves over each one",
             "Every plain highlight is painted too: lemon slices, clouds, cut gems, honeycomb, lightning",
-            "Moving boards no longer freeze when Auto lowers the detail, and Auto tries full detail again the next day",
+            "Moving boards no longer freeze when Auto lowers the detail, and Auto tries higher detail again after a day",
             "The square and word you're on stand out clearly on every board, and Deep Nebula and Pinwheel are redrawn",
             "Rewards stay sharp while they move, when pointed at, pressed or shown full screen, and sparks get their sharpness back after a slow moment",
             "Reduce Flashing also takes away the flash when a boss lands its hit in the Collection",

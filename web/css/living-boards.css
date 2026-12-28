@@ -189,8 +189,10 @@
 /* light letters on a dark picture have a soft edge, so they read over its brightest parts */
 html.board-deep[data-finish]:not([data-letterfx]) :is(#board, .try-board) .ltr { text-shadow: 0 0 .1em rgba(0, 0, 0, .6), 0 .03em .06em rgba(0, 0, 0, .55); }
 
-/* the word you're on is over the picture: its own colour, not a tinted one */
-html[data-finish] :is(#board, .try-board):not(.solved) .cell:is(.selected, .in-word):not(.block) { z-index: 2; }
+/* the word you're on is over the picture: its own colour, not a tinted one. The square you're on is over its neighbours, so a
+   highlight that reaches past it stays whole. :where keeps these weaker than a boss's warnings, which go over everything */
+:where(html[data-finish] :is(#board, .try-board):not(.solved) .cell.in-word:not(.block)) { z-index: 2; }
+:where(html[data-finish] :is(#board, .try-board):not(.solved) .cell.selected:not(.block)) { z-index: 3; }
 
 /* the little boards in the Collection and the boxes: still until pointed at, in use or just won */
 .cl-board.live-board { position: relative; display: block; }
