@@ -2508,6 +2508,11 @@ html.motion-off .mode-pick, html[data-motion="still"] .mode-pick { transition: n
 .bp-status { height: 1.25em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .me-status { flex-wrap: nowrap; height: 30px; overflow: hidden; margin: 0 0 6px; }
 .me-status > * { flex: 0 0 auto; }
+/* on a phone the board has no room to move down: the chips take the timer's place in its row instead of a row of their own */
+@media (pointer: coarse) and (max-width: 780px) {
+    .me-status { position: relative; z-index: 3; box-sizing: border-box; width: max-content; min-width: 138px; max-width: calc(100% - 104px); height: 42px; margin: -54px 0 12px; padding: 5px 6px; align-items: center;
+        overflow-x: auto; scrollbar-width: none; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-solid, #fff); }
+}
 
 @media (prefers-reduced-motion: reduce) { .mode-pick, .mode-card { transition: none; } }
 

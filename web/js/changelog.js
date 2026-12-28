@@ -30,7 +30,7 @@ const Changelog = (() => {
             "Reduce Flashing also takes away the flash when a boss lands its hit in the Collection",
             "Every song in the credits can be read in full, and the sound button sits right above Close",
             "A new picture and text when you share a link to the game",
-            "From January 5, the Easy, Medium and Hard dailies come in more than a hundred shapes, a different one for each every day, and their answers repeat far less often",
+            "From January 5, the Easy, Medium and Hard dailies come in more than a hundred shapes, and their answers repeat far less often",
             "Campaign, boss and daily clues that gave part of their answer away are rewritten",
             "On phones, a boss fight's race bar stays at the top of the screen and attack warnings drop down under it",
             "On short phones, the whole board stays above the keyboard",

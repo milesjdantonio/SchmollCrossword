@@ -11,6 +11,13 @@
 .cb-slot.lock { color: var(--lock, var(--accent)); }
 .cb-slots small { flex: none; margin-left: 6px; font: 800 .74rem var(--font-body); color: var(--muted); }
 @media (max-width: 480px) { .cb-slots { gap: 3px; } .cb-slot { font-size: 1.1rem; } .cb-slots small { display: none; } }
+/* on a phone the clue has room for two lines, so a longer clue doesn't push the board down */
+@media (pointer: coarse) and (max-width: 780px) {
+    .clue-bar { align-content: center; min-height: 106px; padding: 7px 12px; }
+    .cb-text { line-height: 1.22; }
+    .cb-slots { margin-top: 6px; }
+    .cb-slot { height: 1.9em; }
+}
 /* pencil letters: guesses */
 .cell.pencil .ltr { opacity: .48; font-style: italic; }
 .tool-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; margin-left: auto; padding: 0 13px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface-solid); color: var(--ink); font: 800 .86rem var(--font-body); cursor: pointer; transition: transform .15s, background .15s; }
