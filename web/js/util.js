@@ -75,13 +75,15 @@ const U = (() => {
     const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
     // el("div", { class: "card", text: "hi" }, child, child...)
+    // On a touch screen "click" reads "tap", in everything the game says (a puzzle's own clues are left as they are: raw)
     function el(tag, attrs = {}, ...kids) {
+        const raw = !!attrs && !!attrs.raw;
         const node = document.createElement(tag);
         for (const [key, value] of Object.entries(attrs || {})) {
-            if (value == null || value === false) continue;
+            if (value == null || value === false || key === "raw") continue;
             if (key === "class") node.className = value;
-            else if (key === "text") node.textContent = value;
-            else if (key === "html") node.innerHTML = value;
+            else if (key === "text") node.textContent = raw ? value : tapWords(value);
+            else if (key === "html") node.innerHTML = tapHtml(value);
             else if (key === "style" && typeof value === "object") {
                 // "--name" CSS variables need setProperty (plain assignment silently ignores them)
                 for (const [prop, v] of Object.entries(value)) {
@@ -90,10 +92,23 @@ const U = (() => {
                 }
             }
             else if (key.startsWith("on") && typeof value === "function") node.addEventListener(key.slice(2), value);
-            else node.setAttribute(key, value === true ? "" : value);
+            else node.setAttribute(key, value === true ? "" : key === "title" || key === "aria-label" ? tapWords(value) : value);
         }
         for (const kid of kids.flat()) if (kid != null && kid !== false) node.append(kid);
         return node;
+    }
+
+    // On a touch screen there's nothing to click: "Click" is written "Tap" in everything el() makes (raw: true opts out)
+    function tapWords(text) {
+        if (typeof text !== "string" || !/click/i.test(text) || typeof matchMedia !== "function" || !matchMedia("(pointer: coarse)").matches) return text;
+        const taps = { click: "tap", clicks: "taps", clicked: "tapped", clicking: "tapping" };
+        return text.replace(/\bclick(?:s|ed|ing)?\b/gi, word => {
+            const to = taps[word.toLowerCase()];
+            return word === word.toUpperCase() ? to.toUpperCase() : word[0] === "C" ? "T" + to.slice(1) : to;
+        });
+    }
+    function tapHtml(html) {
+        return typeof html === "string" ? html.replace(/(^|>)([^<]+)/g, (_, end, text) => end + tapWords(text)) : html;
     }
 
     const SVG_NS = "http://www.w3.org/2000/svg";
@@ -742,7 +757,7 @@ const U = (() => {
         return { add, screen, get cover() { return cover; }, get size() { return tasks.size; }, get step() { return frameStep(); }, get refresh() { return refresh; }, get lag() { return level ? 1 : lag; } };
     })();
 
-    return { pacer, frames, TOP, chance, beat, ease60, inFrames, $, $, el, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, flash, calm, dpr, light, startDetail, readDetail, get detail() { return detail; }, get autoLevel() { return settled.level; }, wait, restart, fmtTime, esc, touch, keyed, rushing, breathe, view, debounce, center, steady, rectOf, scrolled, pageSize, ask, pin, zoom, dialog,
+    return { pacer, frames, TOP, chance, beat, ease60, inFrames, $, $, el, tapWords, svg, clamp, lerp, rand, pick, ease, rng, hash, store, saveRaw, saveFailed, motion, flash, calm, dpr, light, startDetail, readDetail, get detail() { return detail; }, get autoLevel() { return settled.level; }, wait, restart, fmtTime, esc, touch, keyed, rushing, breathe, view, debounce, center, steady, rectOf, scrolled, pageSize, ask, pin, zoom, dialog,
         CONTACT, fetchJson, describe, failCard, icon, need };
 })();
 

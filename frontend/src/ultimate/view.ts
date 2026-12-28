@@ -90,7 +90,7 @@ export function createView(screen: Screen): View {
   let leaving: { drain(): void; stop(): void } | null = null;
   const turned: CustomView[] = [];              // the book's pages still fading away
 
-  const write = (node: HTMLElement, text: string) => { if (node.textContent !== text) node.textContent = text; };
+  const write = (node: HTMLElement, said: string) => { const text = U.tapWords(said); if (node.textContent !== text) node.textContent = text; };
 
   // ---- the frame clock: runs while a tween, the page, a sweep or a particle is still going ----
   function wake() {

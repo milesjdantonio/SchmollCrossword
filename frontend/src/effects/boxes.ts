@@ -16,7 +16,7 @@ export function startBoxes() {
             odds: { common: 44, uncommon: 30, rare: 17, epic: 7, legendary: 2 } },
         icon: { name: "Icon Box", holds: "A Player Icon", only: ["icon"], colors: ["#2ab8b0", "#0e5a62", "#ffe9a8"], emblem: "icon", odds: SPECIAL_ODDS },
         banner: { name: "Banner Box", holds: "A Banner", only: ["banner"], colors: ["#e8506a", "#8a1c3e", "#ffd45a"], emblem: "banner", odds: SPECIAL_ODDS },
-        board: { name: "Colour Box", holds: "A Board Colour", only: ["colour"], colors: ["#ff7a59", "#a8341f", "#fff0c2"], emblem: "board", odds: SPECIAL_ODDS },
+        board: { name: "Color Box", holds: "A Board Color", only: ["colour"], colors: ["#ff7a59", "#a8341f", "#fff0c2"], emblem: "board", odds: SPECIAL_ODDS },
         font: { name: "Font Box", holds: "A Font", only: ["letters"], colors: ["#4a8cf0", "#1f4a9a", "#ffffff"], emblem: "font", odds: SPECIAL_ODDS },
         highlight: { name: "Highlight Box", holds: "A Highlight", only: ["highlight"], colors: ["#ffc93c", "#b8740a", "#ff5fa2"], emblem: "highlight", odds: SPECIAL_ODDS },
         effect: { name: "Effect Box", holds: "A Win Effect or Typing Trail", only: ["effect", "trail"], colors: ["#9a5ae0", "#4d2390", "#5af0e0"], emblem: "effect", odds: SPECIAL_ODDS }
@@ -347,7 +347,7 @@ export function startBoxes() {
             return from[Math.floor(Math.random() * from.length)];
         };
         const items = Array.from({ length: N }, (_, i) => (i === AT ? prize : filler()));
-        const kindName = { icon: "Player Icon", banner: "Banner", colour: "Board Colour", letters: "Font", effect: "Win Effect", trail: "Trail", highlight: "Highlight", hero: "Hero", coins: "Coins", freeze: "Streak Freeze" };
+        const kindName = { icon: "Player Icon", banner: "Banner", colour: "Board Color", letters: "Font", effect: "Win Effect", trail: "Trail", highlight: "Highlight", hero: "Hero", coins: "Coins", freeze: "Streak Freeze" };
         const strip = U.el("div", { class: "bx-strip" }, ...items.map(it => U.el("div", { class: "bx-card r-" + it.rarity, style: { "--rc": Collection.RARITY_COLOR[it.rarity] } },
             picture(it), U.el("b", { text: it.name }), U.el("small", { text: kindName[it.kind] || "" }))));
         const reel = U.el("div", { class: "bx-reel" }, strip, U.el("i", { class: "bx-marker", "aria-hidden": "true" }));

@@ -119,7 +119,7 @@ function Builder() {
             pick={size => void startOver(size)}
           />
           <Segment
-            label="What a click does"
+            label={U.tapWords("What a click does")}
             options={[[false, "Letters"], [true, "Black Squares"]] as const}
             current={blackMode}
             pick={value => useBuilder.setState({ blackMode: value })}
@@ -137,7 +137,7 @@ function Builder() {
           </label>
           <button type="button" className="link-btn" onClick={() => void startOver(draft.size)}>Clear</button>
         </div>
-        <p className="mk-note">Type to fill. A period or the space bar makes a square black. Arrows move; Enter turns.</p>
+        <p className="mk-note">{U.touch() ? "Tap a square and type. Tap it again to switch between Across and Down." : "Type to fill. A period or the space bar makes a square black. Arrows move; Enter turns."}</p>
       </article>
       <article className="card mk-words">
         <Field label="Title" name="title" max={40} placeholder="Name your puzzle" />

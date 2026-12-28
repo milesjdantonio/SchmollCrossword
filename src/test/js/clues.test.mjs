@@ -139,3 +139,17 @@ test("the rarer vague one-word clues stay rewritten", () => {
     }
     assert.deepEqual(left.slice(0, 10), []);
 });
+
+// giveaway-clues.tsv: answer | a clue that held part of its answer ("Lone wolf" for LONER) | what replaced it
+test("the clues that gave part of their answer away stay rewritten", () => {
+    const old = new Set(readFileSync(new URL("giveaway-clues.tsv", import.meta.url), "utf8").split(/\r?\n/).filter(Boolean).map(l => l.split("|")).map(([a, was]) => `${a}|${was}`));
+    assert.ok(old.size > 40);
+    const back = [];
+    for (const folder of [campaign, new URL("../../main/resources/campaign-hard/", import.meta.url), daily, new URL("../../main/resources/weekly/", import.meta.url)]) {
+        for (const file of readdirSync(folder).filter(f => f.endsWith(".json"))) {
+            const puzzle = JSON.parse(readFileSync(new URL(file, folder), "utf8"));
+            for (const e of [...(puzzle.across || []), ...(puzzle.down || [])]) if (old.has(`${e.answer}|${e.clue}`)) back.push(`${file} ${e.answer} "${e.clue}"`);
+        }
+    }
+    assert.deepEqual(back.slice(0, 10), []);
+});

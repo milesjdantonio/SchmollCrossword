@@ -73,7 +73,9 @@ function campaign(base: Obj, mine: Obj, theirs: Obj): Obj {
   for (const k of ["heists", "visited", "secrets", "modesDone"]) if (k in mine || k in theirs) out[k] = entries(mine[k], theirs[k]);
   if (mine.arrived != null || theirs.arrived != null) out.arrived = Math.max(mine.arrived ?? -1, theirs.arrived ?? -1);
   for (const k of ["storySeen", "riftArrived"]) if (mine[k] || theirs[k]) out[k] = true;
-  if (!mine.hero && theirs.hero) out.hero = theirs.hero;
+  // (a hero the player made beats one that was picked for a new player)
+  if (theirs.hero && (!mine.hero || (mine.heroNew && !theirs.heroNew))) out.hero = theirs.hero;
+  if (!mine.heroNew || !theirs.heroNew) { if ((mine.hero && !mine.heroNew) || (theirs.hero && !theirs.heroNew)) delete out.heroNew; }
   if (!mine.needMode || !theirs.needMode) { delete out.needMode; out.mode = mine.mode ?? theirs.mode; if (out.mode == null) delete out.mode; }
   if (mine.specials || theirs.specials) {                        // the Daily Boss's stars and attempts only go up
     const m = obj(mine.specials), t = obj(theirs.specials);

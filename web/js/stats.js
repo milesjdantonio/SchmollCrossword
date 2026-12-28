@@ -154,8 +154,9 @@ const StatsPage = (() => {
             grid.replaceChildren(...cols);
         };
         grid.addEventListener("pointerover", e => { const t = e.target.dataset && e.target.dataset.tip; if (t) tip.textContent = t; });
-        grid.addEventListener("pointerleave", () => { tip.textContent = "Point at a square to see its day."; });
-        tip.textContent = "Point at a square to see its day.";
+        grid.addEventListener("pointerleave", () => { tip.textContent = hint; });
+        const hint = U.touch() ? "Tap a square to see its day." : "Point at a square to see its day.";
+        tip.textContent = hint;
         fill();
         heat = fill;
         // as many weeks as fit: the width arrives after the browser's own layout

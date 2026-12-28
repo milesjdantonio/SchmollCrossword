@@ -890,16 +890,16 @@ export const hero = (() => {
                 const plush = !!SHAPES[cur.body]!.own;
                 rows.append(
                     U.el("div", { class: "hm-row" }, U.el("small", { text: "Name" }), nameIn),
-                    SHAPES[cur.body]!.fruit ? "" : swatches("Colour", "color", COLORS),
+                    SHAPES[cur.body]!.fruit ? "" : swatches("Color", "color", COLORS),
                     U.el("div", { class: "hm-grid" },
                         stepper("Body", "body", BODIES), ...(plush ? [stepper("Shirt", "shirt", SHIRTS), stepper("Pants", "pants", PANTS)]
                             : [stepper("Eyes", "eyes", EYES), stepper("Mouth", "mouth", MOUTHS), stepper("Face", "face", FACES)]),
                         stepper("Hair and Hats", "top", TOPS), stepper("Outfit", "outfit", OUTFITS),
                         stepper("Holding", "item", ITEMS)),
-                    cur.top ? swatches("Hat Colour", "topColor", ACCENTS) : "",
-                    cur.outfit ? swatches("Outfit Colour", "outfitColor", ACCENTS) : "",
-                    plush && cur.shirt ? swatches("Shirt Colour", "shirtColor", CLOTH) : "",
-                    plush && cur.pants ? swatches("Pants Colour", "pantsColor", CLOTH) : "",
+                    cur.top ? swatches("Hat Color", "topColor", ACCENTS) : "",
+                    cur.outfit ? swatches("Outfit Color", "outfitColor", ACCENTS) : "",
+                    plush && cur.shirt ? swatches("Shirt Color", "shirtColor", CLOTH) : "",
+                    plush && cur.pants ? swatches("Pants Color", "pantsColor", CLOTH) : "",
                     beaten && left ? U.el("p", { class: "hm-locked", text: `🎁 ${left} more parts to win: every boss you beat gives your hero a hat, an outfit, something to hold and a plush to be, and the Weekly Quests give more.` }) : "");
             }
             const close = (value: Look | null) => { removeEventListener("keydown", onKey, true); U.dialog.close(modal); modal.classList.remove("in"); setTimeout(() => modal.remove(), 250); done(value); };
@@ -911,7 +911,7 @@ export const hero = (() => {
                 first ? "" : U.el("button", { type: "button", class: "btn", text: "Cancel", onclick: () => close(null) }),
                 U.el("button", { type: "button", class: "btn primary", text: first ? "Let's Go" : "Save", onclick: () => { Sound.play("sparkle"); close(cur); } }));
             card.append(
-                U.el("div", { class: "hm-left" }, U.el("small", { class: "hm-kicker", text: first ? "Before You Set Off" : "Campaign" }), U.el("h2", { text: first ? "Make Your Hero" : "Your Hero" }), preview, nameShow),
+                U.el("div", { class: "hm-left" }, U.el("small", { class: "hm-kicker", text: first ? "Your First Level Is Done" : "Campaign" }), U.el("h2", { text: first ? "Make Your Hero" : "Your Hero" }), preview, nameShow),
                 U.el("div", { class: "hm-right" }, rows, actions));
             modal.appendChild(card);
             document.body.appendChild(modal);

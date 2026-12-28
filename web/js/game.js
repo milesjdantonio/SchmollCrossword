@@ -365,12 +365,20 @@ const Game = (() => {
     // On a phone the on-screen keyboard sits over the bottom of the page: bring the timer row to the top of the
     // screen so the clue, the whole board and the keyboard are all in view (the title and the tabs are a scroll up)
     const phoneQuery = matchMedia("(pointer: coarse) and (max-width: 780px)");
+    // (where an element rests on the page, whatever animation it's in the middle of)
+    const restsAt = (e) => (e ? e.offsetTop + restsAt(e.offsetParent) : 0);
     function fitPhone() {
         if (!phoneQuery.matches) return;
         requestAnimationFrame(() => {
             const hud = document.querySelector("#puzzle .hud-row");
             if (!hud || !hud.offsetParent) return;
-            const top = Math.max(0, hud.getBoundingClientRect().top + scrollY - 16);
+            // (a boss fight's race bar and a corruption meter stay at the top of the screen: the timer row goes under them)
+            const bar = [...document.querySelectorAll("#game-view > .race-bar, #game-view > .rift-watch")].find(e => e.offsetParent);
+            const above = bar ? bar.offsetHeight + 14 : 16, at = restsAt(hud);
+            // what the board has to leave room for: everything above it, and the keyboard (its size is in app.css)
+            const keys = document.querySelector(".keyboard"), rest = above + restsAt(boardEl) - at + (keys ? keys.offsetHeight : 0) + 10;
+            puzzleEl.style.setProperty("--phone-rest", Math.ceil(rest) + "px");
+            const top = Math.max(0, at - above);
             if (Math.abs(scrollY - top) > 4) scrollTo({ top, behavior: U.motion() === "full" ? "smooth" : "auto" });
         });
     }
@@ -558,7 +566,7 @@ const Game = (() => {
         entries.forEach((entry, i) => {
             const item = U.el("li", { style: { "--i": i } },
                 U.el("span", { class: "clue-num", text: entry.number }),
-                U.el("span", { class: "clue-text", text: entry.clue }));   // text, never HTML
+                U.el("span", { class: "clue-text", text: entry.clue, raw: true }));   // text, never HTML
             item.addEventListener("click", () => selectEntry(entry));
             listEl.appendChild(item);
             game.clueItems.set(entry, item);
@@ -1116,7 +1124,7 @@ const Game = (() => {
             card.appendChild(ach);
         }
         const actions = U.el("div", { class: "res-actions" });
-        card.appendChild(actions);
+        shell.appendChild(actions);                          // (under the part that scrolls, so what to do next is always in view)
         if (info.custom) {
             actions.appendChild(U.el("button", { type: "button", class: "btn primary", text: "Open the Builder", onclick: () => { closeResults(); location.hash = "#builder"; } }));
         } else if (info.week) {

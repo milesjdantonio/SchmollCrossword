@@ -69,13 +69,13 @@ function records(d: Gathered): [string, string, string][] {
 const weeksFor = (width: number) => Math.max(12, Math.min(53, Math.floor((width || 700) / 22)));
 // the width last seen, so the next visit starts with the right number of weeks
 let lastWidth = 0;
-const HINT = "Point at a square to see its day.";
+const hint = () => (U.touch() ? "Tap a square to see its day." : "Point at a square to see its day.");
 
 /** A year of days drawn like a crossword: darker squares are days with more dailies solved. */
 function Heatmap({ d, today }: { d: Gathered; today: string }) {
   const grid = useRef<HTMLDivElement>(null);
   const [weeks, setWeeks] = useState(() => weeksFor(lastWidth));
-  const [tip, setTip] = useState(HINT);
+  const [tip, setTip] = useState(hint);
 
   // as many weeks as fit: the width arrives after the browser's own layout
   useLayoutEffect(() => {
@@ -124,7 +124,7 @@ function Heatmap({ d, today }: { d: Gathered; today: string }) {
         ref={grid}
         style={vars({ "--weeks": weeks })}
         onPointerOver={e => { const t = (e.target as HTMLElement).dataset.tip; if (t) setTip(t); }}
-        onPointerLeave={() => setTip(HINT)}
+        onPointerLeave={() => setTip(hint())}
       >
         {columns}
       </div>

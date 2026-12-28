@@ -40,7 +40,7 @@ const Story = (() => {
         </div>`;
     }
     function stage(cls) {
-        const el = U.el("div", { class: "lx-stage " + cls, "aria-hidden": "true", html: `<canvas class="lx-fx"></canvas><div class="lx-scene"></div><p class="lx-caption"></p><p class="lx-skip">Click to skip</p>` });
+        const el = U.el("div", { class: "lx-stage " + cls, "aria-hidden": "true", html: `<canvas class="lx-fx"></canvas><div class="lx-scene"></div><p class="lx-caption"></p><p class="lx-skip">Click to Skip</p>` });
         document.getElementById("overlay").appendChild(el);
         U.frames.screen(el);
         requestAnimationFrame(() => el.classList.add("in"));

@@ -342,7 +342,7 @@ const Cosmetics = (() => {
     // acted typing trails (trail-acts.js): name, rarity, the act, and the bits shown on its tile
     const TRAIL_ACTS = [
         ["Letter Ghost", "r", "ghost", puff("star", ["#c8d8ff", "#ffffff"])], ["Square Waves", "r", "stamp", puff("rect", ["#3aa0ff", "#ff6aa8", "#ffd23f"])],
-        ["Neighbour Nudge", "r", "nudge", puff("circle", ["#7ae0ff", "#ffffff"])], ["Letter Shatter", "e", "shatter", puff("rect", ["#ffffff", "#ffd23f"])],
+        ["Neighbor Nudge", "r", "nudge", puff("circle", ["#7ae0ff", "#ffffff"])], ["Letter Shatter", "e", "shatter", puff("rect", ["#ffffff", "#ffd23f"])],
         ["Paper Airmail", "e", "plane", icon1("✈")], ["Coin Toss", "e", "toss", icon1("🪙")], ["Instant Garden", "e", "bloom", icon1("🌸")],
         ["Dove Pair", "e", "flutter", icon1("🕊")], ["Octopus Hop", "e", "hop", icon1("🐙")], ["Pocket Launch", "l", "rocket", icon1("🚀")],
         ["Moonlet", "l", "orbit", icon1("🌙")], ["Bolt From Above", "l", "zap", icon1("⚡")]

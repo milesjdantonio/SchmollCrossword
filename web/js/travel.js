@@ -2251,7 +2251,7 @@ const Travel = (() => {
             <canvas class="tv-fx"></canvas>
             <div class="tv-card"><small>${U.esc(kicker)}</small><b>${U.esc(title)}</b></div>
             <p class="tv-cap" aria-live="polite"></p>
-            <p class="tv-skip">Click or Press Any Key to Skip</p>`;
+            <p class="tv-skip">${U.touch() ? "Tap" : "Click or Press Any Key"} to Skip</p>`;
         outlineGlows(el.querySelector(".tv-svg"));
         document.getElementById("overlay").appendChild(el);
         U.frames.screen(el);

@@ -117,7 +117,7 @@ export function startCollection() {
         "Starlight": "heavens twinkle:own twinkle:own", "Phoenix": "rise fan:own fan:own", "Eclipse": "beam:own twinkle:own"
     };
     // (two rewards were renamed: their ids stay the old ones, so whoever owns one keeps it)
-    const KEPT = { "pixel-glitch": "space-invader", "little-glitches": "little-invaders" };
+    const KEPT = { "pixel-glitch": "space-invader", "little-glitches": "little-invaders", "neighbor-nudge": "neighbour-nudge" };
     const slug = s => { const id = s.toLowerCase().replace(/[^a-z0-9]+/g, "-"); return KEPT[id] || id; };
     const COLOURS = COLOUR_ROWS.map(([name, family, r, cell, grid, ink, live]) => ({ id: (live ? "board-live-" : "board-") + slug(name), kind: "colour", name, family, rarity: UNCOMMON.has(name) ? "uncommon" : RARITY[r], cell, grid, ink, live, ...(live ? {} : { mat: slug(name), moves: MOVES[name] }) }))
         .map((x, i) => ({ ...x, i })).sort((a, b) => rank(a) - rank(b) || a.i - b.i);            // common first, legendary last
@@ -217,7 +217,7 @@ export function startCollection() {
     const KIND = {
         icon: { tab: "Player Icons", field: "icon", list: ICONS, suffix: "Icon" },
         banner: { tab: "Banners", field: "banner", list: BANNERS, suffix: "Banner" },
-        colour: { tab: "Board Colours", field: "finish", list: COLOURS, suffix: "Board" },
+        colour: { tab: "Board Colors", field: "finish", list: COLOURS, suffix: "Board" },
         letters: { tab: "Fonts", field: "letters", list: LETTERS, suffix: "Font" },
         effect: { tab: "Win Effects", field: "effect", list: EFFECTS, suffix: "Win Effect" },
         trail: { tab: "Typing Trails", field: "trail", list: TRAILS, suffix: "Typing Trail" },
@@ -633,7 +633,7 @@ export function startCollection() {
             const swatch = (hex, name) => U.el("button", { type: "button", class: "ink-swatch" + (now === hex ? " on" : "") + (hex ? "" : " auto"), "aria-pressed": String(now === hex), title: name, "aria-label": name,
                 style: hex ? { "--ink-c": hex } : {}, text: hex ? "A" : "Font's Own", onclick: () => choose(hex) });
             const mine = now && !INKS.some(([hex]) => hex === now);
-            const any = U.el("input", { type: "color", class: "ink-any", value: now || "#16121f", "aria-label": "Any colour" });
+            const any = U.el("input", { type: "color", class: "ink-any", value: now || "#16121f", "aria-label": "Any color" });
             any.addEventListener("change", () => choose(any.value));
             return U.el("div", { class: "ink-row", role: "group", "aria-label": "Letter color" }, U.el("b", { text: "Letter Color" }), swatch("", "Font's Own"),
                 ...INKS.map(([hex, name]) => swatch(hex, name)), U.el("label", { class: "ink-custom" + (mine ? " on" : ""), title: "Any Color" }, any, U.el("span", { text: "Any" })));

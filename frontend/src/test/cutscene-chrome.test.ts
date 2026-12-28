@@ -11,7 +11,7 @@ const heist = root("frontend/src/art/heist.ts");
 describe("cutscene chrome", () => {
     it("the skip hint is Title Case and names the keys", () => {
         for (const src of [ts, js]) {
-            expect(src).toContain('<p class="tv-skip">Click or Press Any Key to Skip</p>');
+            expect(src).toContain('<p class="tv-skip">${U.touch() ? "Tap" : "Click or Press Any Key"} to Skip</p>');
             expect(src).not.toContain("Click to skip");
         }
     });

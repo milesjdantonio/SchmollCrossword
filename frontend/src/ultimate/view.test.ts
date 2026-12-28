@@ -14,6 +14,8 @@ afterAll(() => new Promise(done => setTimeout(done, 1900)));
 
 const SOLUTION = ["CABIN", "AWARE", "BASIC", "IRIEA", "NECAT"];
 
+vi.stubGlobal("U", { tapWords: (text: string) => text });
+
 const NAMES = [0, 1, 2, 3, 4].map(r => "across" + r);
 
 // pages a boss no longer uses: their rules are kept, and the older tests still try them

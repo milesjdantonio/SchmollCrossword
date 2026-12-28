@@ -77,6 +77,7 @@ declare global {
     icon(name: string, cls?: string): HTMLElement;
     restart(node: Element, cls: string): void;
     touch(): boolean;
+    tapWords(text: string): string;
     keyed(): void;
     rushing(): boolean;
     light(): boolean;
@@ -210,7 +211,7 @@ declare global {
   const Campaign: CampaignApi;
   /** Which bosses have an ultimate (src/ultimate/list.ts). */
   const Ultimates: typeof import("../ultimate/list").Ultimates;
-  const Hero: { svg(look: object, ...more: any[]): string; fix(...args: any[]): any; giftNames(...args: any[]): any; maker(...args: any[]): any };
+  const Hero: { svg(look: object, ...more: any[]): string; random(name?: string, beaten?: string[] | null): any; fix(...args: any[]): any; giftNames(...args: any[]): any; maker(...args: any[]): any };
   const Powers: { ABILITIES: { world: string; name: string; icon: string; desc: string; fx?: { on?: string } }[] } & Record<string, any>;
   const Leaderboard: {
     myName(): string;

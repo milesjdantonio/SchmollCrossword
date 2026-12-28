@@ -822,6 +822,8 @@ const FX = (() => {
         let gone = false;
         const close = () => { if (gone) return; gone = true; node.classList.remove("in"); node.classList.add("out"); setTimeout(() => node.remove(), 500); };
         setTimeout(close, action ? Math.max(ms, 9000) : ms);
+        // (about the page it's on: "here" ones go when that page is left)
+        if (cls === "here") addEventListener("hashchange", close, { once: true });
         // a click or tap closes it at once (and doesn't reach what's underneath)
         node.addEventListener("pointerdown", e => { e.stopPropagation(); close(); });
         return node;

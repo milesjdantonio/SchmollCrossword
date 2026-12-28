@@ -183,7 +183,7 @@ export function startCorruption() {
                 crush: { type: "crush", name: "The Crushing Deep", tip: "Draw a ring around it: it crushes letters at the board's edge", omen: `<rect x="18" y="18" width="28" height="28" rx="4" fill="#2a8fd6" stroke="#e6fbff" stroke-width="3"/><path d="M32 2 V14 M27 10 L32 15 L37 10 M32 62 V50 M27 54 L32 49 L37 54 M2 32 H14 M10 27 L15 32 L10 37 M62 32 H50 M54 27 L49 32 L54 37" fill="none" stroke="#bfe8ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 26 L33 33 L29 38 L38 40" fill="none" stroke="#0b3d5e" stroke-width="2.5" stroke-linejoin="round"/>` },
                 salt: { type: "salt", name: "Salt Sting", tip: "Draw a ring around it: it dissolves your vowels", omen: `<path d="M16 22 L30 10 L46 18 L48 36 L32 46 L18 40 Z" fill="#f6fbff" stroke="#4a7a98" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 22 L32 30 L46 18 M32 30 V46" fill="none" stroke="#a8d4ec" stroke-width="2.5"/><g fill="#e6fbff" stroke="#4a7a98" stroke-width="1.5"><circle cx="14" cy="52" r="4"/><circle cx="30" cy="57" r="3"/><circle cx="48" cy="51" r="5"/><circle cx="55" cy="38" r="2.5"/></g>` },
                 refract: { type: "refract", name: "Refraction", tip: "Draw a ring around it: it bends letters into lookalikes", omen: `<path d="M32 8 L58 52 H6 Z" fill="#cdeeff" fill-opacity=".85" stroke="#0b3d5e" stroke-width="3" stroke-linejoin="round"/><path d="M2 30 L24 34" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/><path d="M40 35 L62 26" stroke="#ff8a7a" stroke-width="3" stroke-linecap="round"/><path d="M41 39 L62 38" stroke="#ffe08a" stroke-width="3" stroke-linecap="round"/><path d="M42 43 L62 50" stroke="#8ff0b8" stroke-width="3" stroke-linecap="round"/>` },
-                ripple: { type: "ripple", name: "Ripple", tip: "Draw a ring around it: neighbouring letters trade places", omen: `<path d="M4 36 Q12 22 20 36 T36 36 T52 36 T62 30" fill="none" stroke="#bfe8ff" stroke-width="5" stroke-linecap="round"/><path d="M18 18 H44 L38 12 M46 52 H20 L26 58" fill="none" stroke="#8ff0e0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` }
+                ripple: { type: "ripple", name: "Ripple", tip: "Draw a ring around it: neighboring letters trade places", omen: `<path d="M4 36 Q12 22 20 36 T36 36 T52 36 T62 30" fill="none" stroke="#bfe8ff" stroke-width="5" stroke-linecap="round"/><path d="M18 18 H44 L38 12 M46 52 H20 L26 58" fill="none" stroke="#8ff0e0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` }
             },
             seep: "eddy",
             fx: { burst: ["#bfe8ff", "#ffffff", "#5fd0e8"], dark: ["#0b3d5e", "#3fa98a", "#e6fbff"], shape: "bubble", tendril: ["rgba(42,143,214,.35)", "#5fd0e8", "#e6fbff"], flash: "#1c6a9a" },
@@ -270,7 +270,7 @@ export function startCorruption() {
             tricks: {
                 popups: { type: "popups", name: "A Pop-Up Storm", tip: "Close every window", cost: 5, ms: 11000 },
                 redline: { type: "redline", name: "Redline", tip: "Press Vent while the needle is in the green, three times", cost: 4, ms: 12000 },
-                lamps: { type: "lamps", name: "The Short Grid", tip: "Light all nine: a switch flips its neighbours too", cost: 5, ms: 15000 },
+                lamps: { type: "lamps", name: "The Short Grid", tip: "Light all nine: a switch flips its neighbors too", cost: 5, ms: 15000 },
                 overclock: { type: "overclock", name: "Overclock", tip: "Hammer Cool until the core reads cold", cost: 5, ms: 8000 },
                 rewire: { type: "rewire", name: "Crossed Wires", tip: "Tap two plugs to swap them until each matches its socket", cost: 4, ms: 13000 }
             },
@@ -378,7 +378,7 @@ export function startCorruption() {
     let noteTimer = 0, sayTimer = 0;
     function note(text: string, tone = "info") {
         const el = $(".rw-note");
-        el.textContent = text;
+        el.textContent = U.tapWords(text);
         el.dataset.tone = tone;
         U.restart(el, "in");
         clearTimeout(noteTimer);

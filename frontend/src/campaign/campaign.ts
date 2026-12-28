@@ -710,6 +710,7 @@ export function startCampaign() {
         const look = await Hero.maker({ look: data.hero || null, first, beaten: beatenBosses() });
         if (!look) return false;
         data.hero = look;
+        delete data.heroNew;
         save();
         if (map && staged && U.view() === "campaign") { drawHero(); drawPage(); }
         return true;
@@ -723,8 +724,11 @@ export function startCampaign() {
         const f = frontier();
         if (data.arrived == null) { data.arrived = data.storySeen && data.hero ? f.si : -1; save(); }
         if (!(await ensureMode())) return;
-        if (!data.hero) {
+        // a new player sets off with a hero picked for them, and makes it their own once a level is cleared
+        if (!data.hero) { data.hero = Hero.random("Hero", beatenBosses()); data.heroNew = true; save(); drawHero(); }
+        if (data.heroNew && map.some((s, si) => !s.secret && LV(si).some(l => cleared(si, l)))) {
             if (!(await editHero(true))) return;
+            if (U.view() !== "campaign") return;
         }
         // the Void has fallen: the Rift opens (if it wasn't watched right after the fight)
         if (riftPending()) { if (await playRiftArrival("campaign")) { showWorld(true); drawHero(); } return; }
@@ -1892,7 +1896,7 @@ export function startCampaign() {
             const noItems = !game.itemsUsed && !game.squaresRevealed, met = check(game, puzzle);
             stars = 1 + (noItems ? 1 : 0) + (met ? 1 : 0);
             earned.push(["Solved It", true], ["No Items Used", noItems], [goal, met]);
-            if (lesson) earned.push([`Skill Practised: ${lesson.name}`, true]);
+            if (lesson) earned.push([`Skill Practiced: ${lesson.name}`, true]);
             if (riftLevel(puzzle)) { corruptPeak = Corruption.win(); earned.push([`${Corruption.theme(c.world).label} Peak: ${corruptPeak}%`, corruptPeak < 50]); }
         }
         skipping = false;
@@ -2313,7 +2317,7 @@ export function startCampaign() {
         skills(left, right) {
             const list = course(), mastered = list.filter(k => k.mastered).length;
             left.append(U.el("h1", { class: "eb-book-title small", text: "Skills" }),
-                U.el("p", { class: "eb-prose", text: "Every level practises one crossword skill, and the skills come back harder further on. Three stars on every level of a skill masters it." }),
+                U.el("p", { class: "eb-prose", text: "Every level practices one crossword skill, and the skills come back harder further on. Three stars on every level of a skill masters it." }),
                 U.el("p", { class: "eb-purse" }, icon("check"), U.el("b", { text: `${mastered} / ${list.length}` }), U.el("span", { text: "Mastered" })),
                 U.el("div", { class: "eb-meter", role: "img", "aria-label": `${mastered} of ${list.length} skills mastered` }, ...list.map(k => U.el("i", { class: k.mastered ? "on" : k.stars.some(n => n > 0) ? "some" : "" }))));
             right.append(U.el("h2", { class: "eb-h", text: "The Course" }));
@@ -2327,7 +2331,7 @@ export function startCampaign() {
                     U.el("p", { text: k.lesson.practise }),
                     k.lesson.tip ? U.el("p", { class: "eb-tip" }, U.el("b", { text: "Tip " }), k.lesson.tip) : null,
                     ex ? skillExample(...(ex as [any, any])) : null,
-                    next ? U.el("button", { type: "button", class: "eb-btn eb-practise", text: k.mastered ? "Play Again" : "Practise", onclick: () => bookGo(next.x.si, next.x.level) })
+                    next ? U.el("button", { type: "button", class: "eb-btn eb-practise", text: k.mastered ? "Play Again" : "Practice", onclick: () => bookGo(next.x.si, next.x.level) })
                         : U.el("p", { class: "eb-small" }, icon("lock"), U.el("span", { text: `First taught in ${Worlds.byId[k.levels[0].world].name}.` })),
                     U.el("div", { class: "eb-chips" }, ...k.levels.map((x, n) => U.el("button", { type: "button", class: "eb-chip", "aria-label": `${Worlds.byId[x.world].name} ${x.level}, ${k.stars[n]} of 3 stars`,
                         onclick: () => bookGo(x.si, x.level) }, U.el("span", { text: `${Worlds.byId[x.world].name} ${x.level}` }), ...[0, 1, 2].map(i => icon("star", i < k.stars[n] ? "on" : "off"))))) );
@@ -2351,7 +2355,7 @@ export function startCampaign() {
         },
         help(left, right) {
             left.append(U.el("h1", { class: "eb-book-title small", text: "How to Play" }),
-                U.el("p", { class: "eb-prose", text: "Each level practises one crossword skill and earns up to three stars. The fifth is the world's boss: a race to finish your puzzle before it finishes its own." }),
+                U.el("p", { class: "eb-prose", text: "Each level practices one crossword skill and earns up to three stars. The fifth is the world's boss: a race to finish your puzzle before it finishes its own." }),
                 U.el("p", { class: "eb-prose", text: "Pick a stop on the road to open its page, then press Play. Pick it again to start straight away." }));
             const row = (name, sub, fn) => U.el("li", {}, U.el("button", { type: "button", onclick: fn }, U.el("span", {}, name, U.el("small", { text: sub })), icon("next")));
             right.append(U.el("h2", { class: "eb-h", text: "Guides" }), U.el("ul", { class: "eb-chapters" },
@@ -2819,7 +2823,7 @@ export function startCampaign() {
     // the same value) makes the browser redo styles and layout for the part of the page it touches
     // (an emoji in the text becomes a drawing, so what's read back never equals what was written: remember what was asked for,
     // or every frame would rewrite it)
-    const setText = (el, t) => { if (el && (el._asked !== t || el.textContent !== el._shown)) { el.textContent = t; el._asked = t; el._shown = el.textContent; } };
+    const setText = (el, said) => { const t = U.tapWords(said); if (el && (el._asked !== t || el.textContent !== el._shown)) { el.textContent = t; el._asked = t; el._shown = el.textContent; } };
     const setVar = (el, k, v) => { if (!el) return; const c = el._vars || (el._vars = {}); if (c[k] !== v) { c[k] = v; el.style.setProperty(k, v); } };
     function drawRace() {
         const f = fight;
@@ -3162,7 +3166,7 @@ export function startCampaign() {
                     const ol = panel.querySelector(list);
                     if (!ol) continue;
                     for (const e of entries) {
-                        const li = U.el("li", {}, U.el("b", { text: e.number }), U.el("span", { text: e.clue }));
+                        const li = U.el("li", {}, U.el("b", { text: e.number }), U.el("span", { text: e.clue, raw: true }));
                         ol.appendChild(li);
                         fight.items.set(e, li);
                     }
@@ -4352,7 +4356,7 @@ export function startCampaign() {
         remote: { look: "hand", hits: 2, back: () => { bossStun(3); return "You took the cursor back: remote access locks up (3s)"; } },
         keyswap: { look: "wheel", hits: 2, back: () => { bossStun(3); return "The keys swap on the boss instead (3s)"; } },
         sweep: { look: "bar", hits: 2, back: () => { bossLose(3); return "The scan sweeps its own board (3 letters)"; } },
-        download: { look: "bar", hits: 2, back: () => { bossStun(3); return "You cancelled the download: the boss stalls (3s)"; } },
+        download: { look: "bar", hits: 2, back: () => { bossStun(3); return "You canceled the download: the boss stalls (3s)"; } },
         // the secret worlds' bosses
         tornado: { look: "swirl", hits: 2, back: () => { bossLoseWord(); return "You broke up the tornado: it scatters one of the worm's own words"; } },
         sandball: { look: "sandball", hits: 3, speed: 0.4, back: () => { Game.giveLetters(3); return "You broke the sand ball: its letters are yours (3 right letters)"; } },
@@ -18017,7 +18021,7 @@ export function startCampaign() {
         const c = current();
         if (!fresh || !c || c.level === 5 || !puzzle || puzzle.mode !== "campaign") return;
         const lesson = lessonOf(c.si, c.level);
-        if (lesson) setTimeout(() => FX.toast({ icon: "📘", kicker: `LESSON · ${lesson.name.toUpperCase()}`, title: lesson.practise, text: `💡 ${lesson.tip}`, ms: 7000 }), 1200);
+        if (lesson) setTimeout(() => FX.toast({ icon: "📘", kicker: `LESSON · ${lesson.name.toUpperCase()}`, title: lesson.practise, text: `💡 ${lesson.tip}`, cls: "here", ms: U.touch() ? 4500 : 7000 }), 1200);
     });
     // a level played before says it's a new puzzle, so a different board doesn't look like a mistake
     Bus.on("puzzle", ({ fresh, puzzle, phase }) => {

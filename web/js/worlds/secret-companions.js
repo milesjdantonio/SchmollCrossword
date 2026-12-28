@@ -272,7 +272,7 @@ const SecretCompanions = (() => {
                 start: ["Tap a square and type. Space flips Across and Down.", "Every word we dig up makes it brighter down here."],
                 word: ["Dug up!", "That one was buried deep!", "Glowing!", "Oh, I remember that word!", "Another one saved!", "Bright!"],
                 win: ["Look at the whole Hollow light up!", "You dug it all up!", "I haven't been this glowy in years."],
-                wrong: ["Some of those have gone a bit mouldy.", "A few letters aren't quite ripe."],
+                wrong: ["Some of those have gone a bit moldy.", "A few letters aren't quite ripe."],
                 right: ["All fresh! Every letter!", "Not a bad nut in there."],
                 idle: ["Stuck? Dig at a crossing.", "I grow when it's quiet. Take your time."],
                 reveal: ["Here, I'll shine on it.", "A bit of glow on that one."]

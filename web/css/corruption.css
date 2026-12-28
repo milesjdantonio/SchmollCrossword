@@ -496,7 +496,7 @@ html[data-motion="lite"] .cx-verse button { animation: none; }
 @keyframes cd-nudge { 30% { margin-top: -26px; } 55% { margin-top: 0; } 75% { margin-top: -12px; } }
 @keyframes cd-wants { 50% { box-shadow: 0 0 0 4px #ffc93a, 0 0 28px #ffc93a; } }
 /* phones: the meter (and the worm's window, where spells are dragged) stays in sight while you scroll the board */
-@media (max-width: 700px), (pointer: coarse) { html[data-cw="dunes"].in-rift .rift-watch { position: sticky; top: 4px; z-index: 50; } }
+@media (max-width: 700px), (pointer: coarse) { html.in-rift .rift-watch { position: sticky; top: 4px; z-index: 50; } }
 @media (prefers-reduced-motion: reduce) { .rw-omen.cd-feed.nudge, .cd-ball.nudge .cd-dung, .rift-watch.cd-wants { animation: none; } }
 
 /* ---- The Lava Cave's corruption: every trick is worked by hand ---- */

@@ -9,6 +9,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as core from "@translated/core";
 import { CORE, PLAIN_PORTED } from "../../scripts/core-pages.mjs";
 
+// every script runs here twice, old and new: more than the usual five seconds on a busy computer
+vi.setConfig({ testTimeout: 30_000 });
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const web = resolve(__dirname, "../../../web");
 const source = (path: string) => readFileSync(resolve(web, path), "utf8");

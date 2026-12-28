@@ -1626,6 +1626,20 @@ html.in-boss :is(.boss-panel, .race-bar, .clues) { contain-intrinsic-size: auto 
     .rb-knot { width: 36px; height: 36px; }
     .rb-knot i::before { font-size: 16px; }
 }
+/* on a phone the race bar is a slim strip that stays at the top of the screen, and the warning drops down under it, over the timer */
+@media (pointer: coarse) and (max-width: 780px) {
+    .race-bar { position: sticky; top: 4px; z-index: 50; gap: 6px; margin: 4px 0 10px; padding: 2px 8px 2px 3px; border-radius: 999px; box-shadow: 0 3px 10px rgba(0, 0, 0, .28); }
+    .race-bar, .race-bar :is(.rb-face, .rb-knot, .rb-fill-me, .rb-fill-boss), .race-bar :is(.rb-fill-me, .rb-fill-boss)::before { animation: none !important; }
+    .rb-side { gap: 5px; }
+    .rb-face { width: 30px; height: 30px; border-width: 2px; box-shadow: none; }
+    .rb-who b { min-width: 2.3em; font-size: .86rem; text-align: center; }
+    .rb-track { height: 14px; border-width: 2px; }
+    .rb-knot { width: 26px; height: 26px; border-width: 2px; }
+    .rb-knot i::before { width: 13px; height: 13px; }
+    .rb-lead { display: none; }
+    .rb-phase { top: 50%; bottom: auto; left: 25%; z-index: 3; transform: translate(-50%, -50%); }
+    .rb-track .me-warn { top: calc(100% + 13px); width: calc(100vw - 24px); }
+}
 /* Downpour: a letter running down and away */
 #board .cell.drip .ltr { animation: cell-drip .6s ease-in forwards; }
 @keyframes cell-drip { to { transform: translateY(40%) scaleY(1.4); opacity: 0; filter: blur(2px); } }

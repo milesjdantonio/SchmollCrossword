@@ -1,4 +1,4 @@
-// AFK: a button in the main menu's top-left corner that clears the page away (the top bar stays) so the world can
+// Watch the World: a button in the main menu's bottom corner that clears the page away (the top bar stays) so the world can
 // just be watched, with that world's calm music playing. A click anywhere (or Escape) brings the page back.
 (() => {
     const root = document.documentElement, btn = document.getElementById("afk-btn");
@@ -23,7 +23,7 @@
         on = want;
         root.classList.toggle("afk", on);
         btn.setAttribute("aria-pressed", String(on));
-        btn.textContent = on ? "Back" : "AFK";
+        btn.textContent = on ? "Back" : "Watch the World";
         clearTimeout(timer);
         if (on) {
             turn = Math.floor(Math.random() * 4);
@@ -32,18 +32,18 @@
         } else if (playing && Sound.levelSongName === playing) Sound.levelSong(null, { fade: 1 });
         if (!on) playing = null;
     }
-    // only the main menu has it
+    // only the main menu has it, in a world with something to watch (Classic is a plain page)
     function show() {
         const home = U.view() === "home";
         if (!home) set(false);
-        btn.hidden = !home;
+        btn.hidden = !home || !!(Worlds.current && Worlds.current.plain);
     }
     btn.addEventListener("click", () => { Sound.play("select"); set(!on); });
     // (on the click, not the press: the page is still hidden while the click's target is chosen, so the click that
     // wakes it can't also press something that was out of sight)
     addEventListener("click", e => { if (on && !btn.contains(e.target)) set(false); }, true);
     addEventListener("keydown", e => { if (on && e.key === "Escape" && !document.querySelector(".ask-modal, .hm-modal")) set(false); });
-    Bus.on("world", () => { if (on) play(); });
+    Bus.on("world", () => { show(); if (on) play(); });
     addEventListener("hashchange", () => setTimeout(show, 0));
     setTimeout(show, 0);
 })();

@@ -11,6 +11,7 @@ import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -47,7 +48,7 @@ public class PuzzleStore {
     // today's saved clues and the next request would pay Claude to write different ones.
     static final Path DAILY_FOLDER = Path.of(System.getenv().getOrDefault("PUZZLE_DIR", "puzzles"), "daily");
 
-    // The grid shape every puzzle uses for now (black squares top-right and bottom-left)
+    // The campaign's 5x5 grid shape (black squares top-right and bottom-left)
     static final boolean[][] SHAPE = {
         {false, false, false, false, true},
         {false, false, false, false, false},
@@ -55,6 +56,62 @@ public class PuzzleStore {
         {false, false, false, false, false},
         {true,  false, false, false, false}
     };
+
+    // The dailies' 5x5 shapes, five letters a row ("#" = black). In each one every answer has three letters or more.
+    // They're kept as families: the shapes of a family are the same one turned or mirrored.
+    static final List<List<String>> SHAPE_FAMILIES = shapeFamilies();
+    private static List<List<String>> shapeFamilies() {
+        Map<String, List<String>> families = new java.util.TreeMap<>();
+        addShapes("", families);
+        return List.copyOf(families.values());
+    }
+    // Adds rows one at a time (black squares only at a row's ends, three open squares or more), then keeps the grid if
+    // its columns pass too
+    private static void addShapes(String rows, Map<String, List<String>> families) {
+        if (rows.length() < 25) {
+            for (int left = 0; left <= 2; left++) {
+                for (int right = 0; left + right <= 2; right++) addShapes(rows + "#".repeat(left) + ".".repeat(5 - left - right) + "#".repeat(right), families);
+            }
+            return;
+        }
+        for (int c = 0; c < 5; c++) {
+            StringBuilder column = new StringBuilder();
+            for (int r = 0; r < 5; r++) column.append(rows.charAt(r * 5 + c));
+            if (!column.toString().matches("#*\\.{3,5}#*")) return;
+        }
+        String first = rows, turned = rows;
+        for (int i = 0; i < 8; i++) {
+            turned = i == 4 ? mirrored(turned) : turned(turned);
+            if (turned.compareTo(first) < 0) first = turned;
+        }
+        families.computeIfAbsent(first, k -> new ArrayList<>()).add(rows);
+    }
+    private static String turned(String rows) {
+        StringBuilder out = new StringBuilder();
+        for (int c = 0; c < 5; c++) for (int r = 4; r >= 0; r--) out.append(rows.charAt(r * 5 + c));
+        return out.toString();
+    }
+    private static String mirrored(String rows) {
+        StringBuilder out = new StringBuilder();
+        for (int r = 0; r < 5; r++) for (int c = 4; c >= 0; c--) out.append(rows.charAt(r * 5 + c));
+        return out.toString();
+    }
+    static boolean[][] shape(String rows) {
+        boolean[][] black = new boolean[5][5];
+        for (int i = 0; i < 25; i++) black[i / 5][i % 5] = rows.charAt(i) == '#';
+        return black;
+    }
+    // The shape of a day's Easy, Medium or Hard. The days go round every family in one shuffled order, a third of the way
+    // apart for the three difficulties, so a day has three different ones and so do days in a row. A family comes back
+    // turned or mirrored. attempt = the next family along, for a shape the words can't fill.
+    static boolean[][] dailyShape(LocalDate date, String difficulty, int attempt) {
+        int n = SHAPE_FAMILIES.size(), kind = difficulty.equals("easy") ? 0 : difficulty.equals("medium") ? 1 : 2;
+        long day = date.toEpochDay();
+        List<List<String>> order = new ArrayList<>(SHAPE_FAMILIES);
+        Collections.shuffle(order, new Random(7));
+        List<String> family = order.get((int) Math.floorMod(day + (long) kind * (n / 3) + attempt, n));
+        return shape(family.get((int) Math.floorMod(day / n + kind + attempt, family.size())));
+    }
 
     // A date as a number, so the same date always gives the same seed (and grid): 2026-10-07 -> 20261007
     static long seedForDate(LocalDate date) {
@@ -284,19 +341,31 @@ public class PuzzleStore {
     // A campaign lesson can also ask for grids that suit it (favors: see Lesson.favorScore): then every try is
     // scored as (lesson fit x 2 - repeats) and the best one is kept
     static synchronized char[][] buildGrid(long seed, Map<Integer, List<String>> wordsByLength, Set<String> avoid, String favors) {
-        int size = SHAPE.length;
+        return buildGrid(SHAPE, seed, wordsByLength, avoid, favors, GRID_TRIES);
+    }
+    // null when the words can't fill the shape within the solver's budget (never SHAPE itself, which has no budget)
+    static final long SHAPE_BUDGET = 20_000;
+    static synchronized char[][] buildGrid(boolean[][] shape, long seed, Map<Integer, List<String>> wordsByLength, Set<String> avoid, String favors, int tries) {
+        int size = shape.length;
         char[][] best = null;
         int bestRepeats = Integer.MAX_VALUE, bestScore = Integer.MIN_VALUE;
         boolean lesson = favors != null && !favors.isEmpty();
-        for (int attempt = 0; attempt < (avoid.isEmpty() && !lesson ? 1 : GRID_TRIES) && (lesson || bestRepeats > 0); attempt++) {
+        for (int attempt = 0; attempt < (avoid.isEmpty() && !lesson ? 1 : tries) && (lesson || bestRepeats > 0); attempt++) {
             char[][] grid = new char[size][size];
             for (char[] row : grid) {
                 Arrays.fill(row, '.');
             }
-            App.solve(new ArrayList<>(Slot.findAllSlots(SHAPE)), grid, wordsByLength, new HashSet<>(), new Random(seed + attempt));
+            boolean filled;
+            App.solveBudget = shape == SHAPE ? Long.MAX_VALUE : SHAPE_BUDGET;
+            try {
+                filled = App.solve(new ArrayList<>(Slot.findAllSlots(shape)), grid, wordsByLength, new HashSet<>(), new Random(seed + attempt));
+            } finally {
+                App.solveBudget = Long.MAX_VALUE;
+            }
+            if (!filled) continue;
             int repeats = 0;
             List<String> answers = new ArrayList<>();
-            for (Slot slot : Slot.findAllSlots(SHAPE)) {
+            for (Slot slot : Slot.findAllSlots(shape)) {
                 String answer = slot.getPattern(grid);
                 answers.add(answer);
                 if (avoid.contains(answer) || App.sharesRoot(answer, avoid)) repeats++;
@@ -421,13 +490,15 @@ public class PuzzleStore {
     // strong = a boss puzzle: Sonnet 5.5 writes its clues (ClueWriter.draftModel)
     static String generateSmall(long seed, String mode, String difficulty, Map<Integer, List<String>> wordsByLength, Set<String> avoid,
                                 String favors, String focus, boolean withClues, boolean strong) {
-        char[][] grid = buildGrid(seed, wordsByLength, avoid, favors);
+        return withClues(SHAPE, buildGrid(seed, wordsByLength, avoid, favors), seed, mode, difficulty, focus, withClues, strong);
+    }
+    private static String withClues(boolean[][] shape, char[][] grid, long seed, String mode, String difficulty, String focus, boolean withClues, boolean strong) {
         List<String> answers = new ArrayList<>();
-        for (Slot slot : Slot.findAllSlots(SHAPE)) {
+        for (Slot slot : Slot.findAllSlots(shape)) {
             answers.add(slot.getPattern(grid));
         }
         ClueWriter.ClueSet clues = withClues ? ClueWriter.writeClues(answers, difficulty, focus, strong) : NO_CLUES;
-        return Puzzle.create(SHAPE, grid, clues, mode, seed, difficulty).toJson();
+        return Puzzle.create(shape, grid, clues, mode, seed, difficulty).toJson();
     }
     // an empty clue set: every entry gets a blank clue (the boss's own board doesn't need clues, so it's free)
     static final ClueWriter.ClueSet NO_CLUES = new ClueWriter.ClueSet(List.of());
@@ -480,6 +551,11 @@ public class PuzzleStore {
     static String generateDaily(LocalDate date, String difficulty, Map<Integer, List<String>> wordsByLength, Set<String> avoid) {
         long seed = dailySeed(date, difficulty);
         if (difficulty.equals("challenge")) return generateChallenge(seed, "daily", wordsByLength, avoid);
+        for (int attempt = 0; attempt < SHAPE_FAMILIES.size(); attempt++) {
+            boolean[][] shape = dailyShape(date, difficulty, attempt);
+            char[][] grid = buildGrid(shape, seed, wordsByLength, avoid, "", GRID_TRIES);
+            if (grid != null) return withClues(shape, grid, seed, "daily", difficulty, "", true, false);
+        }
         return generateSmall(seed, "daily", difficulty, wordsByLength, avoid);
     }
 

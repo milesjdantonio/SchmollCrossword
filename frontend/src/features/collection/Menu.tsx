@@ -177,7 +177,7 @@ function InkPicker({ api, draw }: { api: CollectionApi; draw(): void }) {
       {swatch("", "Font's Own")}
       {INKS.map(([hex, name]) => swatch(hex, name))}
       <label className={"ink-custom" + (mine ? " on" : "")} title="Any Color">
-        <input ref={any} type="color" className="ink-any" defaultValue={now || "#16121f"} aria-label="Any colour" />
+        <input ref={any} type="color" className="ink-any" defaultValue={now || "#16121f"} aria-label="Any color" />
         <span>Any</span>
       </label>
     </div>

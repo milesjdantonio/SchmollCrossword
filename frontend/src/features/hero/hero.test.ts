@@ -128,8 +128,8 @@ describe("the hero", () => {
     }
     for (let i = 0; i < 8; i++) press("Next Body");          // as far as a fruit, which has no Colour row
     for (let i = 0; i < 25; i++) press("Next Hair and Hats");  // past the locked ones
-    press("Hat Colour #3fbf5f");
-    press("Outfit Colour #ffffff");
+    press("Hat Color #3fbf5f");
+    press("Outfit Color #ffffff");
     const name = document.querySelector<HTMLInputElement>(".hm-input")!;
     name.value = "Z<3 ed";
     name.dispatchEvent(new Event("input"));

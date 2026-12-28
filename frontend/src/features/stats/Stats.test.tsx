@@ -12,7 +12,7 @@ const scores = {
 
 const drawFull = vi.fn();
 const hero = vi.fn(() => null);
-vi.stubGlobal("U", { store: { get: (_: string, d: unknown) => d, set: () => true }, fmtTime: (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, restart: () => {}, view: () => "stats" });
+vi.stubGlobal("U", { touch: () => false, store: { get: (_: string, d: unknown) => d, set: () => true }, fmtTime: (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, restart: () => {}, view: () => "stats" });
 vi.stubGlobal("Game", { scores: () => scores, archiveRecords: () => ({}), playPast: () => {} });
 vi.stubGlobal("Sound", { play: () => {} });
 vi.stubGlobal("Settings", { get: () => undefined });

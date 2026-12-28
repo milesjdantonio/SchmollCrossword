@@ -40,7 +40,7 @@ const Companions = (() => {
                 "Thistle isn't all bad. Thistles feed goldfinches. She's just forgotten that she's part of the garden too.",
                 "When the page comes back, the Garden blooms overnight. I saw it happen once, years ago. Best night of my life.",
                 "My job is pollen. Yours is letters. Same idea really: carry a little bit from one place to the next.",
-                "Bee tip: crossing words are like neighbouring flowers. Fill one and the next gets easier."
+                "Bee tip: crossing words are like neighboring flowers. Fill one and the next gets easier."
             ],
             levels: ["First bed! The soil's still soft here.", "Watch your step. The thorns start around here.",
                 "I can see her castle of brambles from here. Keep going!", "Last patch before the Queen. Let's make it bloom."],
@@ -73,10 +73,10 @@ const Companions = (() => {
             lore: [
                 "Candy Hills used to taste like whatever word you said. 'Birthday' tasted like cake. 'Monday' tasted like plain toast.",
                 "King Sourgum dissolved our page in a vat of sour syrup. Now every word tastes like vinegar.",
-                "He was the sweetest king once. Then he ate one sour candy and decided sour was the only honest flavour.",
+                "He was the sweetest king once. Then he ate one sour candy and decided sour was the only honest flavor.",
                 "I'm made of gelatin and optimism. Mostly optimism.",
                 "The lollipop trees are drooping. They need words to stand up straight. Same as the rest of us.",
-                "Fish the page out and the Hills get their flavours back. I want to taste 'sunshine' again.",
+                "Fish the page out and the Hills get their flavors back. I want to taste 'sunshine' again.",
                 "Candy tip: break hard clues into small pieces. Like a jawbreaker. Lick, lick, crack.",
                 "My cousins live in a jar on somebody's desk. They say hi. Probably."
             ],
@@ -95,11 +95,11 @@ const Companions = (() => {
                 "Okay, confession: the Kraken is my uncle. Uncle Krak. He used to give the best hugs.",
                 "Then the Void's cold current reached the trench, and he got scared of the dark. He's holding the page like a nightlight.",
                 "Without the page the fish swim in circles. They forgot the word for 'forward'.",
-                "I change colour with my mood. Right now I'm 'hopeful blue'. Earlier I was 'nervous beige'.",
+                "I change color with my mood. Right now I'm 'hopeful blue'. Earlier I was 'nervous beige'.",
                 "Get the page back and I'll invite Uncle Krak up for dinner. He loves kelp lasagne.",
                 "Octopus tip: use all your arms. Across and Down, both at once."
             ],
-            levels: ["Shallow water! Warm and easy.", "The colours are fading here. Can you see?",
+            levels: ["Shallow water! Warm and easy.", "The colors are fading here. Can you see?",
                 "Deeper now. Bring a word to light the way.", "The trench is right below us. Deep breath. Well, you breathe. I'm fine."],
             boss: { before: "Uncle Krak! It's me, Otto! ...He can't hear me. Race him!", win: "The page! And Uncle Krak let go. He looks relieved, actually.",
                 lose: "His arms are too long today. Let's try again. I believe in you.", during: ["Ink him back!", "Swim faster!", "You've got him on the run!"] },
@@ -168,8 +168,8 @@ const Companions = (() => {
             lore: [
                 "Caravans cross these dunes on stories. Every campfire, someone tells one, and stories are made of words.",
                 "The Sphinx buried our page under the dunes and guards it with riddles.",
-                "Every traveller who answers wrong forgets one word. My uncle forgot 'left'. He walks in circles now.",
-                "These ears hear everything. I heard the Sphinx muttering riddles in its sleep. It practises.",
+                "Every traveler who answers wrong forgets one word. My uncle forgot 'left'. He walks in circles now.",
+                "These ears hear everything. I heard the Sphinx muttering riddles in its sleep. It practices.",
                 "The Sphinx isn't cruel. It loves a good riddle more than anything, and it's very, very bored.",
                 "Desert tip: the answer's often hiding in plain sight, like a fox in the sand.",
                 "Win the page and the caravans can tell stories again. I want to hear the one about the moon.",
@@ -254,7 +254,7 @@ const Companions = (() => {
             levels: ["Assembly line one. Nice and steady.", "Conveyor speed increasing. Keep up.",
                 "Warning lights. Normal. Probably.", "Mega Unit X's control room is next. Charging up."],
             boss: { before: "MEGA UNIT X. Its systems are strong. Your words are stronger. Go!", win: "Shutdown complete. The page is safe. Beep of joy!",
-                lose: "System failure. Rebooting. Let's run that again.", during: ["Overclocked!", "Error in its favour? Not today!", "Efficiency: yours!"] },
+                lose: "System failure. Rebooting. Let's run that again.", during: ["Overclocked!", "Error in its favor? Not today!", "Efficiency: yours!"] },
             idle: ["Processing... processing... I like you.", "Fun fact: I'm 40% screws.", "My screen has 12 emotions. This is number 7: proud."],
             done: ["The factory hums with words now. I asked for a new font.", "Mega Unit X is a spell-checker now. A very thorough one."]
         },
@@ -324,7 +324,7 @@ const Companions = (() => {
                 "A herald with nothing to say is just a seahorse. So I kept this one scroll. It's blank. I'm hopeful.",
                 "The lights are still on. Somebody has been changing the bulbs for a thousand years. Probably eels.",
                 "Lately he's been spearing letters out of the current with that trident. Whole messages, gone.",
-                "When the Coral Reef's page goes home, I get to announce it. I've been practising.",
+                "When the Coral Reef's page goes home, I get to announce it. I've been practicing.",
                 "Herald tip: read the clue aloud. Some of them only make sense when you hear them."
             ],
             levels: ["Down the old steps. Watch the jellyfish.", "This was the library. Now it's a fish library.", "The palace gates. Heads down, fins in.", "There's the king's statue. He made it himself."],
@@ -339,7 +339,7 @@ const Companions = (() => {
                 "Before the dunes came up this high, there was a road with a sign every mile. I polished every one.",
                 "Something long lives under the sand. Caravans call it the Sandworm. Nobody calls it to its face.",
                 "It eats sentences. Whole ones. You can hear them rattling around in there.",
-                "It ate my favourite sign. 'Welcome. Water Ahead.' Very popular sign.",
+                "It ate my favorite sign. 'Welcome. Water Ahead.' Very popular sign.",
                 "This ball? I roll up loose letters before the worm gets them. So far I've got a K.",
                 "The Sphinx and the worm don't talk. Something about a riddle with no ending.",
                 "Get the Desert's page back and I can paint the signs again. I've picked a lovely blue.",
@@ -398,7 +398,7 @@ const Companions = (() => {
                 "It plugged itself into every cabinet at once. Then the claw machine. Then, I think, a toaster.",
                 "That much power doesn't fit in one bug. See the cracks? It's leaking light at the seams.",
                 "It tore our page right back out of the Everbook. In front of me. I yelled in binary.",
-                "Overdrive rule one: it hits fast. Rule two: it breaks fast. Rule two is our favourite.",
+                "Overdrive rule one: it hits fast. Rule two: it breaks fast. Rule two is our favorite.",
                 "Every word you finish knocks pieces off its board. Don't save them up. Throw them.",
                 "I'm picking up static from all this. If I say anything strange, it's the WATERMELON.",
                 "The machine room is overheating. I'm fine. I'm a little bit pink. Pinker.",

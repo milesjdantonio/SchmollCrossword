@@ -16,6 +16,11 @@ const Mascot = (() => {
     const st = { t: 0, blink: 0, mood: "idle", look: 0, talk: 0, excite: 0, hop: 0 };
     let blinkIn = 2.5, moodFor = 0, typing = 0, hideTimer = 0, stopFrame = null, last = 0, lastSaid = "", tipIdx = 0, lastWordLine = 0;
 
+    // the tips about keys, as they're said on a touch screen
+    const NO_KEYS = {
+        "Click a square twice (or press Space) to switch between Across and Down.": "Tap a square twice to switch between Across and Down.",
+        "Tab and Enter jump to the next clue. Shift+Tab goes back.": "The arrows beside the clue go to the next one and back."
+    };
     const SHARED = {
         tips: [
             "Click a square twice (or press Space) to switch between Across and Down.",
@@ -94,6 +99,7 @@ const Mascot = (() => {
             return say(lines[0], { mood, quiet, hold: rest.length ? 3800 : hold, then: rest.length ? () => say(rest, { mood, quiet, hold }) : null });
         }
         if (!line) return;
+        if (U.touch()) line = NO_KEYS[line] || U.tapWords(line);
         lastSaid = line;
         clearInterval(typeTimer);
         clearTimeout(hideTimer);

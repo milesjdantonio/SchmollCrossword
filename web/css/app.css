@@ -690,6 +690,10 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
 @keyframes clue-in { from { opacity: 0; transform: translateX(-12px); } }
 
 .board-wrap { position: relative; }
+/* on a short phone the board shrinks so its last row stays above the keyboard (fitPhone in game.ts measures the rest) */
+@media (pointer: coarse) and (max-width: 780px) and (orientation: portrait) {
+    #puzzle .board-wrap { width: min(100%, max(250px, 100dvh - var(--phone-rest, 348px))); margin-inline: auto; }
+}
 .board {
     --size: 5;
     position: relative;
@@ -956,7 +960,11 @@ html.board-deep :is(#board, .try-board) .cell:is(.locked, .revealed) .ltr { colo
    (Rounded corners that cut off moving things stop a new browser for 0.1 s, once for each kind of thing, and the scroll
    bar stuck out past the corner. 7 px in, a square box is inside the curve.) */
 .res-shell {
+    display: flex;
+    flex-direction: column;
     width: min(450px, 100%);
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
     padding: 7px;
     background: var(--surface-solid);
     border: 2px solid var(--line);
@@ -967,8 +975,10 @@ html.board-deep :is(#board, .try-board) .cell:is(.locked, .revealed) .ltr { colo
 }
 .results.in .res-shell { transform: none; }
 .res-shell > .res-card {
+    flex: 0 1 auto;
     width: auto;
-    max-height: calc(100vh - 50px);
+    min-height: 0;
+    max-height: none;
     padding: 19px 19px 15px;
     background: none;
     border: 0;
@@ -978,6 +988,7 @@ html.board-deep :is(#board, .try-board) .cell:is(.locked, .revealed) .ltr { colo
     transition: none;
 }
 .res-shell { position: relative; }
+.res-shell > .res-actions { position: relative; z-index: 1; flex: none; margin: 0; padding: 12px 12px 9px; border-top: 2px solid var(--line); }
 .res-shell > .res-rays { position: absolute; inset: 7px; overflow: hidden; pointer-events: none; }
 /* (drawn wedges, not a conic gradient: the first one a browser shows takes it a third of a second) */
 .res-rays svg {
@@ -1126,6 +1137,17 @@ html.board-deep :is(#board, .try-board) .cell:is(.locked, .revealed) .ltr { colo
 .toast-body small { display: block; color: var(--accent); font-size: .68rem; font-weight: 900; letter-spacing: .16em; }
 .toast-body b { display: block; font-size: 1.05rem; }
 .toast-body span { color: var(--muted); font-size: .82rem; font-weight: 600; }
+/* on a puzzle they sit over the top bar, clear of the clue; on a phone they're one short line over the timer */
+html[data-view="game"]:not(.in-boss) .toasts { top: 8px; }
+@media (max-width: 780px) {
+    html[data-view="game"] .toasts { top: 6px; width: max-content; max-width: calc(100vw - 16px); }
+    html[data-view="game"] .toast:not(:has(.toast-action)) { min-width: 0; gap: 8px; padding: 4px 14px 4px 8px; border-radius: 13px; }
+    html[data-view="game"] .toast:not(:has(.toast-action)) .toast-icon { font-size: 1.4rem; }
+    html[data-view="game"] .toast:not(:has(.toast-action)) .toast-body { min-width: 0; }
+    html[data-view="game"] .toast:not(:has(.toast-action)) .toast-body b { overflow: hidden; font-size: .9rem; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+    html[data-view="game"] .toast:not(:has(.toast-action)) .toast-body small { font-size: .6rem; letter-spacing: .1em; }
+    html[data-view="game"] .toast:not(:has(.toast-action)) .toast-body span { display: none; }
+}
 
 .mascot { position: fixed; right: 12px; bottom: 8px; z-index: 700; display: flex; align-items: flex-end; gap: 2px; pointer-events: none; transition: transform .45s cubic-bezier(.3, 1.3, .5, 1), opacity .3s; }
 .mascot.away, .intro-on .mascot, .cinematic .mascot { opacity: 0; transform: translateY(150%); }
@@ -1616,17 +1638,13 @@ svg.glyph.inline { display: inline-block; vertical-align: -0.2em; }
 .share-card { display: block; width: 100%; height: auto; margin: 4px 0 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); aspect-ratio: 1200 / 630; }
 .share-note { margin: 0 0 14px; color: var(--muted); font-size: .86rem; font-weight: 700; }
 
-/* AFK (afk.js): a small button in the very corner, out of the top row's way; while it's on, only the top bar stays */
-.afk-btn { position: fixed; left: 14px; top: 14px; z-index: 600; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-solid, var(--surface)); color: var(--ink); font: 900 .8rem var(--font-body); letter-spacing: .04em; box-shadow: 0 4px 12px rgba(0, 0, 0, .18); cursor: pointer; }
+/* Watch the World (afk.js): in the bottom corner, or under the page on a narrower screen; while it's on, only the top bar stays */
+.afk-btn { position: fixed; left: 14px; bottom: 14px; z-index: 600; padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-solid, var(--surface)); color: var(--ink); font: 900 .8rem var(--font-body); letter-spacing: .04em; box-shadow: 0 4px 12px rgba(0, 0, 0, .18); cursor: pointer; }
 .afk-btn[hidden] { display: none; }
-/* the logo stands clear of it: it never starts further left than the button reaches (afk.js's corner) */
-.top-bar .logo { margin-left: max(0px, calc(42px - max(0px, (100vw - 1320px) / 2))); }
-@media (min-width: 1381px) { .top-bar .logo { margin-left: max(0px, calc(88px - max(0px, (100vw - 1320px) / 2))); } }
-@media (max-width: 600px) { .top-bar { padding-top: 17px; } .top-bar .logo { margin-left: 0; } }
 .afk-btn:hover { translate: 0 -1px; }
 .afk-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #fff); }
-@media (max-width: 1380px) { .afk-btn { left: 4px; top: 2px; padding: 2px 9px; font-size: .64rem; } }
-@media (max-width: 600px) { .afk-btn { left: 0; top: 0; padding: 0 7px 1px; font-size: .55rem; line-height: 12px; border-radius: 0 0 8px 0; box-shadow: none; } }
+@media (min-width: 1500px) { html[data-view="home"] :is(.save-chip, .fps, .offline-note) { bottom: 66px; } }      /* (they share its corner) */
+@media (max-width: 1499px) { .afk-btn:not([hidden], [aria-pressed="true"]) { position: static; display: block; min-height: 44px; margin: 0 auto 24px; } }
 html.afk main, html.afk footer, html.afk .mascot, html.afk .toasts { visibility: hidden; opacity: 0; pointer-events: none; }
 html.afk main * { visibility: hidden !important; }
 html.afk body { overflow: hidden; }

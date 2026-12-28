@@ -1067,12 +1067,12 @@ export const howto = (() => {
             }
         },
         {
-            title: "The Collection", len: 11500, text: "Everything you can win or buy with coins: player icons, banners, board colours, fonts, win effects, typing trails and highlights. Open it from the menu beside your account. Coins buy Common and Uncommon things; Rare, Epic and Legendary only come from boxes.",
+            title: "The Collection", len: 11500, text: "Everything you can win or buy with coins: player icons, banners, board colors, fonts, win effects, typing trails and highlights. Open it from the menu beside your account. Coins buy Common and Uncommon things; Rare, Epic and Legendary only come from boxes.",
             async demo(s) {
                 const b = s.board({ x: 40, y: 40, cell: 40 });
                 b.fill(b.entries.filter(e => e.dir === "across").slice(0, 3));
                 const tabs = s.add("ht-ctabs", { x: 280, y: 24, w: 320 });
-                for (const t of ["Icons", "Banners", "Colours", "Fonts", "Effects", "Trails", "Highlights"]) s.add("ht-ctab" + (t === "Colours" ? " on" : ""), { text: t }, tabs);
+                for (const t of ["Icons", "Banners", "Colors", "Fonts", "Effects", "Trails", "Highlights"]) s.add("ht-ctab" + (t === "Colors" ? " on" : ""), { text: t }, tabs);
                 const grid = s.add("ht-swatches", { x: 280, y: 108, w: 320 });
                 const picks = Collection.COLOURS.filter((x, i) => !x.live && i % 9 === 2).slice(0, 8);
                 const swatches = picks.map(c => { const w = s.add("ht-swatch", { style: { "--c": c.cell, "--g": c.grid, "--i": c.ink } }, grid); w.append(U.el("i", { text: "A" }), U.el("small", { text: c.name })); return w; });
@@ -1098,7 +1098,7 @@ export const howto = (() => {
         },
         {
             group: "Campaign and More",
-            title: "The Campaign", len: 18000, text: "The campaign opens on the Atlas, a map of fifteen worlds. Each is an island with five levels. Every level practises a skill and earns up to three stars; the fifth is the boss, who holds a page of the Everbook. The Everbook has the shop, your skills and your hero. The Atlas button, M, or scrolling out brings the map back.",
+            title: "The Campaign", len: 18000, text: "The campaign opens on the Atlas, a map of fifteen worlds. Each is an island with five levels. Every level practices a skill and earns up to three stars; the fifth is the boss, who holds a page of the Everbook. The Everbook has the shop, your skills and your hero. The Atlas button, M, or scrolling out brings the map back.",
             async demo(s) {
                 const sc = scene(), bio = Campaign.biome(sc.bw);
                 // the island: its top, a road of five stops winding back to the boss, who holds the page
@@ -1142,7 +1142,7 @@ export const howto = (() => {
                 s.pop(isle, "ht-pop");
                 s.sub("Fifteen worlds, each an island with five levels");
                 await s.wait(1500);
-                s.sub("Each level practises a skill and earns up to three stars");
+                s.sub("Each level practices a skill and earns up to three stars");
                 let c = 120;
                 for (let i = 0; i < 4; i++) {
                     const [x, y] = spots[i], stars = [3, 2, 3, 1][i];
