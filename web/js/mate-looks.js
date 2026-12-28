@@ -236,7 +236,7 @@ const MateLooks = (() => {
     function paint(el, now) {
         const v = el._mate, cv = v && v.cv;
         if (!v || !v.w) return;
-        const dpr = Math.min(1.5, window.devicePixelRatio || 1), bw = Math.round(v.w * dpr), bh = Math.round(v.h * dpr);
+        const dpr = Math.min(2, window.devicePixelRatio || 1), bw = Math.round(v.w * dpr), bh = Math.round(v.h * dpr);
         if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
         const g = cv.getContext("2d");
         g.setTransform(bw / v.w, 0, 0, bh / v.h, 0, 0);

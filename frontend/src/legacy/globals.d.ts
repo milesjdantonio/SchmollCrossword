@@ -299,6 +299,7 @@ declare global {
   const Cosmetics: {
     banner(item: CosmeticItem, options?: { live?: boolean }): Node;
     icon(item: CosmeticItem, options?: { live?: boolean }): ChildNode;
+    sharpen(host: Element | null): void;
   };
   // from src/game/score.ts (the old scripts call these by name)
   function calculateStreaks(scores: Record<string, ScoreRecord>, today?: Date): { current: number; best: number };

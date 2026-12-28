@@ -13,19 +13,22 @@ export function startFx() {
     const cv = U.el("canvas", { class: "fx-layer", "aria-hidden": "true" });
     document.body.appendChild(cv);
     const g = cv.getContext("2d");
-    let W = 0, H = 0, dpr = 1, stopFrame = null, last = 0, slow = 0, qualityCap = 1.25, particleScale = 1;
+    let W = 0, H = 0, dpr = 1, stopFrame = null, last = 0, slow = 0, eased = 0, easedAt = 0;
     let parts = [], effects = [];
 
     // (in a boss fight on a phone it stays at 1x: the arena is already drawing behind it)
-    const sharp = () => U.dpr(U.touch() && document.documentElement.classList.contains("in-boss") ? Math.min(1, qualityCap) : qualityCap);
+    // (a reward being looked at is drawn as finely as the screen shows, with little else on the page. Everywhere else
+    // it's 1.25x. Each step it eases off takes half a pixel, and never goes under 1x: stretched, it looks broken)
+    const closeUp = () => document.documentElement.classList.contains("seeing") || !!document.querySelector(".coll-layer, .bx-reveal");
+    const sharp = () => U.dpr(U.touch() && document.documentElement.classList.contains("in-boss") ? 1 : Math.max(1, (closeUp() ? 2 : 1.25) - eased * 0.5));
     function size() {
-        // Lite uses a 1x canvas; Full starts at 1.25x and steps down if effects keep missing frames.
         dpr = sharp();
         W = document.documentElement.clientWidth || innerWidth;     // (the size it's shown at: see worlds.js size())
         H = document.documentElement.clientHeight || innerHeight;
         const w = Math.round(W * dpr), h = Math.round(H * dpr);
         if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     }
+    const CALM = 10000;                               // this long (ms) without trouble before a step is taken back
     size();
     addEventListener("resize", size);
     if (typeof ResizeObserver === "function") new ResizeObserver(() => { if (W !== document.documentElement.clientWidth || H !== document.documentElement.clientHeight) size(); }).observe(document.documentElement);
@@ -52,6 +55,7 @@ export function startFx() {
     cv.style.visibility = "hidden";
     function kick() {
         if (stopFrame) return;
+        while (eased && performance.now() - easedAt > CALM) { eased--; easedAt += CALM; }
         if (sharp() !== dpr) size();
         cv.style.visibility = "";
         lastSX = scrollX; lastSY = scrollY;
@@ -120,17 +124,15 @@ export function startFx() {
         const gap = now - last;
         const dt = U.clamp(gap / 1000, 0, 0.05);       // a frame can be stamped just before "last": never step backwards
         last = now;
-        // Sustained slow frames lower both the full-screen canvas resolution and the size of future bursts.
+        // Sustained slow frames ease off a step: a coarser canvas (down to 1x) and fewer pieces in the bursts to come.
+        // It's taken back a step at a time once things have been calm (kick).
         // Ignore tab-resume gaps: they aren't evidence that the effects are too expensive.
         if (gap > 22 && gap < 250) slow++;
         else if (slow > 0) slow = Math.max(0, slow - 0.5);
         if (slow > 45) {
             slow = 0;
-            if (qualityCap > 0.75) {
-                qualityCap = Math.max(0.75, qualityCap - 0.25);
-                particleScale = Math.max(0.5, particleScale * 0.8);
-                size();
-            }
+            easedAt = now;
+            if (eased < 3) { eased++; if (sharp() !== dpr) size(); }
         }
         const sx = U.scrolled.x, sy = U.scrolled.y, mx = lastSX - sx, my = lastSY - sy;
         lastSX = sx; lastSY = sy;
@@ -690,7 +692,7 @@ export function startFx() {
     function burst(o) {
         const lite = U.motion() === "lite";
         if (U.motion() === "still") return;
-        const n = Math.round((o.n || 30) * (lite ? 0.45 : U.detail.effects === 1 ? 0.7 : 1) * particleScale);
+        const n = Math.round((o.n || 30) * (lite ? 0.45 : U.detail.effects === 1 ? 0.7 : 1) * 0.8 ** eased);
         const colors = o.colors || ["#ffffff"];
         const shape = o.shape || "rect";
         // fast, bright things leave a trail (not in Lite effects)

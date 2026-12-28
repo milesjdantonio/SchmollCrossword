@@ -254,10 +254,14 @@ html[data-hlfx="beat"] :is(#board, .try-board):not(.solved) .cell.selected, :is(
 .pi.ult:not(.bl, .mate) { z-index: 2; overflow: visible; }
 .pi.ult:not(.bl, .mate) .pi-g { clip-path: inset(5.36% round 23.2%); animation: none; }
 .pi.ult:not(.bl, .mate) :is(.pi-fx, .pi-bits), .pi.ult:not(.bl, .mate)::before { display: none; }
-.cl-play.look :is(.pi, .bn):not(.bl):not(.mate) { transform: perspective(300px) rotateY(calc(var(--lx, 0) * 22deg)) rotateX(calc(var(--ly, 0) * -22deg)); transition: transform .14s ease-out; }
+/* It leans toward the pointer. Never with perspective: under one, the browser draws parts that move inside other moving
+   parts at the size they're written in (32 pixels, for an icon) and stretches them. (will-change
+   gives each a layer of its own: without it the first click stops a new browser for up to half a second.) */
+.cl-play.look .bn, .bx-prize .bn { --lean: 1.5deg; }
+.cl-play.look :is(.pi, .bn):not(.bl):not(.mate) { transform: translate(calc(var(--lx, 0) * 4%), calc(var(--ly, 0) * 4%)) skew(calc(var(--lx, 0) * -7deg), calc(var(--ly, 0) * var(--lean, 7deg))); transition: transform .14s ease-out; will-change: transform; }
 .cl-play.look:hover :is(.pi, .bn) { scale: 1.03; }
 .cl-play.look:active :is(.pi, .bn) { scale: .95; }
-.bx-prize :is(.pi, .bn):not(.bl):not(.mate) { transform: perspective(500px) rotateY(calc(var(--lx, 0) * 24deg)) rotateX(calc(var(--ly, 0) * -24deg)); transition: transform .14s ease-out; }
+.bx-prize :is(.pi, .bn):not(.bl):not(.mate) { transform: translate(calc(var(--lx, 0) * 4%), calc(var(--ly, 0) * 4%)) skew(calc(var(--lx, 0) * -7deg), calc(var(--ly, 0) * var(--lean, 7deg))); transition: transform .14s ease-out; will-change: transform; }
 
 /* ---------- the little board a show is previewed on (board-shows.js) ---------- */
 .cl-burst.bs { display: grid; place-items: center; background: #1a1430 url("/img/fx/stage.webp") center / cover; border-radius: 10px; }

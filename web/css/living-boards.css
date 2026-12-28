@@ -41,6 +41,24 @@
 .bv-disco { --surge: #ffffff; --sheet-a: url(/img/lb/disco-a.webp); --sheet-b: url(/img/lb/disco-b.webp); --sheet-c: url(/img/lb/disco-c.webp); }
 .bv-pinwheel { --surge: #fff0f8; --sheet-a: url(/img/lb/pinwheel-a.webp); --sheet-b: url(/img/lb/pinwheel-b.webp); }
 .bv-confetti { --surge: #fff6a0; --sheet-a: url(/img/lb/confetti-a.webp); --sheet-b: url(/img/lb/confetti-b.webp); --sheet-c: url(/img/lb/confetti-c.webp); }
+/* a tile's sheets are painted small; a board you play on, or the preview's, gets the big ones */
+.board > .bv-aurora { --sheet-a: url(/img/lb/big/aurora-a.webp); --sheet-b: url(/img/lb/big/aurora-b.webp); --sheet-c: url(/img/lb/big/aurora-c.webp); }
+.board > .bv-ocean { --sheet-a: url(/img/lb/big/ocean-a.webp); --sheet-b: url(/img/lb/big/ocean-b.webp); --sheet-c: url(/img/lb/big/ocean-c.webp); }
+.board > .bv-lava { --sheet-a: url(/img/lb/big/lava-a.webp); --sheet-b: url(/img/lb/big/lava-b.webp); --sheet-c: url(/img/lb/big/lava-c.webp); }
+.board > .bv-starfall { --sheet-a: url(/img/lb/big/starfall-a.webp); --sheet-b: url(/img/lb/big/starfall-b.webp); }
+.board > .bv-snow { --sheet-a: url(/img/lb/big/snow-a.webp); --sheet-b: url(/img/lb/big/snow-b.webp); --sheet-c: url(/img/lb/big/snow-c.webp); }
+.board > .bv-fireflies { --sheet-a: url(/img/lb/big/fireflies-a.webp); --sheet-b: url(/img/lb/big/fireflies-b.webp); --sheet-c: url(/img/lb/big/fireflies-c.webp); }
+.board > .bv-storm { --sheet-a: url(/img/lb/big/storm-a.webp); --sheet-b: url(/img/lb/big/storm-b.webp); --sheet-c: url(/img/lb/big/storm-c.webp); }
+.board > .bv-petals { --sheet-a: url(/img/lb/big/petals-a.webp); --sheet-b: url(/img/lb/big/petals-b.webp); --sheet-c: url(/img/lb/big/petals-c.webp); }
+.board > .bv-soda { --sheet-a: url(/img/lb/big/soda-a.webp); --sheet-b: url(/img/lb/big/soda-b.webp); --sheet-c: url(/img/lb/big/soda-c.webp); }
+.board > .bv-code { --sheet-a: url(/img/lb/big/code-a.webp); --sheet-b: url(/img/lb/big/code-b.webp); }
+.board > .bv-neon { --sheet-a: url(/img/lb/big/neon-a.webp); --sheet-b: url(/img/lb/big/neon-b.webp); --sheet-c: url(/img/lb/big/neon-c.webp); }
+.board > .bv-rainbow { --sheet-a: url(/img/lb/big/rainbow-a.webp); --sheet-b: url(/img/lb/big/rainbow-b.webp); }
+.board > .bv-gold { --sheet-a: url(/img/lb/big/gold-a.webp); --sheet-b: url(/img/lb/big/gold-b.webp); --sheet-c: url(/img/lb/big/gold-c.webp); }
+.board > .bv-nebula { --sheet-a: url(/img/lb/big/nebula-a.webp); --sheet-b: url(/img/lb/big/nebula-b.webp); --sheet-c: url(/img/lb/big/nebula-c.webp); }
+.board > .bv-disco { --sheet-a: url(/img/lb/big/disco-a.webp); --sheet-b: url(/img/lb/big/disco-b.webp); --sheet-c: url(/img/lb/big/disco-c.webp); }
+.board > .bv-pinwheel { --sheet-a: url(/img/lb/big/pinwheel-a.webp); --sheet-b: url(/img/lb/big/pinwheel-b.webp); }
+.board > .bv-confetti { --sheet-a: url(/img/lb/big/confetti-a.webp); --sheet-b: url(/img/lb/big/confetti-b.webp); --sheet-c: url(/img/lb/big/confetti-c.webp); }
 /* what falls, and what climbs */
 :is(.bv-storm, .bv-petals, .bv-confetti, .bv-snow, .bv-code) i.b, :is(.bv-petals, .bv-confetti, .bv-snow) i.c, .bv-code i.a, :is(.bv-ocean, .bv-soda) i.b, .bv-lava i.c, .bv-soda i.c, .bv-rainbow i.a { bottom: auto; height: 200%; background-size: 100% 50%; background-repeat: repeat-y; }
 

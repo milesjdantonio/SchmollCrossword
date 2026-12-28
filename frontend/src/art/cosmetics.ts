@@ -145,6 +145,24 @@ export const Cosmetics = (() => {
                 U.el("i", { class: "bn-l mv-" + how, style: { "--pic": how === "sweep" ? "none" : pic("-" + i), "--t": time + "s", "--d": (from || 0) + "s", "--at": at || "50% 50%" } }))));
     }
 
+    // ---- shown large ----
+    // The paintings are made for tiles. One shown bigger than it was painted gets the big painting (img/bn/big) in its
+    // place, once that's here. Nothing is fetched when the small one is sharp enough.
+    const PAINTED = /url\("\/img\/bn\/(?!big\/)([^"]+)"\)/;
+    function sharpen(host: Element | null) {
+        const el = host && (host.matches(".pi, .bn") ? host : lookIn(host)) as HTMLElement;
+        if (!el) return;
+        const wide = el.offsetWidth * (window.devicePixelRatio || 1);
+        if (wide <= (el.classList.contains("pi") ? 250 : el.classList.contains("bn-art") ? 1200 : 950)) return;
+        for (const [at, prop] of [[el, "--whole"], [el, "--back"], ...[...el.querySelectorAll<HTMLElement>(".bn-l")].map(l => [l, "--pic"]), ...[...el.querySelectorAll<HTMLElement>(".pi-g")].map(g => [g, "background-image"])] as [HTMLElement, string][]) {
+            const name = PAINTED.exec(at.style.getPropertyValue(prop))?.[1];
+            if (!name) continue;
+            const big = new Image();
+            big.src = `/img/bn/big/${name}`;
+            big.decode().then(() => at.style.setProperty(prop, `url("${big.src}")`), () => {});
+        }
+    }
+
     // ---- pressing and pointing, for every icon and banner ----
     const lookIn = host => host.querySelector(".pi, .bn");
     // a press: what each one does is in press.ts
@@ -330,5 +348,5 @@ export const Cosmetics = (() => {
         ["Moonlet", "l", "orbit", icon1("🌙")], ["Bolt From Above", "l", "zap", icon1("⚡")]
     ];
 
-    return { TRAIL_ACTS, SHOW_FX, ICON_PLAY, BANNER_ART, burst, follow, ICONS, BOSS_WORLDS, MATE_WORLDS, BANNERS, LETTERS, HIGHLIGHTS, EFFECTS, TRAILS, icon, banner };
+    return { TRAIL_ACTS, SHOW_FX, ICON_PLAY, BANNER_ART, burst, follow, sharpen, ICONS, BOSS_WORLDS, MATE_WORLDS, BANNERS, LETTERS, HIGHLIGHTS, EFFECTS, TRAILS, icon, banner };
 })();

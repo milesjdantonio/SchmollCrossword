@@ -15,7 +15,7 @@ interface Api extends CollectionApi {
 }
 interface Page {
   Campaign?: { spendCoins(price: number): boolean };
-  Cosmetics: { icon(x: object, o?: object): HTMLElement; banner(x: object, o?: object): HTMLElement; burst(node: Element | null): void; follow(host: Element): void };
+  Cosmetics: { icon(x: object, o?: object): HTMLElement; banner(x: object, o?: object): HTMLElement; burst(node: Element | null): void; follow(host: Element): void; sharpen(host: Element | null): void };
 }
 const page = () => globalThis as unknown as Page;
 
@@ -112,6 +112,7 @@ function openSee(api: Api, id: string, ids: string[] = [id], changed: () => void
     Cosmetics.follow(big);
     const card = U.el("div", { class: "see-card" }, make(look.banner, "banner") ?? U.el("span", { class: "cl-banner none" }), U.el("span", { class: "see-who" }, make(look.icon, "icon"), U.el("b", { text: "You" })));
     stage.replaceChildren(U.el("div", { class: "see-pose" }, big, U.el("div", { class: "see-worn" }, U.el("small", { text: "On Your Card" }), card)));
+    Cosmetics.sharpen(big);
     setTimeout(() => { if (big.isConnected) Cosmetics.burst(big.querySelector(".pi, .bn")); }, 450);
   }
 

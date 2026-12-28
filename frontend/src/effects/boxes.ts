@@ -290,6 +290,7 @@ export function startBoxes() {
             const prize = reveal.querySelector(".bx-prize"), go = () => Cosmetics.burst(prize.querySelector(".pi, .bn"));
             prize.addEventListener("click", go);
             Cosmetics.follow(prize);
+            Cosmetics.sharpen(prize);
             setTimeout(go, 450);
         }
         // a board show rehearses on its little board, and again when pressed

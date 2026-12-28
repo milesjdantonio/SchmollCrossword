@@ -113,7 +113,10 @@ const PlayerCard = memo(function PlayerCard({ d }: { d: PageData }) {
 
   // your banner and icon are drawn by the cosmetics script
   useLayoutEffect(() => {
-    if (mine.banner) banner.current?.replaceChildren(Cosmetics.banner(mine.banner, { live: true }));
+    if (mine.banner && banner.current) {
+      banner.current.replaceChildren(Cosmetics.banner(mine.banner, { live: true }));
+      Cosmetics.sharpen(banner.current);
+    }
     if (!mine.icon) return;
     const icon = Cosmetics.icon(mine.icon, { live: true });
     nameRow.current?.prepend(icon);

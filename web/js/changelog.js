@@ -22,6 +22,7 @@ const Changelog = (() => {
             "More than thirty player icons redrawn",
             "Bosses go straight into their real attack when pressed, and companions into their trick",
             "Pressing rewards runs more smoothly on phones",
+            "Rewards stay sharp while they move, when pointed at, pressed or shown full screen, and sparks get their sharpness back after a slow moment",
             "Reduce Flashing also takes away the flash when a boss lands its hit in the Collection",
             "Every song in the credits can be read in full, and the sound button sits right above Close",
             "A new picture and text when you share a link to the game",
