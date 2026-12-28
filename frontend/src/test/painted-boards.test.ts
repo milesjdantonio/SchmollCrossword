@@ -1,6 +1,6 @@
 // Every board color and highlight is painted: each has its pictures, letters read on it, and only the player's own
 // choice (never Auto) holds a board still.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -18,36 +18,50 @@ const contrast = (a: string, b: string) => { const [x, y] = [light(a), light(b)]
 describe("painted boards", () => {
   it("has a picture for every plain board, one for its tile and one to play on", () => {
     expect(boards.length).toBe(100);
-    for (const b of boards) for (const dir of ["img/lm", "img/lm/s"]) expect(existsSync(resolve(web, dir, slug(b.name) + ".webp")), `${dir} ${b.name}`).toBe(true);
+    for (const b of boards) for (const dir of ["img/bd", "img/bd/s"]) expect(existsSync(resolve(web, dir, slug(b.name) + ".webp")), `${dir} ${b.name}`).toBe(true);
   });
   it("gives every board letters that stand out from its squares", () => {
     for (const b of boards) expect(contrast(b.cell, b.ink), b.name).toBeGreaterThan(7);
   });
-  it("moves every board the way the thing it's made of would", () => {
-    const table = /const GEM = [\s\S]*?const MOVES = \{[\s\S]*?\n {4}\};/.exec(source)![0];
-    const moves = new Function(`${table}; return MOVES;`)() as Record<string, string>;
+  const table = /const GEM = [\s\S]*?const MOVES = \{[\s\S]*?\n {4}\};/.exec(source)![0];
+  const moves = new Function(`${table}; return MOVES;`)() as Record<string, string>;
+  const parts = (line: string) => ({ itself: line.split(" ").filter(w => !w.includes(":")), pieces: line.split(" ").filter(w => w.includes(":")).map(w => w.split(":") as [string, string]) });
+
+  it("moves every board, and every movement is one the stylesheet knows", () => {
     expect(Object.keys(moves).sort()).toEqual(boards.map(b => b.name).sort());
     for (const [name, line] of Object.entries(moves)) {
-      const sheets = line.split(" ").filter(w => w.includes(":")), itself = line.split(" ").filter(w => !w.includes(":"));
-      expect(sheets.length, name).toBeLessThanOrEqual(2);
-      sheets.forEach((w, i) => {
-        const [how, what] = w.split(":");
-        expect(existsSync(resolve(web, `img/lm/mv-${what}.webp`)), `${name}: ${what}`).toBe(true);
-        expect(css, `${name}: ${how}`).toMatch(new RegExp(`\\.${"bc"[i]}-${how} \\.${"bc"[i]}(?:, [^{]*)? \\{[^}]*animation:`));
-      });
-      for (const w of itself) expect(css, `${name}: ${w}`).toMatch(new RegExp(`\\.go-${w} \\.[ac] \\{[^}]*animation:`));
+      const { itself, pieces } = parts(line);
+      expect(pieces.length, name).toBeLessThanOrEqual(2);
+      expect([...itself, ...pieces.map(p => p[0])].some(how => how !== "rest"), name).toBe(true);
+      pieces.forEach(([how], i) => expect(css, `${name}: ${how}`).toMatch(new RegExp(`\\.${"bc"[i]}-${how} \\.${"bc"[i]}(?:, [^{]*)? \\{[^}]*animation:`)));
+      for (const how of itself) expect(css, `${name}: ${how}`).toMatch(new RegExp(`\\.go-${how} \\.a \\{[^}]*animation:`));
     }
   });
-  it("never leaves a board waiting: what passes over it has no pause at either end", () => {
-    for (const name of ["cross", "drop", "rise", "fall", "spin", "flow", "field", "tilt", "wind", "near"]) {
+  it("moves what the painting shows: nothing is added but a light or a shadow", () => {
+    for (const [name, line] of Object.entries(moves)) parts(line).pieces.forEach(([, what], i) => {
+      if (what !== "own") expect(["shade", "folds2", "shine"], name).toContain(what);
+      const file = what === "own" ? `${slug(name)}-${"bc"[i]}` : "mv-" + what;
+      for (const dir of ["img/bd", "img/bd/s"]) expect(existsSync(resolve(web, dir, file + ".webp")), `${dir} ${file}`).toBe(true);
+    });
+    // and no picture is left over that no board wears
+    const night = JSON.parse(/const NIGHT = (\[[^\]]*\])/.exec(source)![1]!) as string[];
+    const worn = new Set(["mv-shade_n", ...Object.entries(moves).flatMap(([name, line]) => [slug(name), ...parts(line).pieces.map(([, what], i) => (what === "own" ? `${slug(name)}-${"bc"[i]}` : "mv-" + what))])]);
+    for (const f of [...worn]) if (night.includes(f.replace(/-[bc]$/, ""))) worn.add(f + "-n");
+    for (const f of worn) for (const dir of ["img/bd", "img/bd/s"]) expect(existsSync(resolve(web, dir, f + ".webp")), `${dir} ${f}`).toBe(true);
+    for (const dir of ["img/bd", "img/bd/s"]) for (const f of readdirSync(resolve(web, dir))) if (f.endsWith(".webp")) expect(worn, `${dir}/${f}`).toContain(f.slice(0, -5));
+  });
+  it("never leaves a board waiting: what runs past has no pause at either end", () => {
+    for (const name of ["cross", "drop", "rise", "fall", "spin", "field", "swing", "near", "floor", "fan", "drape", "swim"]) {
       const frames = new RegExp(`@keyframes bv-${name} \\{(.*)\\}`).exec(css)![1]!;
-      expect(frames, name).not.toMatch(/\d+%, \d+%/.exec(frames)?.[0] === "0%, 100%" ? /(?!)/ : /\d+%, \d+%/);
+      expect(frames, name).not.toMatch(/\d+%, \d+% \{/);
     }
     expect(css).toMatch(/\.cl-board:not\(\.seen, \.bx-prize \*\) \.board-live i \{ animation: none/);
   });
   it("uses only pictures that exist", () => {
-    for (const [, what] of /const NIGHT = \[(.*)\]/.exec(source)![1]!.matchAll(/"(\w+)"/g)) expect(existsSync(resolve(web, `img/lm/mv-${what}_n.webp`)), what).toBe(true);
-    for (const [, url] of css.matchAll(/url\((\/img\/l[mb]\/[^)]+)\)/g)) expect(existsSync(resolve(web, "." + url)), url).toBe(true);
+    for (const [, url] of css.matchAll(/url\((\/img\/lb\/[^)]+)\)/g)) expect(existsSync(resolve(web, "." + url)), url).toBe(true);
+  });
+  it("lets Reduce Flashing still the lightning and the neon", () => {
+    expect(css).toMatch(/html\.less-flash :is\(\.b-hum \.b, \.c-hum \.c, \.c-bolt \.c\) \{ animation: none/);
   });
   it("has a picture for every highlight with no motion of its own", () => {
     const rows = [...(source + read("art/cosmetics.ts")).matchAll(/\["([^"]+)", "[curel]", "#\w{6}", "#\w{6}"\]/g)].map(m => m[1]!);

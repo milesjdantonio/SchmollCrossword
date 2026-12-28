@@ -94,26 +94,27 @@ const Collection = (() => {
         ["Pinwheel", "Living", "r", "#fffafc", "#d8407a", "#4a0a24", "pinwheel"],
         ["Party Popper", "Living", "r", "#fffdf4", "#4a4468", "#1e1a34", "confetti"]
     ];
-    // the colours that aren't living are painted too: each is made of what it's named after (img/lm, living-boards.css), and
-    // moves the way that thing would. In a line: how the picture itself moves (sway, flow, turn...; nothing for a wall or
-    // paper), then one or two sheets that pass over it, as how:what (img/lm/mv-<what>.webp)
-    const GEM = "tilt beam:beams glint:sparkle_a", FIELD = "sway cross:fluff", DAPPLED = "wind:shade", CLOTH = "wave:folds2", POLISHED = "shine:shine";
+    // the colours that aren't living are painted too: each is made of what it's named after, and what moves on it is what the
+    // painting shows (its clouds, its lemons, its stars). The painting is in up to three pieces that lie on one another: the
+    // ground (img/bd/<name>.webp), and the things in it that move (-b and -c). In a line: how the ground moves, if it does,
+    // then how each piece does, as how:own. A surface with nothing in it to move (brick, cloth, paper) has only a light or
+    // a shadow pass over it (how:shade..., img/bd/mv-<what>.webp)
+    const GEM = "phase phase:own phase:own", DAPPLED = "wind:shade", CLOTH = "wave:folds2", POLISHED = "shine:shine";
     const MOVES = {
-        "Paper": DAPPLED, "Ink": "fall:drops", "Slate": "rain:rain", "Charcoal": POLISHED, "Cream": DAPPLED, "Newsprint": DAPPLED, "Sepia": DAPPLED,
-        "Sky": "cross:clouds", "Dawn": "cross:mist cross:birds", "Sunset": "cross:mist cross:birds", "Cotton Candy": "flow cross:mist", "Dusk": "cross:mist twinkle:stars", "Midnight": "cross:mist twinkle:stars",
-        "Starlight": "flow streak:streak twinkle:stars", "Aurora": "wind:aurora twinkle:stars", "Eclipse": "turn twinkle:stars", "Storm": "rain:rain cross:mist",
-        "Grass": FIELD, "Meadow": FIELD, "Wheat": FIELD, "Lavender": FIELD, "Bamboo": "sway fall:greenleaf", "Olive": "tilt fall:greenleaf", "Pine": "tilt fall:flakes", "Glacier": "fall:flakes",
-        "Autumn": "fall:leaves", "Forest": "fall:leaves", "Sunflower": "fall:sunflower", "Cherry Blossom": "tilt fall:petal", "Rose": "fall:petal", "Moss": DAPPLED, "Brick": DAPPLED, "Stone": DAPPLED, "Clay": DAPPLED,
-        "Desert": "sand:sand", "Volcano": "float:embers glow", "Phoenix": "tilt float:embers glow", "Lagoon": "flow wind:ripple_a float:bubbles", "Deep Sea": "flow wind:ripple_b float:bubbles", "Coral": "sway float:bubbles", "Navy": "float:bubbles",
-        "Tomato": "fall:tomato", "Grape": "fall:grape", "Lemon": "fall:lemon", "Lime": "fall:lime", "Peach": "fall:peach", "Blueberry": "fall:blueberry", "Raspberry": "fall:raspberry", "Watermelon": "fall:seeds",
-        "Mint": "fall:mint", "Bubblegum": "float:gum", "Licorice": "fall:allsorts", "Cocoa": "fall:mallow", "Caramel": "fall:syrup", "Honey": "fall:syrup", "Vanilla": "turn", "Matcha": "turn",
-        "Denim": CLOTH, "Teal": CLOTH, "Mustard": CLOTH, "Plum": "flow " + POLISHED,
-        "Ruby": GEM, "Emerald": GEM, "Sapphire": GEM, "Amethyst": GEM, "Topaz": GEM, "Garnet": GEM, "Aquamarine": GEM, "Citrine": GEM, "Peridot": GEM, "Tanzanite": GEM, "Obsidian": "beam:beams glint:sparkle_b",
-        "Opal": "flow beam:rainbow glint:sparkle_a", "Pearl": "flow beam:rainbow glint:sparkle_b", "Moonstone": "flow beam:rainbow", "Lapis": "fall:golddust", "Royal": "fall:golddust",
-        "Jade": POLISHED, "Turquoise": POLISHED, "Rose Quartz": POLISHED, "Malachite": POLISHED, "Onyx": "flow " + POLISHED, "Iron": POLISHED, "Bronze": POLISHED, "Copper": POLISHED, "Brass": "gear:gear cog:gear",
-        "Silver": POLISHED + " glint:sparkle_a", "Gold": POLISHED + " glint:sparkle_a", "Rose Gold": "flow " + POLISHED + " glint:sparkle_b", "Platinum": "turn glint:sparkle_b", "Chrome": "flow " + POLISHED,
-        "Blueprint": "cross:planes", "Chalkboard": "float:chalk", "Terminal": "code:code2", "Pocket Console": "step:handheld", "Arcade": "step:pixels", "Neon Pink": "hum glow", "Neon Green": "hum fall:lines",
-        "Synthwave": "grid:rungs twinkle:stars", "Vaporwave": "grid:rungs_v cross:mist"
+        "Paper": DAPPLED, "Ink": "bleed:own bleed:own", "Slate": POLISHED, "Charcoal": "rub:own rub:own", "Cream": DAPPLED, "Sky": "cross:own", "Grass": "sway sway:own", "Sunflower": "fall",
+        "Tomato": "fall", "Grape": "fall", "Lagoon": "cross back:own", "Brick": DAPPLED, "Olive": "swing swing:own", "Denim": CLOTH, "Clay": DAPPLED, "Stone": "cross:own", "Teal": CLOTH, "Plum": "flow",
+        "Mustard": CLOTH, "Navy": "swing:own swing:own", "Ruby": GEM, "Emerald": GEM, "Sapphire": GEM, "Amethyst": GEM, "Topaz": GEM, "Garnet": GEM, "Jade": "cross:own", "Aquamarine": GEM,
+        "Citrine": GEM, "Peridot": GEM, "Turquoise": POLISHED, "Lapis": "twinkle:own twinkle:own", "Opal": GEM, "Onyx": "gleam:own", "Pearl": "swing:own swing:own", "Moonstone": "cross:own",
+        "Obsidian": "gleam:own", "Tanzanite": GEM, "Rose Quartz": "cross:own", "Malachite": "flow", "Gold": "gleam:own", "Silver": "gleam:own", "Bronze": "gleam:own",
+        "Copper": "gleam:own", "Platinum": "beam:own", "Rose Gold": "flow twinkle:own", "Iron": POLISHED, "Brass": "gear:own cog:own", "Chrome": "flow", "Forest": "sway sway:own cross:own",
+        "Meadow": "sway flit:own", "Autumn": "fall", "Glacier": "pulse:own pulse:own", "Desert": "cross:own glide:own", "Volcano": "pulse:own pulse:own", "Coral": "sway sway:own", "Moss": DAPPLED,
+        "Bamboo": "sway sway:own", "Lavender": "sway sway:own", "Cherry Blossom": "swing swing:own", "Wheat": "sway sway:own", "Pine": "swing swing:own", "Storm": "cross:own bolt:own",
+        "Sunset": "cross:own shimmer:own", "Dawn": "cross:own glide:own", "Dusk": "cross:own rest:own", "Aurora": "drape:own drape:own", "Deep Sea": "swim:own sway:own", "Rose": "fall", "Mint": "fall",
+        "Bubblegum": "rise", "Lemon": "fall", "Lime": "fall", "Peach": "fall", "Blueberry": "fall", "Licorice": "rise roll:own", "Caramel": "drip:own", "Cocoa": POLISHED, "Vanilla": "turn",
+        "Raspberry": "fall", "Cotton Candy": "cross:own", "Matcha": "turn", "Honey": "pulse:own pulse:own", "Watermelon": "roll:own rest:own", "Blueprint": "cross rest:own", "Chalkboard": "boil:own",
+        "Newsprint": "rise", "Sepia": DAPPLED, "Terminal": "type:own", "Pocket Console": "march:own step:own", "Synthwave": "grid:own twinkle:own", "Vaporwave": "floor:own sway:own",
+        "Neon Pink": "hum:own hum:own", "Neon Green": "pulse:own pulse:own", "Arcade": "march", "Midnight": "cross:own rest:own", "Royal": "flow rest:own pulse:own",
+        "Starlight": "heavens twinkle:own twinkle:own", "Phoenix": "rise fan:own fan:own", "Eclipse": "beam:own twinkle:own"
     };
     // (two rewards were renamed: their ids stay the old ones, so whoever owns one keeps it)
     const KEPT = { "pixel-glitch": "space-invader", "little-glitches": "little-invaders" };
@@ -290,18 +291,23 @@ const Collection = (() => {
     function liveLayer(motion) {
         return U.el("div", { class: "board-live bv-" + motion, "aria-hidden": "true" }, U.el("i", { class: "a" }), U.el("i", { class: "b" }), U.el("i", { class: "c" }));
     }
-    // sheets that are dark have a pale one for boards with light letters
-    const NIGHT = ["shade", "drops", "seeds", "handheld", "clouds"];
-    // the picture a plain board is made of, with what passes over it. A light board in dark mode wears it fainter
+    // the painting a plain board is made of, in its pieces, or with a light over it. A light board in dark mode wears it fainter
+    // drawn in dark ink on a light board: in dark mode the same drawing is in light ink
+    const NIGHT = ["ink", "navy", "newsprint", "pocket-console", "stone", "pine"];
     function matLayer(x) {
         const layer = liveLayer("mat");
-        const deep = isDark() || luminance(x.cell) < 0.35, how = x.moves.split(" "), passing = how.filter(w => w.includes(":")).map(w => w.split(":"));
+        const pale = isDark() && luminance(x.cell) >= 0.35, deep = isDark() || luminance(x.cell) < 0.35, how = x.moves.split(" ");
+        const night = isDark() && NIGHT.includes(x.mat) ? "-n" : "";
+        const wear = (s, file) => { layer.style.setProperty("--mat-" + s, `url("/img/bd/${file}.webp")`); layer.style.setProperty("--tile-" + s, `url("/img/bd/s/${file}.webp")`); };
+        wear("a", x.mat + night);
         for (const w of how) if (!w.includes(":")) layer.classList.add("go-" + w);
-        passing.forEach(([way, sheet], i) => { const s = "bc"[i]; layer.classList.add(s + "-" + way); layer.style.setProperty("--sheet-" + s, `url("/img/lm/mv-${sheet}${deep && NIGHT.includes(sheet) ? "_n" : ""}.webp")`); });
-        layer.classList.toggle("dim", isDark() && luminance(x.cell) >= 0.35);
-        layer.classList.toggle("deep", deep);     // (light letters: what passes under them is fainter)
-        layer.style.setProperty("--mat", `url("/img/lm/${x.mat}.webp")`);
-        layer.style.setProperty("--mat-s", `url("/img/lm/s/${x.mat}.webp")`);
+        how.filter(w => w.includes(":")).map(w => w.split(":")).forEach(([way, what], i) => {
+            const s = "bc"[i], own = what === "own";
+            layer.classList.add(s + "-" + way);
+            wear(s, own ? x.mat + "-" + s + night : "mv-" + what + (deep && what === "shade" ? "_n" : ""));
+            layer.style.setProperty("--k-" + s, String(own ? (pale ? 0.44 : 1) : deep ? 0.5 : 1));
+        });
+        layer.classList.toggle("dim", pale);
         return layer;
     }
     // the little boards move while they're on the screen; one that scrolls in starts once the scrolling stops,

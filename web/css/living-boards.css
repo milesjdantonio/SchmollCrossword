@@ -126,6 +126,7 @@
 .bv-rainbow .c { background-image: linear-gradient(112deg, rgba(255, 255, 255, 0) 34%, rgba(255, 255, 255, .5) 50%, rgba(255, 255, 255, 0) 66%); animation: bv-sweep 5s ease-in-out infinite; }
 
 /* Molten Gold: beaten gold that keeps catching the light */
+.bv-gold .a { animation: bv-stir 9s ease-in-out infinite; }
 .bv-gold .b { animation: bv-glint 2.3s ease-in-out infinite; }
 .bv-gold .c { animation: bv-glint 2.9s ease-in-out -1.3s infinite; }
 
@@ -149,53 +150,98 @@
 .bv-confetti .b { animation: bv-drop 6.5s linear infinite; }
 .bv-confetti .c { animation: bv-drop 10s linear infinite; }
 
-/* A plain board is made of something too: its picture (--mat, or --mat-s on a tile). go-… is how the picture itself moves,
-   b-… and c-… how the sheets over it do (the table is MOVES in collection.js). A moving sheet is bigger than the board, so
-   its edge never shows, and none of them has a pause in it. */
-.bv-mat { --sheet-a: var(--mat-s); }
-.board > .bv-mat { --sheet-a: var(--mat); }
-.bv-mat.dim .a { opacity: .52; }
-.bv-mat.deep { --k: .5; }
-.bv-mat:is([class*=" b-"]) .b, .bv-mat.c-cross .c, .bv-mat.c-float .c, .bv-mat.c-cog .c { opacity: var(--k, 1); }
-.bv-mat:not([class*=" b-"]) .b, .bv-mat:not([class*=" c-"], .go-glow) .c { display: none; }
+/* A plain board is a painting in up to three pieces (MOVES in collection.js): the ground, and the things in it that move, each
+   laid where it was painted. go-… is how the ground itself moves, b-… and c-… how the pieces do. Held still, they are the whole
+   painting. A piece that runs past the edge is painted to join up with itself. None has a pause in it. */
+.bv-mat { --sheet-a: var(--tile-a); --sheet-b: var(--tile-b); --sheet-c: var(--tile-c); }
+.board > .bv-mat { --sheet-a: var(--mat-a); --sheet-b: var(--mat-b); --sheet-c: var(--mat-c); }
+.bv-mat i { opacity: var(--k, 1); }
+.bv-mat.dim .a { --k: .44; }
+.bv-mat .b { --k: var(--k-b, 1); }
+.bv-mat .c { --k: var(--k-c, 1); }
+.bv-mat:not([class*=" b-"]) .b, .bv-mat:not([class*=" c-"]) .c { display: none; }
+/* what runs by: twice as long as the board, the picture on it twice */
+.bv-mat:is(.go-fall, .go-rise, .go-march) .a, .bv-mat:is(.b-roll, .b-type) .b { bottom: auto; height: 200%; background-size: 100% 50%; background-repeat: repeat-y; }
+.bv-mat.go-cross .a, .bv-mat:is(.b-cross, .b-back, .b-shine, .b-wave, .b-gleam) .b, .bv-mat:is(.c-cross, .c-glide, .c-step) .c { right: auto; width: 200%; background-size: 50% 100%; background-repeat: repeat-x; }
+.bv-mat:is(.b-wind, .b-beam) .b { inset: -22%; }
 @keyframes bv-field { from { transform: skewX(-3.4deg) scale(1.14); } to { transform: skewX(3.4deg) scale(1.14); } }
-@keyframes bv-flow { 0%, 100% { transform: translate(-4%, -2.5%) scale(1.12); } 50% { transform: translate(4%, 3%) scale(1.15); } }
-@keyframes bv-tilt { from { transform: rotate(-3deg) scale(1.12); } to { transform: rotate(3deg) scale(1.12); } }
+@keyframes bv-flow { 0%, 100% { transform: translate(-5.5%, -4%) scale(1.14); } 50% { transform: translate(5.5%, 4.5%) scale(1.17); } }
+@keyframes bv-swing { from { transform: translateX(-2.6%) rotate(-2.8deg) scale(1.13); } to { transform: translateX(2.6%) rotate(2.8deg) scale(1.13); } }
 @keyframes bv-cross { from { transform: translateX(-50%); } to { transform: none; } }
 @keyframes bv-wind { 0%, 100% { transform: translate(-3.5%, -2%) rotate(-2.4deg); } 50% { transform: translate(3.5%, 2.5%) rotate(2.6deg); } }
 @keyframes bv-near { from { transform: none; } to { transform: scaleY(1.5); } }
+@keyframes bv-floor { from { transform: none; } to { transform: scale(1.5); } }
+@keyframes bv-phase { 0%, 100% { opacity: var(--k, 1); } 33.33% { opacity: 0; } 66.67% { opacity: 0; } }
+@keyframes bv-pulse { 50% { opacity: calc(var(--k, 1) * .12); } }
+@keyframes bv-drape { from { transform: translateX(-4%) skewX(-4deg) scale(1.13); } to { transform: translateX(4%) skewX(4deg) scale(1.13); } }
+@keyframes bv-swim { from { transform: translate(-3%, 7%) rotate(-3deg); } to { transform: translate(3%, -7%) rotate(3deg); } }
+@keyframes bv-flit { 0%, 100% { transform: translate(-6%, 3%) rotate(-7deg); } 22% { transform: translate(2%, -5%) rotate(5deg); } 46% { transform: translate(8%, 2%) rotate(-3deg); } 71% { transform: translate(1%, 8%) rotate(7deg); } }
+@keyframes bv-fan { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes bv-drip { from { transform: scaleY(.88); } to { transform: scaleY(1.2); } }
+@keyframes bv-shimmer { from { transform: translate(-1.5%, -1%) scaleX(.78); } to { transform: translate(1.5%, 1.6%) scaleX(1.25); } }
+@keyframes bv-bleed { from { transform: scale(.93); } to { transform: scale(1.12); } }
+@keyframes bv-rub { from { transform: translate(-6%, -4%); } to { transform: translate(6%, 4%); } }
+@keyframes bv-rub2 { from { transform: translate(-6%, 4%); } to { transform: translate(6%, -4%); } }
+@keyframes bv-march { from { transform: translateX(-6.25%); } to { transform: translateX(6.25%); } }
+@keyframes bv-boil { to { transform: translateY(-100%); } }
 .go-sway .a { transform-origin: 50% 100%; animation: bv-field 3.4s ease-in-out infinite alternate; }
 .go-flow .a { animation: bv-flow 9s ease-in-out infinite; }
-.go-tilt .a { animation: bv-tilt 4.5s ease-in-out infinite alternate; }
+.go-swing .a { animation: bv-swing 3.6s ease-in-out infinite alternate; }
 .go-turn .a { inset: -22%; animation: bv-spin 40s linear infinite; }
-.go-hum .a { animation: bv-hum 4s ease-in-out infinite; }
-.go-glow .c { inset: 10% -30% -50%; background: radial-gradient(closest-side, #ff6a14, transparent); opacity: .75; animation: bv-breathe 2.4s ease-in-out infinite; }
-.go-hum.go-glow .c { inset: 20%; background: radial-gradient(closest-side, #ff4ab0, transparent); opacity: .7; animation: bv-roam 9s linear infinite; }
-@keyframes bv-roam { 0%, 100% { transform: translate(-70%, -60%); } 25% { transform: translate(60%, -50%); } 50% { transform: translate(70%, 60%); } 75% { transform: translate(-50%, 70%); } }
-.bv-mat:is(.b-fall, .b-float, .b-rain, .b-code, .b-step) .b, .bv-mat:is(.c-fall, .c-float) .c { bottom: auto; height: 200%; background-size: 100% 50%; background-repeat: repeat-y; }
-.bv-mat:is(.b-cross, .b-sand, .b-shine, .b-wave) .b, .bv-mat.c-cross .c { right: auto; width: 200%; background-size: 50% 100%; background-repeat: repeat-x; }
-.bv-mat:is(.b-wind, .b-beam) .b { inset: -22%; }
-.b-fall .b { animation: bv-drop 11s linear infinite; }
-.b-float .b { animation: bv-rise 11s linear infinite; }
-.c-float .c { animation: bv-rise 13s linear infinite; }
-.b-rain .b { animation: bv-fall .95s linear infinite; }
-.b-code .b { animation: bv-fall 8s linear infinite; }
-.b-step .b { animation: bv-fall 12s steps(40) infinite; }
-.b-cross .b { animation: bv-cross 24s linear infinite; }
-.c-cross .c { animation: bv-cross 22s linear infinite; }
-.b-sand .b { animation: bv-cross 4.5s linear infinite; }
+.go-fall .a { animation: bv-fall 15s linear infinite; }
+.go-rise .a { animation: bv-rise 15s linear infinite; }
+.go-march .a { animation: bv-fall 15s steps(60) infinite; }
+.go-cross .a { animation: bv-cross 20s linear infinite; }
+.go-phase .a { animation: bv-phase 5.4s linear infinite; }
+.bv-mat:is(.b-phase, .c-phase) :is(.b, .c) { opacity: 0; }
+.b-phase .b { animation: bv-phase 5.4s linear -3.6s infinite; }
+.c-phase .c { animation: bv-phase 5.4s linear -1.8s infinite; }
+.b-cross .b { animation: bv-cross 22s linear infinite; }
+.c-cross .c { animation: bv-cross 26s linear infinite; }
+.b-back .b { animation: bv-cross 15s linear infinite reverse; }
+.c-step .c { animation: bv-cross 24s steps(80) infinite; }
+.b-march .b { animation: bv-march 4s steps(10) infinite alternate; }
+.b-roll .b { animation: bv-fall 13s linear infinite; }
+.b-type .b { animation: bv-rise 9s steps(20) infinite; }
+.b-boil .b { bottom: auto; height: 300%; animation: bv-boil .84s steps(3) infinite; }
+.b-gleam .b { animation: bv-cross 11s linear infinite; }
+.c-glide .c { animation: bv-cross 15s linear infinite; }
 .b-shine .b { animation: bv-cross 9s linear infinite; }
 .b-wave .b { animation: bv-cross 13s linear infinite; }
 .b-wind .b { animation: bv-wind 6s ease-in-out infinite; }
 .b-beam .b { animation: bv-spin 26s linear infinite; }
-.b-streak .b { inset: 6% auto auto 0; width: 62%; height: 12.4%; animation: bv-shoot 3.4s ease-in infinite; }
 .b-gear .b { inset: 32% -22% -22% 32%; animation: bv-spin 14s linear infinite; }
 .c-cog .c { inset: -24% 34% 34% -24%; animation: bv-spin 14s linear infinite reverse; }
-.b-grid .b { top: 69%; transform-origin: 50% 0; animation: bv-near 1.5s linear infinite; }
-.b-grid.c-cross .b { top: 79%; }
-@keyframes bv-blink { 0%, 100% { opacity: 0; transform: scale(.94); } 50% { opacity: var(--k, 1); transform: none; } }
-.b-twinkle .b, .c-twinkle .c { animation: bv-twinkle 2.2s ease-in-out infinite; }
-.b-glint .b, .c-glint .c { animation: bv-blink 2.2s ease-in-out infinite; }
+.b-grid .b { top: 68.75%; transform-origin: 50% 0; animation: bv-near 1.5s linear infinite; }
+.b-floor .b { top: 79.17%; transform-origin: 50% 0; animation: bv-floor 2.2s linear infinite; }
+.b-sway .b { transform-origin: 50% 100%; animation: bv-field 4.1s ease-in-out -2.6s infinite alternate; }
+.c-sway .c { transform-origin: 50% 100%; animation: bv-field 3.7s ease-in-out -1.2s infinite alternate; }
+.b-swing .b { animation: bv-swing 4.3s ease-in-out -3s infinite alternate; }
+.c-swing .c { animation: bv-swing 3.7s ease-in-out -.6s infinite alternate; }
+.b-drape .b { transform-origin: 50% 100%; animation: bv-drape 5s ease-in-out infinite alternate; }
+.c-drape .c { transform-origin: 50% 100%; animation: bv-drape 6.4s ease-in-out -6.4s infinite alternate; }
+.b-swim .b { animation: bv-swim 4.4s ease-in-out infinite alternate; }
+.b-flit .b { animation: bv-flit 7s ease-in-out infinite; }
+.b-fan .b { transform-origin: 50% 108%; animation: bv-fan 3s ease-in-out infinite alternate; }
+.c-fan .c { transform-origin: 50% 108%; animation: bv-fan 3.8s ease-in-out -3.2s infinite alternate; }
+.b-drip .b { transform-origin: 50% 0; animation: bv-drip 3.6s ease-in-out infinite alternate; }
+.c-shimmer .c { animation: bv-shimmer 1.7s ease-in-out infinite alternate; }
+.b-bleed .b { animation: bv-bleed 5s ease-in-out infinite alternate; }
+.c-bleed .c { animation: bv-bleed 4s ease-in-out -4s infinite alternate; }
+.b-rub .b { animation: bv-rub 2.8s ease-in-out infinite alternate; }
+.c-rub .c { animation: bv-rub2 3.4s ease-in-out -2s infinite alternate; }
+.b-twinkle .b { animation: bv-twinkle 2.6s ease-in-out infinite; }
+.c-twinkle .c { animation: bv-twinkle 3s ease-in-out -1.5s infinite; }
+/* a whole night sky drifts together, its stars twinkling as it goes */
+.go-heavens .a { animation: bv-flow 12s ease-in-out infinite; }
+.go-heavens .b { animation: bv-flow 12s ease-in-out infinite, bv-twinkle 2.6s ease-in-out infinite; }
+.go-heavens .c { animation: bv-flow 12s ease-in-out infinite, bv-twinkle 3s ease-in-out -1.5s infinite; }
+.b-pulse .b { animation: bv-pulse 3.8s ease-in-out infinite; }
+.c-pulse .c { animation: bv-pulse 3.8s ease-in-out -1.9s infinite; }
+.b-hum .b { animation: bv-hum 4s ease-in-out infinite; }
+.c-hum .c { animation: bv-hum 3.1s ease-in-out -1.3s infinite; }
+.c-bolt .c { animation: bv-bolt 6.2s linear infinite; }
+.b-rest .b, .c-rest .c { animation: none; }
 
 /* light letters on a dark picture have a soft edge, so they read over its brightest parts */
 html.board-deep[data-finish]:not([data-letterfx]) :is(#board, .try-board) .ltr { text-shadow: 0 0 .09em rgba(0, 0, 0, .85), 0 0 .28em rgba(0, 0, 0, .7); }
@@ -215,7 +261,7 @@ html.board-deep[data-finish]:not([data-letterfx]) :is(#board, .try-board) .ltr {
 html.still-boards .board-live i { animation: none !important; }
 /* Reduce Flashing: the storm rains on without its lightning */
 html.less-flash .bv-storm :is(.a, .c) { animation: none !important; }
-html.less-flash .go-hum .a { animation: none !important; }
+html.less-flash :is(.b-hum .b, .c-hum .c, .c-bolt .c) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .board-live i, .board-live::after { animation: none !important; } }
 
 /* while a board show plays, its flying squares never add a sideways scroll */
