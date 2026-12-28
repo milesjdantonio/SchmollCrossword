@@ -23,12 +23,30 @@ describe("painted boards", () => {
   it("gives every board letters that stand out from its squares", () => {
     for (const b of boards) expect(contrast(b.cell, b.ink), b.name).toBeGreaterThan(7);
   });
-  it("has something passing over each, and only names boards that exist", () => {
-    const table = /const PASSING = \{([\s\S]*?)\n {4}\};/.exec(source)![1]!;
-    for (const [, kind, names] of table.matchAll(/(\w+): \[([^\]]*)\]/g)) {
-      expect(css).toContain(`.ov-${kind}`);
-      for (const [, name] of names!.matchAll(/"([^"]+)"/g)) expect(boards.map(b => b.name)).toContain(name);
+  it("moves every board the way the thing it's made of would", () => {
+    const table = /const GEM = [\s\S]*?const MOVES = \{[\s\S]*?\n {4}\};/.exec(source)![0];
+    const moves = new Function(`${table}; return MOVES;`)() as Record<string, string>;
+    expect(Object.keys(moves).sort()).toEqual(boards.map(b => b.name).sort());
+    for (const [name, line] of Object.entries(moves)) {
+      const sheets = line.split(" ").filter(w => w.includes(":")), itself = line.split(" ").filter(w => !w.includes(":"));
+      expect(sheets.length, name).toBeLessThanOrEqual(2);
+      sheets.forEach((w, i) => {
+        const [how, what] = w.split(":");
+        expect(existsSync(resolve(web, `img/lm/mv-${what}.webp`)), `${name}: ${what}`).toBe(true);
+        expect(css, `${name}: ${how}`).toMatch(new RegExp(`\\.${"bc"[i]}-${how} \\.${"bc"[i]}(?:, [^{]*)? \\{[^}]*animation:`));
+      });
+      for (const w of itself) expect(css, `${name}: ${w}`).toMatch(new RegExp(`\\.go-${w} \\.[ac] \\{[^}]*animation:`));
     }
+  });
+  it("never leaves a board waiting: what passes over it has no pause at either end", () => {
+    for (const name of ["cross", "drop", "rise", "fall", "spin", "flow", "field", "tilt", "wind", "near"]) {
+      const frames = new RegExp(`@keyframes bv-${name} \\{(.*)\\}`).exec(css)![1]!;
+      expect(frames, name).not.toMatch(/\d+%, \d+%/.exec(frames)?.[0] === "0%, 100%" ? /(?!)/ : /\d+%, \d+%/);
+    }
+    expect(css).toMatch(/\.cl-board:not\(\.seen, \.bx-prize \*\) \.board-live i \{ animation: none/);
+  });
+  it("uses only pictures that exist", () => {
+    for (const [, what] of /const NIGHT = \[(.*)\]/.exec(source)![1]!.matchAll(/"(\w+)"/g)) expect(existsSync(resolve(web, `img/lm/mv-${what}_n.webp`)), what).toBe(true);
     for (const [, url] of css.matchAll(/url\((\/img\/l[mb]\/[^)]+)\)/g)) expect(existsSync(resolve(web, "." + url)), url).toBe(true);
   });
   it("has a picture for every highlight with no motion of its own", () => {

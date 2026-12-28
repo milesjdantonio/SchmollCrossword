@@ -94,18 +94,31 @@ export function startCollection() {
         ["Pinwheel", "Living", "r", "#fffafc", "#d8407a", "#4a0a24", "pinwheel"],
         ["Party Popper", "Living", "r", "#fffdf4", "#4a4468", "#1e1a34", "confetti"]
     ];
-    // The boards that aren't living are painted too: each is made of what it's named after (img/lm, living-boards.css), and
-    // something passes over it: a band of light unless it says otherwise here
-    const PASSING = {
-        petals: ["Cherry Blossom", "Rose"], leaves: ["Autumn", "Forest"], snow: ["Glacier", "Pine"], rain: ["Storm"], bubbles: ["Deep Sea", "Lagoon", "Coral", "Bubblegum"], embers: ["Volcano", "Phoenix"],
-        code: ["Terminal"], hum: ["Neon Pink", "Neon Green", "Arcade"], stars: ["Midnight", "Starlight", "Dusk", "Eclipse", "Aurora", "Synthwave"],
-        glint: ["Gold", "Silver", "Platinum", "Rose Gold", "Royal", "Ruby", "Emerald", "Sapphire", "Amethyst", "Topaz", "Garnet", "Aquamarine", "Citrine", "Peridot", "Opal", "Pearl", "Tanzanite", "Lapis"]
+    // the colours that aren't living are painted too: each is made of what it's named after (img/lm, living-boards.css), and
+    // moves the way that thing would. In a line: how the picture itself moves (sway, flow, turn...; nothing for a wall or
+    // paper), then one or two sheets that pass over it, as how:what (img/lm/mv-<what>.webp)
+    const GEM = "tilt beam:beams glint:sparkle_a", FIELD = "sway cross:fluff", DAPPLED = "wind:shade", CLOTH = "wave:folds2", POLISHED = "shine:shine";
+    const MOVES = {
+        "Paper": DAPPLED, "Ink": "fall:drops", "Slate": "rain:rain", "Charcoal": POLISHED, "Cream": DAPPLED, "Newsprint": DAPPLED, "Sepia": DAPPLED,
+        "Sky": "cross:clouds", "Dawn": "cross:mist cross:birds", "Sunset": "cross:mist cross:birds", "Cotton Candy": "flow cross:mist", "Dusk": "cross:mist twinkle:stars", "Midnight": "cross:mist twinkle:stars",
+        "Starlight": "flow streak:streak twinkle:stars", "Aurora": "wind:aurora twinkle:stars", "Eclipse": "turn twinkle:stars", "Storm": "rain:rain cross:mist",
+        "Grass": FIELD, "Meadow": FIELD, "Wheat": FIELD, "Lavender": FIELD, "Bamboo": "sway fall:greenleaf", "Olive": "tilt fall:greenleaf", "Pine": "tilt fall:flakes", "Glacier": "fall:flakes",
+        "Autumn": "fall:leaves", "Forest": "fall:leaves", "Sunflower": "fall:sunflower", "Cherry Blossom": "tilt fall:petal", "Rose": "fall:petal", "Moss": DAPPLED, "Brick": DAPPLED, "Stone": DAPPLED, "Clay": DAPPLED,
+        "Desert": "sand:sand", "Volcano": "float:embers glow", "Phoenix": "tilt float:embers glow", "Lagoon": "flow wind:ripple_a float:bubbles", "Deep Sea": "flow wind:ripple_b float:bubbles", "Coral": "sway float:bubbles", "Navy": "float:bubbles",
+        "Tomato": "fall:tomato", "Grape": "fall:grape", "Lemon": "fall:lemon", "Lime": "fall:lime", "Peach": "fall:peach", "Blueberry": "fall:blueberry", "Raspberry": "fall:raspberry", "Watermelon": "fall:seeds",
+        "Mint": "fall:mint", "Bubblegum": "float:gum", "Licorice": "fall:allsorts", "Cocoa": "fall:mallow", "Caramel": "fall:syrup", "Honey": "fall:syrup", "Vanilla": "turn", "Matcha": "turn",
+        "Denim": CLOTH, "Teal": CLOTH, "Mustard": CLOTH, "Plum": "flow " + POLISHED,
+        "Ruby": GEM, "Emerald": GEM, "Sapphire": GEM, "Amethyst": GEM, "Topaz": GEM, "Garnet": GEM, "Aquamarine": GEM, "Citrine": GEM, "Peridot": GEM, "Tanzanite": GEM, "Obsidian": "beam:beams glint:sparkle_b",
+        "Opal": "flow beam:rainbow glint:sparkle_a", "Pearl": "flow beam:rainbow glint:sparkle_b", "Moonstone": "flow beam:rainbow", "Lapis": "fall:golddust", "Royal": "fall:golddust",
+        "Jade": POLISHED, "Turquoise": POLISHED, "Rose Quartz": POLISHED, "Malachite": POLISHED, "Onyx": "flow " + POLISHED, "Iron": POLISHED, "Bronze": POLISHED, "Copper": POLISHED, "Brass": "gear:gear cog:gear",
+        "Silver": POLISHED + " glint:sparkle_a", "Gold": POLISHED + " glint:sparkle_a", "Rose Gold": "flow " + POLISHED + " glint:sparkle_b", "Platinum": "turn glint:sparkle_b", "Chrome": "flow " + POLISHED,
+        "Blueprint": "cross:planes", "Chalkboard": "float:chalk", "Terminal": "code:code2", "Pocket Console": "step:handheld", "Arcade": "step:pixels", "Neon Pink": "hum glow", "Neon Green": "hum fall:lines",
+        "Synthwave": "grid:rungs twinkle:stars", "Vaporwave": "grid:rungs_v cross:mist"
     };
-    const passing = name => Object.keys(PASSING).find(k => PASSING[k].includes(name)) || "sheen";
     // (two rewards were renamed: their ids stay the old ones, so whoever owns one keeps it)
     const KEPT = { "pixel-glitch": "space-invader", "little-glitches": "little-invaders" };
     const slug = s => { const id = s.toLowerCase().replace(/[^a-z0-9]+/g, "-"); return KEPT[id] || id; };
-    const COLOURS = COLOUR_ROWS.map(([name, family, r, cell, grid, ink, live]) => ({ id: (live ? "board-live-" : "board-") + slug(name), kind: "colour", name, family, rarity: UNCOMMON.has(name) ? "uncommon" : RARITY[r], cell, grid, ink, live, ...(live ? {} : { mat: slug(name), pass: passing(name) }) }))
+    const COLOURS = COLOUR_ROWS.map(([name, family, r, cell, grid, ink, live]) => ({ id: (live ? "board-live-" : "board-") + slug(name), kind: "colour", name, family, rarity: UNCOMMON.has(name) ? "uncommon" : RARITY[r], cell, grid, ink, live, ...(live ? {} : { mat: slug(name), moves: MOVES[name] }) }))
         .map((x, i) => ({ ...x, i })).sort((a, b) => rank(a) - rank(b) || a.i - b.i);            // common first, legendary last
     const FAMILIES = [...new Set(COLOURS.map(c => c.family))];
 
@@ -286,19 +299,42 @@ export function startCollection() {
     function liveLayer(motion) {
         return U.el("div", { class: "board-live bv-" + motion, "aria-hidden": "true" }, U.el("i", { class: "a" }), U.el("i", { class: "b" }), U.el("i", { class: "c" }));
     }
+    // sheets that are dark have a pale one for boards with light letters
+    const NIGHT = ["shade", "drops", "seeds", "handheld"];
     // the picture a plain board is made of, with what passes over it. A light board in dark mode wears it fainter
     function matLayer(x) {
         const layer = liveLayer("mat");
-        layer.classList.add("ov-" + x.pass);
+        const deep = isDark() || luminance(x.cell) < 0.35, how = x.moves.split(" "), passing = how.filter(w => w.includes(":")).map(w => w.split(":"));
+        for (const w of how) if (!w.includes(":")) layer.classList.add("go-" + w);
+        passing.forEach(([way, sheet], i) => { const s = "bc"[i]; layer.classList.add(s + "-" + way); layer.style.setProperty("--sheet-" + s, `url("/img/lm/mv-${sheet}${deep && NIGHT.includes(sheet) ? "_n" : ""}.webp")`); });
         layer.classList.toggle("dim", isDark() && luminance(x.cell) >= 0.35);
+        layer.classList.toggle("deep", deep);     // (light letters: what passes under them is fainter)
         layer.style.setProperty("--mat", `url("/img/lm/${x.mat}.webp")`);
         layer.style.setProperty("--mat-s", `url("/img/lm/s/${x.mat}.webp")`);
         return layer;
     }
+    // the little boards move while they're on the screen; one that scrolls in starts once the scrolling stops,
+    // two at a time (all at once is a long pause)
+    const waiting = new Set<any>(); let settle: any = 0;
+    function startSome() {
+        let n = 0;
+        for (const box of waiting) { box.classList.add("seen"); waiting.delete(box); if (++n === 2) break; }
+        if (waiting.size) settle = setTimeout(startSome, 50);
+    }
+    function startSoon() { clearTimeout(settle); settle = setTimeout(startSome, 160); }
+    const onScreen = typeof IntersectionObserver === "function" ? new IntersectionObserver(list => {
+        for (const e of list) {
+            if (e.isIntersecting) waiting.add(e.target);
+            else { waiting.delete(e.target); e.target.classList.remove("seen"); }
+        }
+        if (waiting.size) startSoon();
+    }) : null;
+    if (onScreen) document.addEventListener("scroll", () => { if (waiting.size) startSoon(); }, { capture: true, passive: true });
+    function onSight(box) { if (onScreen) onScreen.observe(box); else box.classList.add("seen"); }
     // what lies on a board of this colour (null: nothing does)
     function boardLayer(x) {
         const layer = x && x.mat ? matLayer(x) : x && x.live ? liveLayer(x.live) : null;
-        if (layer) layer.dataset.of = x.id + (layer.classList.contains("dim") ? " dim" : "");
+        if (layer) layer.dataset.of = x.id + (layer.classList.contains("dim") ? " dim" : layer.classList.contains("deep") ? " deep" : "");
         return layer;
     }
     function liven() {
@@ -508,6 +544,7 @@ export function startCollection() {
         if (x.kind === "colour") {
             const c = forMode(x, isDark()), box = U.el("span", { class: "cl-board live-board", html: colourPreview(c) });
             box.append(boardLayer(x), U.el("span", { class: "cl-over", html: colourPreview(c, true) }));
+            onSight(box);
             return box;
         }
         if (x.kind === "letters") return lettersPreview(x);

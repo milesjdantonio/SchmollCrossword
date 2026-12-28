@@ -184,6 +184,18 @@ function InkPicker({ api, draw }: { api: CollectionApi; draw(): void }) {
   );
 }
 
+/** Boards hold still when the player turned that off: said here, where someone would wonder, with the way back. */
+function HeldStill() {
+  const [still, setStill] = useState(() => document.documentElement.classList.contains("still-boards"));
+  if (!still) return null;
+  return (
+    <p className="coll-still" role="note">
+      <span>Boards are holding still. Moving Decorations is off in Settings.</span>
+      <button type="button" className="btn small" onClick={() => { Sound.play("select"); Settings.set("detailDecor", true); setStill(false); }}>Turn On</button>
+    </p>
+  );
+}
+
 // kept between openings
 let tab = "colour";
 let filter = "All";
@@ -228,6 +240,7 @@ function Card({ api, close }: { api: CollectionApi; close(): void }) {
                 <button key={f} type="button" className={"coll-chip" + (filter === f ? " on" : "")} aria-pressed={filter === f} onClick={press(() => { filter = f; })}>{f}</button>
               ))}
             </div>
+            {tab === "colour" ? <HeldStill /> : null}
             {(tab === "highlight" || tab === "letters") ? <InkPicker api={api} draw={draw} /> : null}
             <Grid name={"coll-grid " + tab} tiles={[...(rarity === "All" && filter === "All" ? [tile(none, on === "", true)] : []), ...list.map(x => tile(x, on === x.id, api.owns(x.id)))]} />
             {list.length ? null : <p className="coll-empty">Nothing here yet.</p>}

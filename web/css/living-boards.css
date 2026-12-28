@@ -149,62 +149,73 @@
 .bv-confetti .b { animation: bv-drop 6.5s linear infinite; }
 .bv-confetti .c { animation: bv-drop 10s linear infinite; }
 
-/* A plain board is made of something too: its picture (--mat, or --mat-s on a tile), and what passes over it (.ov-…) */
+/* A plain board is made of something too: its picture (--mat, or --mat-s on a tile). go-… is how the picture itself moves,
+   b-… and c-… how the sheets over it do (the table is MOVES in collection.js). A moving sheet is bigger than the board, so
+   its edge never shows, and none of them has a pause in it. */
 .bv-mat { --sheet-a: var(--mat-s); }
 .board > .bv-mat { --sheet-a: var(--mat); }
 .bv-mat.dim .a { opacity: .52; }
-.bv-mat .c { display: none; }
-.ov-sheen { --sheet-b: url(/img/lm/mv-sheen.webp); }
-.ov-sheen .b { transform: translateX(-120%); animation: bv-sweep 9s ease-in-out infinite; }
-.ov-glint { --sheet-b: url(/img/lm/mv-glint-a.webp); --sheet-c: url(/img/lm/mv-glint-b.webp); }
-.ov-glint .c { display: block; }
-.ov-glint :is(.b, .c) { opacity: 0; animation: bv-glint 3.4s ease-in-out infinite; }
-.ov-glint .c { animation-delay: -1.7s; }
-.ov-petals { --sheet-b: url(/img/lb/petals-b.webp); }
-.ov-leaves { --sheet-b: url(/img/lm/mv-leaves.webp); }
-.ov-snow { --sheet-b: url(/img/lb/snow-b.webp); }
-.ov-rain { --sheet-b: url(/img/lb/storm-b.webp); }
-.ov-bubbles { --sheet-b: url(/img/lb/ocean-b.webp); }
-.ov-embers { --sheet-b: url(/img/lb/lava-c.webp); }
-.ov-code { --sheet-b: url(/img/lb/code-b.webp); }
-.ov-stars { --sheet-b: url(/img/lb/nebula-c.webp); }
-.board > .ov-petals { --sheet-b: url(/img/lb/big/petals-b.webp); }
-.board > .ov-snow { --sheet-b: url(/img/lb/big/snow-b.webp); }
-.board > .ov-rain { --sheet-b: url(/img/lb/big/storm-b.webp); }
-.board > .ov-bubbles { --sheet-b: url(/img/lb/big/ocean-b.webp); }
-.board > .ov-embers { --sheet-b: url(/img/lb/big/lava-c.webp); }
-.board > .ov-code { --sheet-b: url(/img/lb/big/code-b.webp); }
-.board > .ov-stars { --sheet-b: url(/img/lb/big/nebula-c.webp); }
-:is(.ov-petals, .ov-leaves, .ov-snow, .ov-rain, .ov-bubbles, .ov-embers, .ov-code) .b { bottom: auto; height: 200%; background-size: 100% 50%; background-repeat: repeat-y; }
-.ov-petals .b { animation: bv-drop 11s linear infinite; }
-.ov-leaves .b { animation: bv-drop 13s linear infinite; }
-.ov-snow .b { animation: bv-fall 12s linear infinite; }
-.ov-rain .b { opacity: .7; animation: bv-fall 1.3s linear infinite; }
-.ov-bubbles .b { animation: bv-rise 13s linear infinite; }
-.ov-embers .b { animation: bv-rise 9s linear infinite; }
-.ov-code .b { opacity: .5; animation: bv-fall 12s linear infinite; }
-.ov-stars .b { animation: bv-twinkle 3.6s ease-in-out infinite; }
-.ov-hum .a { animation: bv-hum 4s ease-in-out infinite; }
+.bv-mat.deep { --k: .5; }
+.bv-mat:is([class*=" b-"]) .b, .bv-mat.c-cross .c, .bv-mat.c-float .c, .bv-mat.c-cog .c { opacity: var(--k, 1); }
+.bv-mat:not([class*=" b-"]) .b, .bv-mat:not([class*=" c-"], .go-glow) .c { display: none; }
+@keyframes bv-field { from { transform: skewX(-3.4deg) scale(1.14); } to { transform: skewX(3.4deg) scale(1.14); } }
+@keyframes bv-flow { 0%, 100% { transform: translate(-4%, -2.5%) scale(1.12); } 50% { transform: translate(4%, 3%) scale(1.15); } }
+@keyframes bv-tilt { from { transform: rotate(-3deg) scale(1.12); } to { transform: rotate(3deg) scale(1.12); } }
+@keyframes bv-cross { from { transform: translateX(-50%); } to { transform: none; } }
+@keyframes bv-wind { 0%, 100% { transform: translate(-3.5%, -2%) rotate(-2.4deg); } 50% { transform: translate(3.5%, 2.5%) rotate(2.6deg); } }
+@keyframes bv-near { from { transform: none; } to { transform: scaleY(1.5); } }
+.go-sway .a { transform-origin: 50% 100%; animation: bv-field 3.4s ease-in-out infinite alternate; }
+.go-flow .a { animation: bv-flow 9s ease-in-out infinite; }
+.go-tilt .a { animation: bv-tilt 4.5s ease-in-out infinite alternate; }
+.go-turn .a { inset: -22%; animation: bv-spin 40s linear infinite; }
+.go-hum .a { animation: bv-hum 4s ease-in-out infinite; }
+.go-glow .c { inset: 10% -30% -50%; background: radial-gradient(closest-side, #ff6a14, transparent); opacity: .75; animation: bv-breathe 2.4s ease-in-out infinite; }
+.go-hum.go-glow .c { inset: 20%; background: radial-gradient(closest-side, #ff4ab0, transparent); opacity: .7; animation: bv-roam 9s linear infinite; }
+@keyframes bv-roam { 0%, 100% { transform: translate(-70%, -60%); } 25% { transform: translate(60%, -50%); } 50% { transform: translate(70%, 60%); } 75% { transform: translate(-50%, 70%); } }
+.bv-mat:is(.b-fall, .b-float, .b-rain, .b-code, .b-step) .b, .bv-mat:is(.c-fall, .c-float) .c { bottom: auto; height: 200%; background-size: 100% 50%; background-repeat: repeat-y; }
+.bv-mat:is(.b-cross, .b-sand, .b-shine, .b-wave) .b, .bv-mat.c-cross .c { right: auto; width: 200%; background-size: 50% 100%; background-repeat: repeat-x; }
+.bv-mat:is(.b-wind, .b-beam) .b { inset: -22%; }
+.b-fall .b { animation: bv-drop 11s linear infinite; }
+.b-float .b { animation: bv-rise 11s linear infinite; }
+.c-float .c { animation: bv-rise 13s linear infinite; }
+.b-rain .b { animation: bv-fall .95s linear infinite; }
+.b-code .b { animation: bv-fall 8s linear infinite; }
+.b-step .b { animation: bv-fall 12s steps(40) infinite; }
+.b-cross .b { animation: bv-cross 24s linear infinite; }
+.c-cross .c { animation: bv-cross 22s linear infinite; }
+.b-sand .b { animation: bv-cross 4.5s linear infinite; }
+.b-shine .b { animation: bv-cross 9s linear infinite; }
+.b-wave .b { animation: bv-cross 13s linear infinite; }
+.b-wind .b { animation: bv-wind 6s ease-in-out infinite; }
+.b-beam .b { animation: bv-spin 26s linear infinite; }
+.b-streak .b { inset: 6% auto auto 0; width: 62%; height: 12.4%; animation: bv-shoot 3.4s ease-in infinite; }
+.b-gear .b { inset: 32% -22% -22% 32%; animation: bv-spin 14s linear infinite; }
+.c-cog .c { inset: -24% 34% 34% -24%; animation: bv-spin 14s linear infinite reverse; }
+.b-grid .b { top: 69%; transform-origin: 50% 0; animation: bv-near 1.5s linear infinite; }
+.b-grid.c-cross .b { top: 79%; }
+@keyframes bv-blink { 0%, 100% { opacity: 0; transform: scale(.94); } 50% { opacity: var(--k, 1); transform: none; } }
+.b-twinkle .b, .c-twinkle .c { animation: bv-twinkle 2.2s ease-in-out infinite; }
+.b-glint .b, .c-glint .c { animation: bv-blink 2.2s ease-in-out infinite; }
 
 /* light letters on a dark picture have a soft edge, so they read over its brightest parts */
-html.board-deep[data-finish]:not([data-letterfx]) :is(#board, .try-board) .ltr { text-shadow: 0 0 .1em rgba(0, 0, 0, .6), 0 .03em .06em rgba(0, 0, 0, .55); }
+html.board-deep[data-finish]:not([data-letterfx]) :is(#board, .try-board) .ltr { text-shadow: 0 0 .09em rgba(0, 0, 0, .85), 0 0 .28em rgba(0, 0, 0, .7); }
 
 /* the word you're on is over the picture: its own colour, not a tinted one. The square you're on is over its neighbours, so a
    highlight that reaches past it stays whole. :where keeps these weaker than a boss's warnings, which go over everything */
 :where(html[data-finish] :is(#board, .try-board):not(.solved) .cell.in-word:not(.block)) { z-index: 2; }
 :where(html[data-finish] :is(#board, .try-board):not(.solved) .cell.selected:not(.block)) { z-index: 3; }
 
-/* the little boards in the Collection and the boxes: still until pointed at, in use or just won */
+/* the little boards in the Collection and the boxes: they move while they're on the screen */
 .cl-board.live-board { position: relative; display: block; }
 .cl-board.live-board svg { display: block; }
 .cl-board .board-live { border-radius: 10%; }
 .cl-over { position: absolute; inset: 0; z-index: 2; }
-.cl-board .board-live:not(.cl-tile:is(:hover, :focus-within, .on) *, .bx-prize *) i { animation: none !important; }
+.cl-board:not(.seen, .bx-prize *) .board-live i { animation: none !important; }
 
 html.still-boards .board-live i { animation: none !important; }
 /* Reduce Flashing: the storm rains on without its lightning */
 html.less-flash .bv-storm :is(.a, .c) { animation: none !important; }
-html.less-flash .ov-hum .a { animation: none !important; }
+html.less-flash .go-hum .a { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .board-live i, .board-live::after { animation: none !important; } }
 
 /* while a board show plays, its flying squares never add a sideways scroll */
