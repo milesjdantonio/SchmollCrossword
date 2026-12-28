@@ -497,6 +497,15 @@ html[data-motion="lite"] .cx-verse button { animation: none; }
 @keyframes cd-wants { 50% { box-shadow: 0 0 0 4px #ffc93a, 0 0 28px #ffc93a; } }
 /* phones: the meter (and the worm's window, where spells are dragged) stays in sight while you scroll the board */
 @media (max-width: 700px), (pointer: coarse) { html.in-rift .rift-watch { position: sticky; top: 4px; z-index: 50; } }
+/* on a phone the meter is a slim strip, and its messages drop down under it for a moment, over the timer */
+@media (pointer: coarse) and (max-width: 780px) {
+    .rift-watch { margin-bottom: 8px; padding: 3px 8px 5px 4px; }
+    .rw-eye { width: 56px; height: 34px; }
+    .rw-top { min-height: 16px; line-height: 1.15; }
+    .rw-meter { height: 12px; margin: 3px 8px 1px; }
+    .rw-note { position: absolute; left: 12px; right: 12px; top: calc(100% + 5px); min-height: 0; padding: 7px 12px; border: 1px solid var(--cw-trim); border-radius: 12px; background: linear-gradient(135deg, var(--cw-bg1), var(--cw-bg2)); text-align: center; }
+    .rw-note:empty { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { .rw-omen.cd-feed.nudge, .cd-ball.nudge .cd-dung, .rift-watch.cd-wants { animation: none; } }
 
 /* ---- The Lava Cave's corruption: every trick is worked by hand ---- */

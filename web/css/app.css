@@ -692,7 +692,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
 .board-wrap { position: relative; }
 /* on a short phone the board shrinks so its last row stays above the keyboard (fitPhone in game.ts measures the rest) */
 @media (pointer: coarse) and (max-width: 780px) and (orientation: portrait) {
-    #puzzle .board-wrap { width: min(100%, max(250px, 100dvh - var(--phone-rest, 348px))); margin-inline: auto; }
+    #puzzle .board-wrap { width: min(100%, max(230px, 100dvh - var(--phone-rest, 348px))); margin-inline: auto; }
 }
 .board {
     --size: 5;
