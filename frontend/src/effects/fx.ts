@@ -20,7 +20,11 @@ export function startFx() {
     // (a reward being looked at is drawn as finely as the screen shows, with little else on the page. Everywhere else
     // it's 1.25x. Each step it eases off takes half a pixel, and never goes under 1x: stretched, it looks broken)
     const closeUp = () => document.documentElement.classList.contains("seeing") || !!document.querySelector(".coll-layer, .bx-reveal");
-    const sharp = () => U.dpr(U.touch() && document.documentElement.classList.contains("in-boss") ? 1 : Math.max(1, (closeUp() ? 2 : 1.25) - eased * 0.5));
+    const sharp = () => {
+        if (U.touch() && document.documentElement.classList.contains("in-boss")) return U.dpr(1);
+        const near = closeUp();
+        return U.dpr(Math.max(1, (near ? 2 : 1.25) - eased * 0.5), near);
+    };
     function size() {
         dpr = sharp();
         W = document.documentElement.clientWidth || innerWidth;     // (the size it's shown at: see worlds.js size())
@@ -28,7 +32,7 @@ export function startFx() {
         const w = Math.round(W * dpr), h = Math.round(H * dpr);
         if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     }
-    const CALM = 10000;                               // this long (ms) without trouble before a step is taken back
+    const CALM = 5000;                                // this long (ms) without trouble before a step is taken back
     size();
     addEventListener("resize", size);
     if (typeof ResizeObserver === "function") new ResizeObserver(() => { if (W !== document.documentElement.clientWidth || H !== document.documentElement.clientHeight) size(); }).observe(document.documentElement);
@@ -54,9 +58,11 @@ export function startFx() {
     // it's empty)
     cv.style.visibility = "hidden";
     function kick() {
-        if (stopFrame) return;
+        // (looked at with every burst, not only the first one after a quiet moment: pressing one reward after another
+        // never lets the canvas stop)
         while (eased && performance.now() - easedAt > CALM) { eased--; easedAt += CALM; }
         if (sharp() !== dpr) size();
+        if (stopFrame) return;
         cv.style.visibility = "";
         lastSX = scrollX; lastSY = scrollY;
         last = performance.now();

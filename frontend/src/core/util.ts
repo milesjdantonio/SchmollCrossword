@@ -163,7 +163,9 @@ const U = (() => {
         Settings.detailChanged();
     }
     // the pixels a moving picture is drawn with for each CSS pixel: at the most `most`, fewer when Sharpness is turned down
-    const dpr = (most: number) => Math.min(devicePixelRatio || 1, most) * [0.75, 0.9, 1][detail.sharp]!;
+    // (`near`: a picture being looked at up close. Auto leaves that one sharp; only the player's own choice lowers it)
+    const dpr = (most: number, near = false) => Math.min(devicePixelRatio || 1, most)
+        * (near && Settings.get("performance") === "auto" && Settings.get("detailSharp") == null ? 1 : [0.75, 0.9, 1][detail.sharp]!);
 
     const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 

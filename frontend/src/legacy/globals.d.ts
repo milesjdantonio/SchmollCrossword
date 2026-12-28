@@ -82,7 +82,7 @@ declare global {
     light(): boolean;
     flash(peak: number): number;
     calm(): boolean;
-    dpr(most: number): number;
+    dpr(most: number, near?: boolean): number;
     readonly detail: import("../core/detail").Detail;
     readonly autoLevel: 0 | 1 | 2;
     breathe(max?: number): Promise<void>;
