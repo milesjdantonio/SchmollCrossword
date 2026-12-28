@@ -300,7 +300,7 @@ export function startCollection() {
         return U.el("div", { class: "board-live bv-" + motion, "aria-hidden": "true" }, U.el("i", { class: "a" }), U.el("i", { class: "b" }), U.el("i", { class: "c" }));
     }
     // sheets that are dark have a pale one for boards with light letters
-    const NIGHT = ["shade", "drops", "seeds", "handheld"];
+    const NIGHT = ["shade", "drops", "seeds", "handheld", "clouds"];
     // the picture a plain board is made of, with what passes over it. A light board in dark mode wears it fainter
     function matLayer(x) {
         const layer = liveLayer("mat");

@@ -72,7 +72,7 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/mascot.js": { port: "src/core/mascot.ts", made: "2b81852f0bdb2dae" },
   "js/achievements.js": { port: "src/core/achievements.ts", made: "18dc88d26d81085a" },
   "js/boss-pace.js": { port: "src/core/boss-pace.ts", made: "348ffbfc1c99d4bc" },
-  "js/collection.js": { port: "src/core/collection.ts", made: "76cfcd651844240f" },
+  "js/collection.js": { port: "src/core/collection.ts", made: "3e77a5031cf5bdd7" },
   "js/challenge.js": { port: "src/core/challenge.ts", made: "565cd94bab6a399f" },
   "js/afk.js": { port: "src/core/afk.ts", made: "555e927d49a2c8cd" },
   "js/boot.js": { port: "src/plain/boot.ts", made: "b054cf0caddb2f8b" },
