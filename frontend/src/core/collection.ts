@@ -111,7 +111,7 @@ export function startCollection() {
         "Bamboo": "sway sway:own", "Lavender": "sway sway:own", "Cherry Blossom": "swing swing:own", "Wheat": "sway sway:own", "Pine": "swing swing:own", "Storm": "cross:own bolt:own",
         "Sunset": "cross:own shimmer:own", "Dawn": "cross:own glide:own", "Dusk": "cross:own rest:own", "Aurora": "drape:own drape:own", "Deep Sea": "swim:own sway:own", "Rose": "fall", "Mint": "fall",
         "Bubblegum": "rise", "Lemon": "fall", "Lime": "fall", "Peach": "fall", "Blueberry": "fall", "Licorice": "rise roll:own", "Caramel": "drip:own", "Cocoa": POLISHED, "Vanilla": "turn",
-        "Raspberry": "fall", "Cotton Candy": "cross:own", "Matcha": "turn", "Honey": "pulse:own pulse:own", "Watermelon": "roll:own rest:own", "Blueprint": "cross rest:own", "Chalkboard": "boil:own",
+        "Raspberry": "fall", "Cotton Candy": "cross:own", "Matcha": "turn", "Honey": "pulse:own pulse:own", "Watermelon": "swim:own rest:own", "Blueprint": "cross rest:own", "Chalkboard": "boil:own",
         "Newsprint": "rise", "Sepia": DAPPLED, "Terminal": "type:own", "Pocket Console": "march:own step:own", "Synthwave": "grid:own twinkle:own", "Vaporwave": "floor:own sway:own",
         "Neon Pink": "hum:own hum:own", "Neon Green": "pulse:own pulse:own", "Arcade": "march", "Midnight": "cross:own rest:own", "Royal": "flow rest:own pulse:own",
         "Starlight": "heavens twinkle:own twinkle:own", "Phoenix": "rise fan:own fan:own", "Eclipse": "beam:own twinkle:own"
@@ -302,7 +302,7 @@ export function startCollection() {
     }
     // the painting a plain board is made of, in its pieces, or with a light over it. A light board in dark mode wears it fainter
     // drawn in dark ink on a light board: in dark mode the same drawing is in light ink
-    const NIGHT = ["ink", "navy", "newsprint", "pocket-console", "stone", "pine"];
+    const NIGHT = ["ink", "navy", "newsprint", "pocket-console", "stone", "pine", "olive", "grass"];
     function matLayer(x) {
         const layer = liveLayer("mat");
         const pale = isDark() && luminance(x.cell) >= 0.35, deep = isDark() || luminance(x.cell) < 0.35, how = x.moves.split(" ");
