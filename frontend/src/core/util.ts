@@ -143,6 +143,8 @@ const U = (() => {
         const root = document.documentElement.classList;
         root.toggle("no-glow", !detail.glow);
         root.toggle("calm-decor", !detail.decor);
+        // (a board colour someone chose for how it moves is only held still by their own choice, never by Auto)
+        root.toggle("still-boards", !detail.decor && values.performance !== "auto" || values.detailDecor === false);
         root.toggle("less-flash", !!values.lessFlash);
         if (changed) judge.rest(performance.now());
         return changed;

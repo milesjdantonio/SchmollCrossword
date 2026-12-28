@@ -34,11 +34,11 @@ const { frameJudge, guess, isPerf, resolve, startAt, ROWS } = (() => {
         return cores <= 4 || memory <= 4 ? 1 : 2;
     }
     const DAY = 86400000;
-    /** What a visit starts at. A computer that was once too slow is tried a level higher after a week, then two, then four... */
+    /** What a visit starts at. A computer that was once too slow is tried a level higher the next day, then after two, then four... */
     function startAt(saved, first, now) {
         if (!saved || ![0, 1, 2].includes(saved.level))
             return { level: first, at: now, drops: 0 };
-        if (saved.level < first && now - saved.at > 7 * DAY * 2 ** Math.max(0, saved.drops - 1))
+        if (saved.level < first && now - saved.at > DAY * 2 ** Math.max(0, saved.drops - 1))
             return { level: saved.level + 1, at: now, drops: saved.drops };
         return saved;
     }
@@ -205,6 +205,8 @@ const U = (() => {
         const root = document.documentElement.classList;
         root.toggle("no-glow", !detail.glow);
         root.toggle("calm-decor", !detail.decor);
+        // (a board colour someone chose for how it moves is only held still by their own choice, never by Auto)
+        root.toggle("still-boards", !detail.decor && values.performance !== "auto" || values.detailDecor === false);
         root.toggle("less-flash", !!values.lessFlash);
         if (changed) judge.rest(performance.now());
         return changed;

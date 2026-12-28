@@ -8,7 +8,7 @@ interface Api extends CollectionApi {
   ITEMS: Record<string, Item>;
   see: { open(id: string, ids?: string[], changed?: () => void): void };
   rehearse(looks: Record<string, string> | null): void;
-  liveLayer(motion: string): HTMLElement;
+  boardLayer(item: Item | undefined): HTMLElement | null;
   trailAt(item: Item | undefined, cell: Element, letter: string): void;
   winAt(board: Element): void;
   look(): { icon: object | null; banner: object | null };
@@ -37,7 +37,7 @@ const ROWS = ["KIWI.", "INERT", "SNAKE", "SEVEN", ".REDS"];
 const SIZE = 5;
 const KIND_NAME: Record<string, string> = { colour: "Board", letters: "Font", highlight: "Highlight", trail: "Typing Trail", effect: "Win Effect", icon: "Icon", banner: "Banner" };
 
-function makeBoard(live: string | undefined, api: Api) {
+function makeBoard(colour: Item | undefined, api: Api) {
   let number = 0;
   const open = (r: number, c: number) => (ROWS[r]?.[c] ?? ".") !== ".";
   const cells = ROWS.flatMap((row, r) => [...row].map((letter, c) => {
@@ -47,7 +47,8 @@ function makeBoard(live: string | undefined, api: Api) {
       letter === "." ? null : U.el("span", { class: "ltr" })) as HTMLElement;
   }));
   const board = U.el("div", { class: "board try-board", style: { "--size": SIZE } }, ...cells) as HTMLElement;
-  if (live) board.append(api.liveLayer(live));
+  const layer = api.boardLayer(colour);
+  if (layer) board.append(layer);
   return { board, words: ROWS.map((row, r) => [...row].flatMap((letter, c) => (letter === "." ? [] : [{ cell: cells[r * SIZE + c]!, letter }]))), cells };
 }
 
@@ -70,7 +71,7 @@ function openSee(api: Api, id: string, ids: string[] = [id], changed: () => void
 
   /** A real board, wearing it: types a puzzle, solves it, and starts over until something else is shown. */
   async function perform(x: Item, mine: number) {
-    const { board, words, cells } = makeBoard((api.ITEMS[api.equipped("colour")] || x).live, api);
+    const { board, words, cells } = makeBoard(api.ITEMS[api.equipped("colour")], api);
     stage.replaceChildren(U.el("div", { class: "see-board" }, board));
     const letterOf = (cell: Element) => cell.querySelector<HTMLElement>(".ltr");
     const wait = async (ms: number) => { await new Promise(next => setTimeout(next, ms)); return mine === run && board.isConnected; };

@@ -65,7 +65,7 @@ const Collection = (() => {
         ["Cocoa", "Sweets", "r", "#3a2418", "#1e120a", "#ffe8d0"], ["Vanilla", "Sweets", "c", "#fffcf0", "#e0d0a0", "#3a3218"],
         ["Raspberry", "Sweets", "c", "#fff0f4", "#d0305a", "#4a0a1c"], ["Cotton Candy", "Sweets", "r", "#fdf2ff", "#a8c8ff", "#3a2a5a"],
         ["Matcha", "Sweets", "r", "#f2f8e6", "#6a8a3a", "#22300e"], ["Honey", "Sweets", "c", "#fff8e0", "#e0a020", "#3e2a00"],
-        ["Watermelon", "Sweets", "r", "#fff0f0", "#2f9a4a", "#8a1020"],
+        ["Watermelon", "Sweets", "r", "#fff0f0", "#2f9a4a", "#3a0810"],
         ["Blueprint", "Retro", "r", "#1e4a8c", "#cfe2ff", "#ffffff"], ["Chalkboard", "Retro", "r", "#2c3a30", "#c8d0c4", "#f4f6ee"],
         ["Newsprint", "Retro", "c", "#f2f0e8", "#3a3a3a", "#1a1a1a"], ["Sepia", "Retro", "r", "#f4e8d0", "#7a5a3a", "#3a2818"],
         ["Terminal", "Retro", "e", "#0a140a", "#1a3a1a", "#5aff7a"], ["Pocket Console", "Retro", "e", "#c4cfa1", "#4a5a2a", "#1f2a10"],
@@ -94,10 +94,18 @@ const Collection = (() => {
         ["Pinwheel", "Living", "r", "#fffafc", "#d8407a", "#4a0a24", "pinwheel"],
         ["Party Popper", "Living", "r", "#fffdf4", "#4a4468", "#1e1a34", "confetti"]
     ];
+    // The boards that aren't living are painted too: each is made of what it's named after (img/lm, living-boards.css), and
+    // something passes over it: a band of light unless it says otherwise here
+    const PASSING = {
+        petals: ["Cherry Blossom", "Rose"], leaves: ["Autumn", "Forest"], snow: ["Glacier", "Pine"], rain: ["Storm"], bubbles: ["Deep Sea", "Lagoon", "Coral", "Bubblegum"], embers: ["Volcano", "Phoenix"],
+        code: ["Terminal"], hum: ["Neon Pink", "Neon Green", "Arcade"], stars: ["Midnight", "Starlight", "Dusk", "Eclipse", "Aurora", "Synthwave"],
+        glint: ["Gold", "Silver", "Platinum", "Rose Gold", "Royal", "Ruby", "Emerald", "Sapphire", "Amethyst", "Topaz", "Garnet", "Aquamarine", "Citrine", "Peridot", "Opal", "Pearl", "Tanzanite", "Lapis"]
+    };
+    const passing = name => Object.keys(PASSING).find(k => PASSING[k].includes(name)) || "sheen";
     // (two rewards were renamed: their ids stay the old ones, so whoever owns one keeps it)
     const KEPT = { "pixel-glitch": "space-invader", "little-glitches": "little-invaders" };
     const slug = s => { const id = s.toLowerCase().replace(/[^a-z0-9]+/g, "-"); return KEPT[id] || id; };
-    const COLOURS = COLOUR_ROWS.map(([name, family, r, cell, grid, ink, live]) => ({ id: (live ? "board-live-" : "board-") + slug(name), kind: "colour", name, family, rarity: UNCOMMON.has(name) ? "uncommon" : RARITY[r], cell, grid, ink, live }))
+    const COLOURS = COLOUR_ROWS.map(([name, family, r, cell, grid, ink, live]) => ({ id: (live ? "board-live-" : "board-") + slug(name), kind: "colour", name, family, rarity: UNCOMMON.has(name) ? "uncommon" : RARITY[r], cell, grid, ink, live, ...(live ? {} : { mat: slug(name), pass: passing(name) }) }))
         .map((x, i) => ({ ...x, i })).sort((a, b) => rank(a) - rank(b) || a.i - b.i);            // common first, legendary last
     const FAMILIES = [...new Set(COLOURS.map(c => c.family))];
 
@@ -160,6 +168,8 @@ const Collection = (() => {
         ["Aurora", "l", "#3ae0b0", "#e6dcff"], ["Royal", "l", "#b080ff", "#ffe7a0"]
     ];
     const HIGHLIGHTS = HIGHLIGHT_ROWS.map(([name, r, sel, word]) => ({ id: "highlight-" + slug(name), kind: "highlight", name, rarity: RARITY[r], sel, word }));
+    // a highlight with no motion of its own is painted as what it's named after (img/hl/m); from rare up, the picture drifts
+    const painted = h => (h.fx ? h : { ...h, fx: h.rarity === "common" || h.rarity === "uncommon" ? "mat" : "drift", pic: `url("/img/hl/m/${slug(h.name)}.webp")` });
     const byRank = list => list.map((x, i) => ({ ...x, i })).sort((a, b) => rank(a) - rank(b) || a.i - b.i);
     EFFECTS.splice(0, EFFECTS.length, ...byRank(EFFECTS));
     TRAILS.splice(0, TRAILS.length, ...byRank(TRAILS));
@@ -170,6 +180,7 @@ const Collection = (() => {
     const join = (list, extra) => list.splice(0, list.length, ...byRank([...list, ...extra]));
     join(LETTERS, more("letters", "letters", Cosmetics.LETTERS.map(([name, font, weight, scale, fx, r]) => ({ name, font, weight, scale, fx, r }))));
     join(HIGHLIGHTS, more("highlight", "highlight", Cosmetics.HIGHLIGHTS.map(([name, r, sel, word, fx]) => ({ name, sel, word, fx, r }))));
+    HIGHLIGHTS.splice(0, HIGHLIGHTS.length, ...HIGHLIGHTS.map(painted));
     join(EFFECTS, more("effect", "effect", Cosmetics.EFFECTS.map(([name, r, bursts]) => ({ name, bursts, r }))));
     join(EFFECTS, more("effect", "effect", Cosmetics.SHOW_FX.map(([name, r, show, bursts]) => ({ name, show, bursts: bursts.flat(), r }))));
     join(TRAILS, more("trail", "trail", Cosmetics.TRAILS.map(([name, r, burst]) => ({ name, burst, r }))));
@@ -238,7 +249,7 @@ const Collection = (() => {
         else delete root.dataset.letters;
         if (l && l.fx) root.dataset.letterfx = l.fx; else delete root.dataset.letterfx;
         const h0 = ITEMS[equipped("highlight")] || null, deep = c ? luminance(c.cell) < 0.35 : dark, h = h0 ? forHighlight(h0, deep) : null;
-        if (h) { css += `html[data-highlight] ${BOARD}{--sel:${h.sel};--word:${h.word}}`; root.dataset.highlight = h.id; }
+        if (h) { css += `html[data-highlight] ${BOARD}{--sel:${h.sel};--word:${h.word}${h.pic ? `;--pic:${h.pic}` : ""}}`; root.dataset.highlight = h.id; }
         else delete root.dataset.highlight;
         if (h && h.fx) root.dataset.hlfx = h.fx; else delete root.dataset.hlfx;
         root.classList.toggle("board-deep", deep && !!c); root.classList.toggle("hl-deep", !!h && deep);                             // (a painted highlight under light letters)
@@ -254,7 +265,9 @@ const Collection = (() => {
         } else delete root.dataset.ink;
         // a dark board has light letters: with no highlight chosen its own are darkened to suit (a chosen one already has
         // a dark version in dark mode, see forHighlight)
-        if (c && luminance(c.cell) < 0.35 && !h) css += `html[data-finish] ${BOARD}{--sel:${mix(c.cell, "#ffc83a", 0.46)};--word:${mix(c.cell, "#ffc83a", 0.2)}}`;
+        if (c && luminance(c.cell) < 0.35 && !h) css += `html[data-finish] ${BOARD}{--sel:${mix(c.cell, "#ffc83a", 0.52)};--word:${mix(mix(c.cell, "#ffffff", 0.17), "#ffc83a", 0.05)}}`;
+        // a light painted board: the word is lit, so it stands out of the picture
+        else if (c && c.mat && !h) css += `html[data-finish] ${BOARD}{--sel:#ffd54a;--word:${mix(mix(c.cell, "#ffffff", 0.78), "#ffd54a", 0.16)}}`;
         if (styleEl.textContent !== css) styleEl.textContent = css;
         liven();
         wear();
@@ -264,14 +277,29 @@ const Collection = (() => {
     function liveLayer(motion) {
         return U.el("div", { class: "board-live bv-" + motion, "aria-hidden": "true" }, U.el("i", { class: "a" }), U.el("i", { class: "b" }), U.el("i", { class: "c" }));
     }
+    // the picture a plain board is made of, with what passes over it. A light board in dark mode wears it fainter
+    function matLayer(x) {
+        const layer = liveLayer("mat");
+        layer.classList.add("ov-" + x.pass);
+        layer.classList.toggle("dim", isDark() && luminance(x.cell) >= 0.35);
+        layer.style.setProperty("--mat", `url("/img/lm/${x.mat}.webp")`);
+        layer.style.setProperty("--mat-s", `url("/img/lm/s/${x.mat}.webp")`);
+        return layer;
+    }
+    // what lies on a board of this colour (null: nothing does)
+    function boardLayer(x) {
+        const layer = x && x.mat ? matLayer(x) : x && x.live ? liveLayer(x.live) : null;
+        if (layer) layer.dataset.of = x.id + (layer.classList.contains("dim") ? " dim" : "");
+        return layer;
+    }
     function liven() {
         const board = typeof document !== "undefined" && document.getElementById("board");
         if (!board) return;
-        const worn = ITEMS[equipped("colour")], motion = worn && worn.live ? worn.live : "";
+        const next = boardLayer(ITEMS[equipped("colour")]);
         let layer = null;
         for (const el of board.children) if (el.classList.contains("board-live")) layer = el;
-        if (layer && !layer.classList.contains("bv-" + motion)) { layer.remove(); layer = null; }
-        if (motion && !layer && board.children.length) board.append(liveLayer(motion));
+        if (layer && (!next || layer.dataset.of !== next.dataset.of)) { layer.remove(); layer = null; }
+        if (next && !layer && board.children.length) board.append(next);
         // a new puzzle empties the board: lay it down again
         if (!watching && typeof MutationObserver !== "undefined") { watching = true; new MutationObserver(liven).observe(board, { childList: true }); }
     }
@@ -372,12 +400,13 @@ const Collection = (() => {
     // becomes a deep one tinted with its own lines' colour, a dark board a pale one, and a highlight is deepened in dark mode.
     const isDark = () => typeof document !== "undefined" && document.documentElement.dataset.theme === "dark";
     function forMode(c, dark) {
-        if (c.live || dark === (luminance(c.cell) < 0.35)) return c;               // (a living board is a painted scene: it stays as it is)
+        const night = luminance(c.cell) < 0.35;
+        if (c.live || night) return c;               // (a living board, or one painted dark, is a scene: it stays as it is)
         if (dark) {
             const cell = mix("#14141a", c.grid, 0.16);
             return { ...c, cell, grid: mix(cell, "#ffffff", 0.2), ink: mix("#f3efe6", c.grid, 0.12) };
         }
-        return { ...c, cell: mix(c.cell, "#ffffff", 0.9), grid: luminance(c.grid) > 0.4 ? mix(c.grid, "#000000", 0.55) : c.grid, ink: mix(c.cell, "#000000", 0.85) };
+        return { ...c, cell: mix(c.cell, c.grid, luminance(c.grid) < 0.25 ? 0.06 : 0.17) };       // (its squares take some of its own colour)
     }
     function forHighlight(h, dark) {
         return dark ? { ...h, sel: mix(h.sel, "#0b0b10", 0.55), word: mix(h.word, "#0b0b10", 0.72) } : h;
@@ -390,12 +419,13 @@ const Collection = (() => {
 
     // ---- the pictures ----
     // a board colour: a little 3x3 board with a black square and three letters
-    function colourPreview(c) {
+    // (over: only its letters, to lie on top of a painted one)
+    function colourPreview(c, over = false) {
         const block = mix(c.grid, "#000000", luminance(c.cell) < 0.35 ? 0.5 : 0.35);
         const cells = ["C", "A", "T", "", "#", "O", "", "", "P"].map((ch, i) => ch === "#"
-            ? `<rect x="${3 + (i % 3) * 19}" y="${3 + Math.floor(i / 3) * 19}" width="17" height="17" rx="2.5" fill="${block}"/>`
-            : `<rect x="${3 + (i % 3) * 19}" y="${3 + Math.floor(i / 3) * 19}" width="17" height="17" rx="2.5" fill="${c.cell}"/>` + (ch ? `<text x="${11.5 + (i % 3) * 19}" y="${16.5 + Math.floor(i / 3) * 19}" text-anchor="middle" font-size="11" font-weight="800" fill="${c.ink}">${ch}</text>` : ""));
-        return `<svg viewBox="0 0 62 62" aria-hidden="true"><rect width="62" height="62" rx="6" fill="${c.grid}"/>${cells.join("")}</svg>`;
+            ? (over ? "" : `<rect x="${3 + (i % 3) * 19}" y="${3 + Math.floor(i / 3) * 19}" width="17" height="17" rx="2.5" fill="${block}"/>`)
+            : (over ? "" : `<rect x="${3 + (i % 3) * 19}" y="${3 + Math.floor(i / 3) * 19}" width="17" height="17" rx="2.5" fill="${c.cell}"/>`) + (ch ? `<text x="${11.5 + (i % 3) * 19}" y="${16.5 + Math.floor(i / 3) * 19}" text-anchor="middle" font-size="11" font-weight="800" fill="${c.ink}">${ch}</text>` : ""));
+        return `<svg viewBox="0 0 62 62" aria-hidden="true">${over ? "" : `<rect width="62" height="62" rx="6" fill="${c.grid}"/>`}${cells.join("")}</svg>`;
     }
     function lettersPreview(l) {
         const box = U.el("span", { class: "cl-letters", "aria-hidden": "true" }, U.el("span", { text: "Ab" }));
@@ -452,9 +482,9 @@ const Collection = (() => {
         return U.el("span", { class: "cl-burst ta-view" + (text ? " ta-icon" : ""), "aria-hidden": "true" }, U.el("span", { class: "ta-cell", text: "A" }), badge);
     }
     // the highlights that draw over a square need real squares to draw on
-    const DRAWN = ["rainbow", "aurora", "pulse", "ocean", "fire", "breathe", "stripes", "disco", "twinkle", "lava", "sweep", "holo", "beat", "sunset", "ants", "brackets", "sonar", "chevrons", "scan", "fizz", "tide", "radar", "comet", "target", "zapline"];
+    const DRAWN = ["rainbow", "aurora", "pulse", "ocean", "fire", "breathe", "stripes", "disco", "twinkle", "lava", "sweep", "holo", "beat", "sunset", "ants", "brackets", "sonar", "chevrons", "scan", "fizz", "tide", "radar", "comet", "target", "zapline", "mat", "drift"];
     function drawnPreview(h) {
-        return U.el("span", { class: "cl-board hl-live hlfx-" + h.fx, "aria-hidden": "true", style: { "--sel": h.sel, "--word": h.word, color: store().ink || "" } },
+        return U.el("span", { class: "cl-board hl-live hlfx-" + h.fx, "aria-hidden": "true", style: { "--sel": h.sel, "--word": h.word, ...(h.pic ? { "--pic": h.pic } : {}), color: store().ink || "" } },
             ...Array.from({ length: 9 }, (_, i) => U.el("span", { class: "hc" + (i === 4 ? " sel" : i === 3 || i === 5 ? " word" : ""), text: i === 4 ? "A" : "", style: { "--c": i % 3 + 1, "--r": 2 } })));
     }
     // a highlight: a little board with the word and the square you're on lit
@@ -467,8 +497,8 @@ const Collection = (() => {
     }
     function preview(x) {
         if (x.kind === "colour") {
-            const box = U.el("span", { class: "cl-board" + (x.live ? " live-board" : ""), html: colourPreview(forMode(x, isDark())) });
-            if (x.live) box.append(liveLayer(x.live));
+            const c = forMode(x, isDark()), box = U.el("span", { class: "cl-board live-board", html: colourPreview(c) });
+            box.append(boardLayer(x), U.el("span", { class: "cl-over", html: colourPreview(c, true) }));
             return box;
         }
         if (x.kind === "letters") return lettersPreview(x);
@@ -592,5 +622,5 @@ const Collection = (() => {
     // the campaign (and which secret worlds and Unlock All it knows of) loads after this: dress again once it has
     if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("DOMContentLoaded", apply);
     return { ICONS, BANNERS, look, COLOURS, LETTERS, EFFECTS, TRAILS, HIGHLIGHTS, HERO, ITEMS, KIND, FAMILIES, RARITIES, RARITY_NAME, RARITY_COLOR, owns, give, equip, equipped, setInk, apply, open, store, save, unowned,
-        colourPreview, lettersPreview, preview, see, rehearse, liveLayer, trailAt, winAt, nameOf, playEffect, playTrail, PRICE, everything: EVERYTHING };
+        colourPreview, lettersPreview, preview, see, rehearse, liveLayer, boardLayer, trailAt, winAt, nameOf, playEffect, playTrail, PRICE, everything: EVERYTHING };
 })();

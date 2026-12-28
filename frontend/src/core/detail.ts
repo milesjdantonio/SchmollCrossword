@@ -47,10 +47,10 @@ export function guess(cores: number | undefined, memory: number | undefined): Le
 
 export interface Settled { level: Level; at: number; drops: number }
 const DAY = 86400000;
-/** What a visit starts at. A computer that was once too slow is tried a level higher after a week, then two, then four... */
+/** What a visit starts at. A computer that was once too slow is tried a level higher the next day, then after two, then four... */
 export function startAt(saved: Settled | null, first: Level, now: number): Settled {
     if (!saved || ![0, 1, 2].includes(saved.level)) return { level: first, at: now, drops: 0 };
-    if (saved.level < first && now - saved.at > 7 * DAY * 2 ** Math.max(0, saved.drops - 1)) return { level: saved.level + 1 as Level, at: now, drops: saved.drops };
+    if (saved.level < first && now - saved.at > DAY * 2 ** Math.max(0, saved.drops - 1)) return { level: saved.level + 1 as Level, at: now, drops: saved.drops };
     return saved;
 }
 

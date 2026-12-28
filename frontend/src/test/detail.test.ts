@@ -48,11 +48,11 @@ describe("Auto", () => {
     judge.rest(60000);
     expect(judge.slow()).toBe(false);
   });
-  it("tries a level higher after a week, and waits longer each time it fails", () => {
+  it("tries a level higher the next day, and waits longer each time it fails", () => {
     expect(startAt(null, 2, 5)).toEqual({ level: 2, at: 5, drops: 0 });
-    expect(startAt({ level: 1, at: 0, drops: 1 }, 2, 6 * DAY).level).toBe(1);
-    expect(startAt({ level: 1, at: 0, drops: 1 }, 2, 8 * DAY).level).toBe(2);
-    expect(startAt({ level: 1, at: 0, drops: 2 }, 2, 8 * DAY).level).toBe(1);
+    expect(startAt({ level: 1, at: 0, drops: 1 }, 2, 0.9 * DAY).level).toBe(1);
+    expect(startAt({ level: 1, at: 0, drops: 1 }, 2, 1.1 * DAY).level).toBe(2);
+    expect(startAt({ level: 1, at: 0, drops: 2 }, 2, 1.1 * DAY).level).toBe(1);
     expect(startAt({ level: 1, at: 0, drops: 1 }, 1, 99 * DAY).level).toBe(1);
   });
 });

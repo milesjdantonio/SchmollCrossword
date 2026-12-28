@@ -179,7 +179,7 @@
 .coll-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .cl-tile { position: relative; display: grid; grid-template-rows: auto auto auto; justify-items: center; gap: 8px; padding: 12px 10px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-solid); text-align: center; }
 .cl-tile.on { border-color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
-.cl-tile.locked .cl-board, .cl-tile.locked .cl-letters { filter: saturate(.75); opacity: .72; }
+.cl-tile.locked .cl-board, .cl-tile.locked .cl-letters { opacity: .88; }
 .cl-board svg, .cl-world svg { display: block; width: 84px; height: 84px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0, 0, 0, .15); }
 .cl-world svg { opacity: .6; }
 .cl-letters { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 10px; background: var(--surface-2); color: var(--ink); line-height: 1; font-size: 2.2rem; font-weight: 700; }

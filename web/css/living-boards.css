@@ -149,15 +149,60 @@
 .bv-confetti .b { animation: bv-drop 6.5s linear infinite; }
 .bv-confetti .c { animation: bv-drop 10s linear infinite; }
 
+/* A plain board is made of something too: its picture (--mat, or --mat-s on a tile), and what passes over it (.ov-…) */
+.bv-mat { --sheet-a: var(--mat-s); }
+.board > .bv-mat { --sheet-a: var(--mat); }
+.bv-mat.dim .a { opacity: .52; }
+.bv-mat .c { display: none; }
+.ov-sheen { --sheet-b: url(/img/lm/mv-sheen.webp); }
+.ov-sheen .b { transform: translateX(-120%); animation: bv-sweep 9s ease-in-out infinite; }
+.ov-glint { --sheet-b: url(/img/lm/mv-glint-a.webp); --sheet-c: url(/img/lm/mv-glint-b.webp); }
+.ov-glint .c { display: block; }
+.ov-glint :is(.b, .c) { opacity: 0; animation: bv-glint 3.4s ease-in-out infinite; }
+.ov-glint .c { animation-delay: -1.7s; }
+.ov-petals { --sheet-b: url(/img/lb/petals-b.webp); }
+.ov-leaves { --sheet-b: url(/img/lm/mv-leaves.webp); }
+.ov-snow { --sheet-b: url(/img/lb/snow-b.webp); }
+.ov-rain { --sheet-b: url(/img/lb/storm-b.webp); }
+.ov-bubbles { --sheet-b: url(/img/lb/ocean-b.webp); }
+.ov-embers { --sheet-b: url(/img/lb/lava-c.webp); }
+.ov-code { --sheet-b: url(/img/lb/code-b.webp); }
+.ov-stars { --sheet-b: url(/img/lb/nebula-c.webp); }
+.board > .ov-petals { --sheet-b: url(/img/lb/big/petals-b.webp); }
+.board > .ov-snow { --sheet-b: url(/img/lb/big/snow-b.webp); }
+.board > .ov-rain { --sheet-b: url(/img/lb/big/storm-b.webp); }
+.board > .ov-bubbles { --sheet-b: url(/img/lb/big/ocean-b.webp); }
+.board > .ov-embers { --sheet-b: url(/img/lb/big/lava-c.webp); }
+.board > .ov-code { --sheet-b: url(/img/lb/big/code-b.webp); }
+.board > .ov-stars { --sheet-b: url(/img/lb/big/nebula-c.webp); }
+:is(.ov-petals, .ov-leaves, .ov-snow, .ov-rain, .ov-bubbles, .ov-embers, .ov-code) .b { bottom: auto; height: 200%; background-size: 100% 50%; background-repeat: repeat-y; }
+.ov-petals .b { animation: bv-drop 11s linear infinite; }
+.ov-leaves .b { animation: bv-drop 13s linear infinite; }
+.ov-snow .b { animation: bv-fall 12s linear infinite; }
+.ov-rain .b { opacity: .7; animation: bv-fall 1.3s linear infinite; }
+.ov-bubbles .b { animation: bv-rise 13s linear infinite; }
+.ov-embers .b { animation: bv-rise 9s linear infinite; }
+.ov-code .b { opacity: .5; animation: bv-fall 12s linear infinite; }
+.ov-stars .b { animation: bv-twinkle 3.6s ease-in-out infinite; }
+.ov-hum .a { animation: bv-hum 4s ease-in-out infinite; }
+
+/* light letters on a dark picture have a soft edge, so they read over its brightest parts */
+html.board-deep[data-finish]:not([data-letterfx]) :is(#board, .try-board) .ltr { text-shadow: 0 0 .1em rgba(0, 0, 0, .6), 0 .03em .06em rgba(0, 0, 0, .55); }
+
+/* the word you're on is over the picture: its own colour, not a tinted one */
+html[data-finish] :is(#board, .try-board):not(.solved) .cell:is(.selected, .in-word):not(.block) { z-index: 2; }
+
 /* the little boards in the Collection and the boxes: still until pointed at, in use or just won */
 .cl-board.live-board { position: relative; display: block; }
 .cl-board.live-board svg { display: block; }
 .cl-board .board-live { border-radius: 10%; }
+.cl-over { position: absolute; inset: 0; z-index: 2; }
 .cl-board .board-live:not(.cl-tile:is(:hover, :focus-within, .on) *, .bx-prize *) i { animation: none !important; }
 
-html.calm-decor .board-live i { animation: none !important; }
+html.still-boards .board-live i { animation: none !important; }
 /* Reduce Flashing: the storm rains on without its lightning */
 html.less-flash .bv-storm :is(.a, .c) { animation: none !important; }
+html.less-flash .ov-hum .a { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .board-live i, .board-live::after { animation: none !important; } }
 
 /* while a board show plays, its flying squares never add a sideways scroll */
