@@ -103,6 +103,20 @@ class ShippedPuzzlesTest {
         }
     }
 
+    // Making a puzzle costs money, so nothing a visitor can ask the campaign for may be missing from the pool
+    @Test
+    void everyCampaignRequestIsAnsweredFromThePool() throws IOException {
+        List<String> missing = new ArrayList<>();
+        for (Campaign.Section s : Campaign.ALL) {
+            List<String> names = new ArrayList<>();
+            for (int level = 1; level <= Campaign.LEVELS; level++) if (Campaign.hasLevel(s, level)) names.add(PuzzleStore.poolName(s, level, false));
+            names.add(PuzzleStore.poolName(s, Campaign.LEVELS, true));
+            for (int phase = 2; phase <= Campaign.phases(s); phase++) names.add(PuzzleStore.poolPhaseName(s, phase));
+            for (String name : names) for (int v = 0; v < Campaign.VARIANTS; v++) if (PuzzleStore.poolPuzzleOrNext(name, v) == null) missing.add(name + " v" + v);
+        }
+        assertTrue(missing.isEmpty(), "would be made (and paid for) when asked: " + missing);
+    }
+
     // Every shipped daily a player solves has a clue for each answer (the boss's own board has none, by design)
     @Test
     void everyDailyHasEveryClue() throws IOException {

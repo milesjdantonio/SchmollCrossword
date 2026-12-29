@@ -4,12 +4,15 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -62,6 +65,17 @@ public class AdminController {
         String forwarded = request.getHeader("X-Forwarded-For");
         return Map.of("address", String.valueOf(request.getRemoteAddr()), "person", RateLimiter.person(request.getRemoteAddr()),
                 "forwardedFor", forwarded == null ? "" : forwarded);
+    }
+
+    // Temporary: the caller's own connection as it reaches the server, to set the limits up behind the host's proxy.
+    // It answers each caller only about themself, saves nothing, and is never cached.
+    @GetMapping(value = "/api/client", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, String>> connection(HttpServletRequest request) {
+        Map<String, String> seen = new java.util.TreeMap<>();
+        seen.put("address", String.valueOf(request.getRemoteAddr()));
+        for (String h : List.of("X-Forwarded-For", "X-Real-IP", "Forwarded", "CF-Connecting-IP", "CF-Worker", "True-Client-IP", "X-Forwarded-Host", "Host", "Via"))
+            if (request.getHeader(h) != null) seen.put(h, String.join(" | ", java.util.Collections.list(request.getHeaders(h))));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(seen);
     }
 
     @GetMapping(value = "/api/admin/status", produces = MediaType.APPLICATION_JSON_VALUE)
