@@ -634,7 +634,6 @@ const Campaign = (() => {
         const look = await Hero.maker({ look: data.hero || null, first, beaten: beatenBosses() });
         if (!look) return false;
         data.hero = look;
-        delete data.heroNew;
         save();
         if (map && staged && U.view() === "campaign") { drawHero(); drawPage(); }
         return true;
@@ -645,9 +644,7 @@ const Campaign = (() => {
         if (!map || U.view() !== "campaign") return;
         const f = frontier();
         if (data.arrived == null) { data.arrived = data.storySeen && data.hero ? f.si : -1; save(); }
-        // a new player sets off with a hero picked for them, and makes it their own once a level is cleared
-        if (!data.hero) { data.hero = Hero.random("Hero", beatenBosses()); data.heroNew = true; save(); drawHero(); }
-        if (data.heroNew && map.some((s, si) => !s.secret && LV(si).some(l => cleared(si, l)))) {
+        if (!data.hero) {
             if (!(await editHero(true))) return;
             if (U.view() !== "campaign") return;
         }

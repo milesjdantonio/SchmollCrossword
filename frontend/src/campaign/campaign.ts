@@ -648,17 +648,18 @@ export function startCampaign() {
     // the bosses you've beaten: each one gives your hero new parts (hero.js)
     const beatenBosses = () => (data.betaUnlock ? Bosses.list : (full || map || []).map(s => s.world).filter(w => data.levels[keyOf(w, 5)]));
     // The mode menu: the first thing a new campaign asks, before the hero's. Resolves with the mode, or null if you left.
-    function chooseMode(): Promise<Mode | null> {
+    function twoCards<T extends string>(title: string, label: string, choices: { id: T; name: string; text: string; points?: string[]; art?: string; go: string }[]): Promise<T | null> {
         return new Promise(resolve => {
-            const finish = (m: Mode | null) => { removeEventListener("hashchange", leave); wrap.remove(); resolve(m); };
+            const finish = (m: T | null) => { removeEventListener("hashchange", leave); wrap.remove(); resolve(m); };
             const leave = () => finish(null);
-            const cards = MODES.map(m => U.el("button", { type: "button", class: "mode-card " + m.id, onclick: () => finish(m.id) },
+            const cards = choices.map(m => U.el("button", { type: "button", class: "mode-card " + m.id, onclick: () => finish(m.id) },
+                m.art ? U.el("span", { class: "mode-art", "aria-hidden": "true", html: m.art }) : null,
                 U.el("h3", { text: m.name }),
                 U.el("p", { class: "mode-text", text: m.text }),
-                U.el("ul", { class: "mode-points" }, ...m.points.map(t => U.el("li", { text: t }))),
-                U.el("span", { class: "btn primary", text: "Play " + m.name })));
-            const wrap = U.el("div", { class: "mode-pick", role: "dialog", "aria-modal": "true", "aria-label": "Choose a Mode" },
-                U.el("h2", { class: "mode-title", text: "Choose Your Mode" }),
+                m.points ? U.el("ul", { class: "mode-points" }, ...m.points.map(t => U.el("li", { text: t }))) : null,
+                U.el("span", { class: "btn primary", text: m.go })));
+            const wrap = U.el("div", { class: "mode-pick", role: "dialog", "aria-modal": "true", "aria-label": label },
+                U.el("h2", { class: "mode-title", text: title }),
                 U.el("div", { class: "mode-cards" }, ...cards));
             // Escape leaves without choosing, and Tab stays on the two cards while the menu is open
             wrap.addEventListener("keydown", (e: KeyboardEvent) => {
@@ -672,6 +673,21 @@ export function startCampaign() {
             addEventListener("hashchange", leave);
             requestAnimationFrame(() => { wrap.classList.add("in"); (cards[0] as HTMLElement).focus(); });
         });
+    }
+    function chooseMode(): Promise<Mode | null> { return twoCards("Choose Your Mode", "Choose a Mode", MODES.map(m => ({ ...m, go: "Play " + m.name }))); }
+    // The hero's own menu, right after the mode: make one now, or set off with a random one. False if you left.
+    async function chooseHero(): Promise<boolean> {
+        const lucky = Hero.random("Hero", beatenBosses());
+        while (!data.hero) {
+            const pick = await twoCards("Choose Your Hero", "Choose Your Hero", [
+                { id: "make", name: "Make My Hero", text: "Pick a body, colors, a hat and more.", art: '<svg viewBox="0 0 240 240"><circle cx="120" cy="88" r="46"/><path d="M34 214c6-54 42-78 86-78s80 24 86 78z"/><path class="pen" d="M206 44v52M180 70h52"/></svg>', go: "Make My Hero" },
+                { id: "random", name: "Random Hero", text: "Set off with this one. You can change it any time in the Everbook.", art: Hero.svg(lucky, "", { still: true }), go: "Start Now" }
+            ]);
+            if (!pick || U.view() !== "campaign") return false;
+            if (pick === "random") { data.hero = lucky; save(); drawHero(); drawPage(); }
+            else if (!(await editHero(true)) && U.view() !== "campaign") return false;       // (backing out of the maker comes back here)
+        }
+        return true;
     }
     async function ensureMode(): Promise<boolean> {
         if (data.mode) return true;
@@ -710,7 +726,6 @@ export function startCampaign() {
         const look = await Hero.maker({ look: data.hero || null, first, beaten: beatenBosses() });
         if (!look) return false;
         data.hero = look;
-        delete data.heroNew;
         save();
         if (map && staged && U.view() === "campaign") { drawHero(); drawPage(); }
         return true;
@@ -724,12 +739,8 @@ export function startCampaign() {
         const f = frontier();
         if (data.arrived == null) { data.arrived = data.storySeen && data.hero ? f.si : -1; save(); }
         if (!(await ensureMode())) return;
-        // a new player sets off with a hero picked for them, and makes it their own once a level is cleared
-        if (!data.hero) { data.hero = Hero.random("Hero", beatenBosses()); data.heroNew = true; save(); drawHero(); }
-        if (data.heroNew && map.some((s, si) => !s.secret && LV(si).some(l => cleared(si, l)))) {
-            if (!(await editHero(true))) return;
-            if (U.view() !== "campaign") return;
-        }
+        if (!data.hero && !(await chooseHero())) return;
+        if (U.view() !== "campaign") return;
         // the Void has fallen: the Rift opens (if it wasn't watched right after the fight)
         if (riftPending()) { if (await playRiftArrival("campaign")) { showWorld(true); drawHero(); } return; }
         // a page that was taken without its scene being seen (a boss beaten before the secret worlds took pages)

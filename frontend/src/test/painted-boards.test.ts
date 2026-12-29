@@ -65,8 +65,18 @@ describe("painted boards", () => {
   });
   it("has a picture for every highlight with no motion of its own", () => {
     const rows = [...(source + read("art/cosmetics.ts")).matchAll(/\["([^"]+)", "[curel]", "#\w{6}", "#\w{6}"\]/g)].map(m => m[1]!);
-    expect(rows.length).toBe(37);
-    for (const name of rows) expect(existsSync(resolve(web, "img/hl/m", slug(name) + ".webp")), name).toBe(true);
+    expect(rows.length).toBe(38);
+    const how = Object.fromEntries([...(/const TRAVEL[^{]*\{([\s\S]*?)\};/.exec(source)![1]!).matchAll(/"?([A-Z][A-Za-z ]*)"?: "(\w+) ([\d.]+)"/g)].map(m => [m[1]!, m[2]!]));
+    const looks = readFileSync(resolve(web, "css/cosmetics.css"), "utf8");
+    for (const name of rows) {
+      expect(["fall", "leaf", "rise", "cross", "film"], name).toContain(how[name]);
+      expect(looks).toContain(`@keyframes hl-${how[name] === "film" ? "film-x" : how[name]}`);
+      for (const piece of ["", "-a"]) expect(existsSync(resolve(web, "img/hl/v", slug(name) + piece + ".webp")), name + piece).toBe(true);
+    }
+  });
+  it("keeps Rising Tide's waves rolling from square to square, with no frame over them", () => {
+    expect(readFileSync(resolve(web, "css/cosmetics.css"), "utf8")).toMatch(/hl-tide 1\.9s [^}]*animation-delay: calc\(var\(--i/);
+    expect(source).toMatch(/framed = h => FRAMED\.includes\(h\.rarity\) && h\.fx !== "tide"/);
   });
   it("is held still only by the player's own choice, never by Auto", () => {
     expect(css).toMatch(/html\.still-boards \.board-live i \{ animation: none/);

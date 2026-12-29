@@ -231,7 +231,7 @@ export const Cosmetics = (() => {
         ["Emerald", "r", "#4ad890", "#d0f4e2"], ["Ruby", "r", "#ff5a64", "#ffd4d6"], ["Bubblegum", "r", "#ff84d0", "#ffdcf2"], ["Citrus", "r", "#d8f030", "#f4fcc4"],
         ["Amber", "e", "#ffae00", "#ffe49a"], ["Ultraviolet", "e", "#c06aff", "#ebd4ff"],
         ["Rainbow River", "l", "#ffd23f", "#e8f0ff", "rainbow"], ["Northern Lights", "l", "#4ae8b8", "#d8f4ff", "aurora"], ["Gold Pulse", "e", "#ffc81e", "#fff0b0", "pulse"],
-        ["Ocean Drift", "e", "#4ac0ff", "#d4f2ff", "ocean"], ["Campfire Flicker", "e", "#ff9a2a", "#ffe0a8", "fire"], ["Neon Breath", "e", "#4aff9a", "#dcffe9", "breathe"],
+        ["Ocean Drift", "e", "#4ac0ff", "#d4f2ff"], ["Campfire Flicker", "e", "#ff9a2a", "#ffe0a8", "fire"], ["Neon Breath", "e", "#4aff9a", "#dcffe9", "breathe"],
         ["Candy Stripes", "e", "#ff7ab0", "#ffe0ee", "stripes"], ["Disco", "e", "#ff5ac8", "#e8e0ff", "disco"], ["Starry Twinkle", "e", "#8a9aff", "#dfe4ff", "twinkle"],
         ["Lava Lamp", "l", "#ff6a3a", "#ffd8c0", "lava"], ["Silver Sweep", "e", "#c8d4e4", "#eef3fa", "sweep"], ["Holo Foil", "l", "#a8f0e8", "#f4e0ff", "holo"],
         ["Heartbeat", "e", "#ff6a8a", "#ffdae2", "beat"], ["Sunset Slide", "e", "#ff8a5a", "#ffe0d0", "sunset"],

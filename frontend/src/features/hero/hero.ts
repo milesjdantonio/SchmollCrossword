@@ -911,7 +911,7 @@ export const hero = (() => {
                 first ? "" : U.el("button", { type: "button", class: "btn", text: "Cancel", onclick: () => close(null) }),
                 U.el("button", { type: "button", class: "btn primary", text: first ? "Let's Go" : "Save", onclick: () => { Sound.play("sparkle"); close(cur); } }));
             card.append(
-                U.el("div", { class: "hm-left" }, U.el("small", { class: "hm-kicker", text: first ? "Your First Level Is Done" : "Campaign" }), U.el("h2", { text: first ? "Make Your Hero" : "Your Hero" }), preview, nameShow),
+                U.el("div", { class: "hm-left" }, U.el("small", { class: "hm-kicker", text: first ? "Before You Set Off" : "Campaign" }), U.el("h2", { text: first ? "Make Your Hero" : "Your Hero" }), preview, nameShow),
                 U.el("div", { class: "hm-right" }, rows, actions));
             modal.appendChild(card);
             document.body.appendChild(modal);

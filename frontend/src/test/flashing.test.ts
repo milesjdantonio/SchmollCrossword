@@ -49,6 +49,7 @@ it("Reduce Flashing stops the lightning in the rewards", () => {
   const css = (name: string) => readFileSync(resolve(__dirname, "../../../web/css", name + ".css"), "utf8");
   expect(css("living-boards")).toMatch(/html\.less-flash \.bv-storm[^{]*\.c\) \{ animation: none/);
   expect(css("cosmetics")).toMatch(/html\.less-flash\[data-hlfx="zapline"\][^{]*\{ animation: none/);
+  expect(css("cosmetics")).toMatch(/html\.less-flash\[data-highlight="highlight-electric"\][^{]*\{ --run: none/);
   expect(css("boss-looks")).toContain("html.less-flash .bl .bl-flash { display: none; }");
   expect(readFileSync(resolve(__dirname, "../effects/fx.ts"), "utf8")).toMatch(/case "bolt":[^\n]*\n\s*if \(!U\.calm\(\) &&/);
 });

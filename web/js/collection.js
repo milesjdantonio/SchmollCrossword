@@ -182,10 +182,62 @@ const Collection = (() => {
         ["Aurora", "l", "#3ae0b0", "#e6dcff"], ["Royal", "l", "#b080ff", "#ffe7a0"]
     ];
     const HIGHLIGHTS = HIGHLIGHT_ROWS.map(([name, r, sel, word]) => ({ id: "highlight-" + slug(name), kind: "highlight", name, rarity: RARITY[r], sel, word }));
-    // a highlight with no motion of its own is painted as what it's named after (img/hl/m); from rare up, the picture drifts
-    const painted = h => (h.fx ? h : { ...h, fx: h.rarity === "common" || h.rarity === "uncommon" ? "mat" : "drift", pic: `url("/img/hl/m/${slug(h.name)}.webp")` });
+    // a highlight with no motion of its own is painted as what it's named after (img/hl/v), and what's in the painting moves:
+    // how it goes (cosmetics.css .hlfx-...), and the seconds one round takes
+    const TRAVEL = {
+        Lemon: "fall 10", Lime: "fall 11", Tangerine: "fall 10", Citrus: "fall 8", Peach: "fall 12", Mango: "fall 11", Cherry: "fall 10", Pistachio: "fall 9",
+        Mint: "leaf 12", Sage: "leaf 10", Lilac: "leaf 13", Periwinkle: "leaf 14", Orchid: "leaf 13", Rose: "leaf 14",
+        Sky: "cross 12", Sunset: "cross 8", Butter: "cross 10", Blush: "cross 11", Steel: "cross 3.2", Sandstone: "cross 5",
+        Seafoam: "rise 9", "Grape Soda": "rise 6", Bubblegum: "rise 7",
+        Electric: "film 1.4", "Ocean Drift": "film 2.4", Aqua: "film 2.2", Neon: "film 2.2", Gold: "film 2.6", Raspberry: "film 2.6", Emerald: "film 2.4", Ruby: "film 2.4", Cobalt: "film 2.4",
+        Coral: "film 2.6", Ultraviolet: "film 2.6", Amber: "film 2.6", "Glacier Blue": "film 3", Royal: "film 2.4", Aurora: "film 3"
+    };
+    const SPLIT = ["Steel", "Sandstone", "Sunset", "Sky"];         // (these cross over a ground of their own, as fruit and leaves do)
+    const painted = h => {
+        if (h.fx) return h;
+        const [fx, t] = TRAVEL[h.name].split(" "), at = (piece = "") => `url("/img/hl/v/${slug(h.name)}${piece}.webp")`;
+        return { ...h, fx, secs: t + "s", still: at(), pic: `${at("-a")}, ${at(fx === "film" || fx === "cross" && !SPLIT.includes(h.name) ? "" : "-g")}` };
+    };
+    // every square's highlight runs on one clock, so a picture that crosses several squares never breaks where they meet
+    // (and on a phone, or a computer that draws less, the clock stops while you type: the picture waits where it is and goes on after)
+    const lit = new Set(), clock = { lost: 0, held: null, timer: 0 }, REST = 700;
+    const beat = () => (clock.held == null ? performance.now() - clock.lost : clock.held);
+    function keepTime(el) {
+        if (!el.getAnimations) return;
+        for (const a of el.getAnimations()) if (/^hl-/.test(a.animationName || "") && !lit.has(a)) {
+            if (lit.size > 60) for (const old of lit) if (old.playState === "idle") lit.delete(old);
+            lit.add(a);
+            if (clock.held != null) a.pause();
+            a.currentTime = beat();
+        }
+    }
+    document.addEventListener("animationstart", (e) => { if (/^hl-/.test(e.animationName || "")) keepTime(e.target); });
+    // where a painting has got to in its round, as steps across and down (cosmetics.css --hx, --hy)
+    function placeNow(fx, secs) {
+        const p = (beat() / (parseFloat(secs) * 1000)) % 1, k = Math.floor(p * 16), S = 55.5556, F = 26.31579;
+        return { fall: [0, S * (1 - p)], rise: [0, S * p], cross: [S * (1 - p), 0], leaf: [S * p, S * (1 - p)], film: [k % 4 * F, Math.floor(k / 4) * F] }[fx];
+    }
+    function restLights() {
+        const board = document.getElementById("board"), h = ITEMS[equipped("highlight")];
+        if (!h || !h.fx || !board || !U.light()) return;
+        clearTimeout(clock.timer);
+        clock.timer = setTimeout(() => {
+            clock.lost = performance.now() - clock.held; clock.held = null;
+            for (const a of lit) if (a.playState === "idle") lit.delete(a); else { a.play(); a.currentTime = beat(); }
+            for (const b of document.querySelectorAll(".hl-rest")) {
+                b.classList.remove("hl-rest");
+                for (const c of b.querySelectorAll(".cell.selected, .cell.in-word")) keepTime(c);
+            }
+        }, REST);
+        if (clock.held != null) return;
+        clock.held = beat();
+        const at = h.secs && placeNow(h.fx, h.secs);
+        if (at) { board.style.setProperty("--hx", at[0].toFixed(3) + "%"); board.style.setProperty("--hy", at[1].toFixed(3) + "%"); board.classList.add("hl-rest"); }
+        else for (const a of lit) if (a.playState === "idle") lit.delete(a); else { a.pause(); a.currentTime = clock.held; }
+    }
     // the rarest are set in a frame: silver-edged in their own colour, or gold
     const FRAMED = ["epic", "legendary"];
+    const framed = h => FRAMED.includes(h.rarity) && h.fx !== "tide";       // (a frame would cover the tops of its waves)
     const byRank = list => list.map((x, i) => ({ ...x, i })).sort((a, b) => rank(a) - rank(b) || a.i - b.i);
     EFFECTS.splice(0, EFFECTS.length, ...byRank(EFFECTS));
     TRAILS.splice(0, TRAILS.length, ...byRank(TRAILS));
@@ -265,10 +317,10 @@ const Collection = (() => {
         else delete root.dataset.letters;
         if (l && l.fx) root.dataset.letterfx = l.fx; else delete root.dataset.letterfx;
         const h0 = ITEMS[equipped("highlight")] || null, deep = c ? luminance(c.cell) < 0.35 : dark, h = h0 ? forHighlight(h0, deep) : null;
-        if (h) { css += `html[data-highlight] ${BOARD}{--sel:${h.sel};--word:${h.word}${h.pic ? `;--pic:${h.pic}` : ""}}`; root.dataset.highlight = h.id; }
+        if (h) { css += `html[data-highlight] ${BOARD}{--sel:${h.sel};--word:${h.word}${h.pic ? `;--pic:${h.pic}` : ""}}` + (h.secs ? `html[data-highlight]{--t:${h.secs}}` : ""); root.dataset.highlight = h.id; }
         else delete root.dataset.highlight;
         if (h && h.fx) root.dataset.hlfx = h.fx; else delete root.dataset.hlfx;
-        if (h && FRAMED.includes(h.rarity)) root.dataset.hlr = h.rarity; else delete root.dataset.hlr;
+        if (h && framed(h)) root.dataset.hlr = h.rarity; else delete root.dataset.hlr;
         root.classList.toggle("board-deep", deep && !!c); root.classList.toggle("hl-deep", !!h && deep);                             // (a painted highlight under light letters)
         // (the finished stylesheet asks for these two as classes: scripts/css-keys.mjs)
         for (const c of fxWorn) root.classList.remove(c);
@@ -437,6 +489,7 @@ const Collection = (() => {
     }
     Bus.on("win", () => { const board = document.getElementById("board"); if (board) setTimeout(() => { if (!document.querySelector(".results")) winAt(board); }, 350); });      // (not over the results, if the win was skipped)
     Bus.on("type", ({ row, col, letter }) => {
+        restLights();
         const t = ITEMS[equipped("trail")];
         if (t && typeof Game !== "undefined" && !U.rushing()) trailAt(t, Game.cellEl(row, col), letter);
     });
@@ -534,11 +587,20 @@ const Collection = (() => {
         return U.el("span", { class: "cl-burst ta-view" + (text ? " ta-icon" : ""), "aria-hidden": "true" }, U.el("span", { class: "ta-cell", text: "A" }), badge);
     }
     // the highlights that draw over a square need real squares to draw on
-    const DRAWN = ["rainbow", "aurora", "pulse", "ocean", "fire", "breathe", "stripes", "disco", "twinkle", "lava", "sweep", "holo", "beat", "sunset", "ants", "brackets", "sonar", "chevrons", "scan", "fizz", "tide", "radar", "comet", "target", "zapline", "mat", "drift"];
+    const DRAWN = ["rainbow", "aurora", "pulse", "fire", "breathe", "stripes", "disco", "twinkle", "lava", "sweep", "holo", "beat", "sunset", "ants", "brackets", "sonar", "chevrons", "scan", "fizz", "tide", "radar", "comet", "target", "zapline", "fall", "leaf", "rise", "cross", "film"];
     function drawnPreview(h) {
-        return U.el("span", { class: "cl-board hl-live hlfx-" + h.fx + (FRAMED.includes(h.rarity) ? " hlr-" + h.rarity : ""), "aria-hidden": "true", style: { "--sel": h.sel, "--word": h.word, ...(h.pic ? { "--pic": h.pic } : {}), color: store().ink || "" } },
+        const box = U.el("span", { class: "cl-board hl-live hlfx-" + h.fx + (framed(h) ? " hlr-" + h.rarity : "") + (h.name === "Electric" ? " hl-bolt" : ""), "aria-hidden": "true", style: { "--sel": h.sel, "--word": h.word, ...(h.pic ? { "--pic": h.pic, "--still": h.still, "--t": h.secs } : {}), color: store().ink || "" } },
             ...Array.from({ length: 9 }, (_, i) => U.el("span", { class: "hc" + (i === 4 ? " sel" : i === 3 || i === 5 ? " word" : ""), text: i === 4 ? "A" : "", style: { "--c": i % 3 + 1, "--r": 2 } })));
+        if (h.pic) setTimeout(() => { if (box.closest(".bx-prize")) ready(box); }, 0);
+        return box;
     }
+    // a tile's moving pictures are fetched when it's pointed at, and it starts once they're here
+    function ready(box) {
+        if (!box || box.classList.contains("go") || !box.style.getPropertyValue("--still")) return;
+        const urls = [...box.style.getPropertyValue("--pic").matchAll(/url\("([^"]+)"\)/g)].map(m => m[1]);
+        Promise.all(urls.map(u => { const im = new Image(); im.src = u; return im.decode(); })).then(() => box.classList.add("go"), () => {});
+    }
+    for (const on of ["pointerover", "focusin"]) document.addEventListener(on, (e) => { const tile = e.target.closest && e.target.closest(".cl-tile"); if (tile) ready(tile.querySelector(".hl-live")); }, { passive: true });
     // a highlight: a little board with the word and the square you're on lit
     function highlightPreview(h) {
         const cells = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => {
