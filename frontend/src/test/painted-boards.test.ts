@@ -44,7 +44,7 @@ describe("painted boards", () => {
       for (const dir of ["img/bd", "img/bd/s"]) expect(existsSync(resolve(web, dir, file + ".webp")), `${dir} ${file}`).toBe(true);
     });
     // and no picture is left over that no board wears
-    const night = JSON.parse(/const NIGHT = (\[[^\]]*\])/.exec(source)![1]!) as string[];
+    const night = ["NIGHT", "BRIGHT"].flatMap(list => JSON.parse(new RegExp(`const ${list} = (\\[[^\\]]*\\])`).exec(source)![1]!) as string[]);
     const worn = new Set(["mv-shade_n", ...Object.entries(moves).flatMap(([name, line]) => [slug(name), ...parts(line).pieces.map(([, what], i) => (what === "own" ? `${slug(name)}-${"bc"[i]}` : "mv-" + what))])]);
     for (const f of [...worn]) if (night.includes(f.replace(/-[bc]$/, ""))) worn.add(f + "-n");
     for (const f of worn) for (const dir of ["img/bd", "img/bd/s"]) expect(existsSync(resolve(web, dir, f + ".webp")), `${dir} ${f}`).toBe(true);

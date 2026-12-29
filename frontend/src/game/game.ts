@@ -1089,7 +1089,10 @@ export function startPuzzleScreen() {
           await twoFrames();
           if (game.puzzle !== puzzle) return;
           if (info.campaign && info.campaign.boss) await FX.cinematic(c => Campaign.bossFinale(c, game));
-          if (w && w.celebrate) await FX.cinematic(c => w.celebrate!(c, { boardEl, game, info }));
+          const skipped = w && w.celebrate ? await FX.cinematic(c => w.celebrate!(c, { boardEl, game, info })) : false;
+          // the win effect worn gets to finish before the results cover it (a click or a key skips it too)
+          const more = () => (typeof WinStage === "undefined" ? 0 : WinStage.left() - 500);
+          if (!skipped && more() > 0 && game.puzzle === puzzle) await FX.cinematic(async c => { for (let i = 0; i < 90 && more() > 0 && !c.skipped; i++) await c.wait(100); });
       } finally { unanchor(); }
       if (info.campaign && info.campaign.boss && info.campaign.firstClear) await FX.cinematic(c => Campaign.storyAfterBoss(c, info));   // its page goes into the Everbook
       // the Cursed Angel beaten for the first time: the story is over, so the credits roll after its epilogue

@@ -165,7 +165,11 @@ declare global {
     flash(color: string, ms: number, strength: number): void;
     toast(options: { icon: string; kicker: string; title: string; text?: string; cls?: string; ms?: number; action?: { label: string; run(): void } }): void;
     countUp(node: Element, to: number, options: { dur: number; fmt?: (n: number) => string }): void;
+    add(effect: { update(dt: number): boolean; draw(c: CanvasRenderingContext2D, W: number, H: number): void; fixed?: boolean; show?: boolean; anchor?: Element | null }): void;
+    readonly W: number;
+    readonly H: number;
     art: {
+      fade(color: string, alpha: number): string;
       halo(color: string): HTMLCanvasElement;
       ball(color: string): HTMLCanvasElement;
       starImg(color: string, light: string, glow: boolean): HTMLCanvasElement;
@@ -174,6 +178,7 @@ declare global {
       text(text: string, color: string): HTMLCanvasElement;
     };
   };
+  const WinStage: { play(item: { name: string }, board?: Element): boolean; warm(item: { name: string } | null | undefined): void; left(): number; stop(): void } | undefined;
   const Achievements: { announce(...args: any[]): any; campaign(...args: any[]): any; LIST: Achievement[]; load(): { unlocked: Record<string, string> }; onWin(info: object, world: string): Achievement[] };
   interface CampaignApi {
     hero(): { name?: string } | null | undefined;

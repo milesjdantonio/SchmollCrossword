@@ -2,6 +2,7 @@
 declare const Anim: any;
 declare const ArcadeScene: any;
 declare const BoardShows: any;
+declare const WinStage: any;
 declare const Bosses: any;
 declare const Bus: any;
 declare const Campaign: any;

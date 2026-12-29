@@ -294,6 +294,7 @@ export function startCollection() {
         // a light painted board: the word is lit, so it stands out of the picture
         else if (c && c.mat && !h) css += `html[data-finish] ${BOARD}{--sel:#ffd54a;--word:${mix(mix(c.cell, "#ffffff", 0.78), "#ffd54a", 0.16)}}`;
         if (styleEl.textContent !== css) styleEl.textContent = css;
+        if (typeof WinStage !== "undefined") WinStage.warm(ITEMS[equipped("effect")]);      // (its pictures, ready before the win)
         liven();
         wear();
     }
@@ -437,9 +438,10 @@ export function startCollection() {
         if (!e || !board) return;
         if (!board.isConnected) return;
         if (e.show) BoardShows.run(board, e.show);
+        if (typeof WinStage !== "undefined" && WinStage.play(e, board)) return;
         (playEffect as any)(e, ...center(board), U.clamp(board.getBoundingClientRect().width, 320, 760));
     }
-    Bus.on("win", () => { const board = document.getElementById("board"); if (board) setTimeout(() => winAt(board), 350); });
+    Bus.on("win", () => { const board = document.getElementById("board"); if (board) setTimeout(() => { if (!document.querySelector(".results")) winAt(board); }, 350); });      // (not over the results, if the win was skipped)
     Bus.on("type", ({ row, col, letter }) => {
         const t = ITEMS[equipped("trail")];
         if (t && typeof Game !== "undefined" && !U.rushing()) trailAt(t, Game.cellEl(row, col), letter);
@@ -657,7 +659,7 @@ export function startCollection() {
                 picture.addEventListener("click", () => {
                     const [cx, cy] = center(picture);
                     if (x.act) TrailActs.run(x.act, picture.querySelector(".ta-cell"), "A");
-                    else if (kind === "effect") playEffect(x, cx, cy);
+                    else if (kind === "effect") { if (typeof WinStage === "undefined" || !WinStage.play(x)) playEffect(x, cx, cy); }
                     else for (let i = 0; i < 3; i++) setTimeout(() => playTrail(x, cx, cy), i * 120);
                     if (x.show) BoardShows.run(picture.querySelector(".bs-mini"), x.show);
                 });

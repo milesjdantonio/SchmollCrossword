@@ -852,6 +852,7 @@ export function startFx() {
                 c.skipped = true;
                 for (const [id, r] of timers) { clearTimeout(id); r(); }
                 parts = [];
+                if (typeof WinStage !== "undefined") WinStage.stop();
                 // what was already playing or queued stops with it
                 if (typeof Sound !== "undefined" && Sound.hush) Sound.hush();
             };

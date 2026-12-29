@@ -101,7 +101,7 @@ function openSee(api: Api, id: string, ids: string[] = [id], changed: () => void
       board.classList.add("solved");
       if (!await wait(320)) return;
       api.winAt(board);
-      if (!await wait(4200)) return;
+      if (!await wait(Math.max(3400, (typeof WinStage === "undefined" ? 0 : WinStage.left()) + 700))) return;
     }
   }
 
@@ -122,7 +122,7 @@ function openSee(api: Api, id: string, ids: string[] = [id], changed: () => void
     FX.clear();
     api.rehearse(null);
     const worn = api.equipped(kind) === x.id, have = api.owns(x.id), price = api.PRICE[x.rarity];
-    api.rehearse({ [kind]: x.id });
+    api.rehearse({ [kind]: x.id });      // (which also gets a win effect's pictures ready)
     layer.style.setProperty("--rc", api.RARITY_COLOR[x.rarity] ?? "var(--accent)");
     layer.setAttribute("aria-label", `Preview: ${x.name}`);
     name.replaceChildren(U.el("small", { text: `${api.RARITY_NAME[x.rarity] ?? ""} ${KIND_NAME[kind] ?? own.tab}` }), U.el("h2", { text: x.name }));

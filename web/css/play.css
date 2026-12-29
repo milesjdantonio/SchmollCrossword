@@ -402,3 +402,11 @@ html.motion-off *, html.motion-off *::before, html.motion-off *::after { animati
 html[data-view="game"]:is(.in-boss, .boss-stage) .bp-stage { overflow: visible; height: calc(var(--pw) * 1.13 + 12px); }
 html[data-view="game"]:is(.in-boss, .boss-stage) .bp-portrait { bottom: calc(var(--pw) * .04 + 8px); }
 .bp-portrait .boss-art { scale: .94; transform-origin: 50% 100%; }
+
+/* a win effect that throws the squares about: what shows behind them is a glowing floor, not a bare slab */
+#board[data-showing], .board[data-showing] { background: radial-gradient(circle, #6a4ae0, #2a1a7a 45%, #0c0830); }
+#board[data-showing="whirl"], .board[data-showing="whirl"] { background: radial-gradient(circle, #5ad8ff, #1a6ac8 40%, #04184a); }
+#board[data-showing="liftoff"], .board[data-showing="liftoff"], #board[data-showing="domino"], .board[data-showing="domino"] { background: radial-gradient(circle, #ffb84a, #c8481a 42%, #3a0c14); }
+#board[data-showing="shuffle"], .board[data-showing="shuffle"] { background: radial-gradient(circle, #3ab86a, #12703a 50%, #04301a); }
+#board[data-showing="heart"], .board[data-showing="heart"], #board[data-showing="jelly"], .board[data-showing="jelly"] { background: radial-gradient(circle, #ff8ab8, #c81e5a 45%, #4a0424); }
+#board[data-showing="cascade"], .board[data-showing="cascade"] { background: radial-gradient(circle, #a8c0ff, #3a52b0 42%, #0a1030); }

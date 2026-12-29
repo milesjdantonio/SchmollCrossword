@@ -61,11 +61,12 @@ export function startBoardShows() {
             for (let k = 0; k < 3; k++) {
                 const m = show({ ...p, k });
                 if (!m) break;
-                cell.animate(m.frames, { delay: m.delay, duration: m.duration, easing: m.easing });
+                // (the colours are the stage's to light: WinStage)
+                cell.animate(m.frames.map(({ filter: _f, boxShadow: _b, ...f }) => f), { delay: m.delay, duration: m.duration, easing: m.easing });
                 end = Math.max(end, m.delay + m.duration);
             }
         });
-        grid.dataset.showing = "1";
+        grid.dataset.showing = name;
         // squares thrown past the edge of a narrow screen must not make the page scroll sideways
         const page = grid.ownerDocument?.documentElement;
         if (++playing === 1) page?.classList.add("board-show");
