@@ -156,7 +156,7 @@
 .bv-mat { --sheet-a: var(--tile-a); --sheet-b: var(--tile-b); --sheet-c: var(--tile-c); }
 .board > .bv-mat { --sheet-a: var(--mat-a); --sheet-b: var(--mat-b); --sheet-c: var(--mat-c); }
 .bv-mat i { opacity: var(--k, 1); }
-.bv-mat.dim .a { --k: .44; }
+.bv-mat.dim .a { --k: var(--k-a, .44); }
 .bv-mat .b { --k: var(--k-b, 1); }
 .bv-mat .c { --k: var(--k-c, 1); }
 .bv-mat:not([class*=" b-"]) .b, .bv-mat:not([class*=" c-"]) .c { display: none; }
@@ -224,6 +224,13 @@
 .b-flit .b { animation: bv-flit 7s ease-in-out infinite; }
 .b-fan .b { transform-origin: 50% 108%; animation: bv-fan 3s ease-in-out infinite alternate; }
 .c-fan .c { transform-origin: 50% 108%; animation: bv-fan 3.8s ease-in-out -3.2s infinite alternate; }
+@keyframes bv-hover { from { transform: translateY(2.4%); } to { transform: translateY(-3%); } }
+@keyframes bv-flap { from { transform: translateY(2.4%) scale(1.05, .78); } to { transform: translateY(-3%) scale(.96, 1.1); } }
+@keyframes bv-meteor { from { transform: translate(-85%, -66%); } to { transform: translate(85%, 66%); } }
+.c-hover .c { animation: bv-hover 3.4s ease-in-out infinite alternate; }
+.b-flap .b { transform-origin: 50% 49%; animation: bv-flap 1.7s ease-in-out infinite alternate; }
+.b-flap .c { animation-duration: 1.7s; }
+.c-meteor .c { animation: bv-meteor 3.8s linear infinite; }
 .b-drip .b { transform-origin: 50% 0; animation: bv-drip 3.6s ease-in-out infinite alternate; }
 .c-shimmer .c { animation: bv-shimmer 1.7s ease-in-out infinite alternate; }
 .b-bleed .b { animation: bv-bleed 5s ease-in-out infinite alternate; }

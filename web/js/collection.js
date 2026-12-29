@@ -104,17 +104,17 @@ const Collection = (() => {
         "Paper": DAPPLED, "Ink": "bleed:own bleed:own", "Slate": POLISHED, "Charcoal": "rub:own rub:own", "Cream": DAPPLED, "Sky": "cross:own", "Grass": "sway sway:own", "Sunflower": "fall",
         "Tomato": "fall", "Grape": "fall", "Lagoon": "cross back:own", "Brick": DAPPLED, "Olive": "swing swing:own", "Denim": CLOTH, "Clay": DAPPLED, "Stone": "cross:own", "Teal": CLOTH, "Plum": "flow",
         "Mustard": CLOTH, "Navy": "swing:own swing:own", "Ruby": GEM, "Emerald": GEM, "Sapphire": GEM, "Amethyst": GEM, "Topaz": GEM, "Garnet": GEM, "Jade": "cross:own", "Aquamarine": GEM,
-        "Citrine": GEM, "Peridot": GEM, "Turquoise": POLISHED, "Lapis": "twinkle:own twinkle:own", "Opal": GEM, "Onyx": "gleam:own", "Pearl": "swing:own swing:own", "Moonstone": "cross:own",
-        "Obsidian": "gleam:own", "Tanzanite": GEM, "Rose Quartz": "cross:own", "Malachite": "flow", "Gold": "gleam:own", "Silver": "gleam:own", "Bronze": "gleam:own",
-        "Copper": "gleam:own", "Platinum": "beam:own", "Rose Gold": "flow twinkle:own", "Iron": POLISHED, "Brass": "gear:own cog:own", "Chrome": "flow", "Forest": "sway sway:own cross:own",
+        "Citrine": GEM, "Peridot": GEM, "Turquoise": POLISHED, "Lapis": "twinkle:own twinkle:own", "Opal": GEM, "Onyx": "gleam:own twinkle:own", "Pearl": "swim:own swing:own", "Moonstone": "cross:own twinkle:own",
+        "Obsidian": "gleam:own pulse:own", "Tanzanite": GEM, "Rose Quartz": "gleam:own twinkle:own", "Malachite": "flow", "Gold": "gleam:own", "Silver": "gleam:own", "Bronze": "gleam:own",
+        "Copper": "gleam:own", "Platinum": "beam:own twinkle:own", "Rose Gold": "gleam:own twinkle:own", "Iron": POLISHED, "Brass": "gear:own cog:own", "Chrome": "flow swim:own twinkle:own", "Forest": "sway sway:own cross:own",
         "Meadow": "sway flit:own", "Autumn": "fall", "Glacier": "pulse:own pulse:own", "Desert": "cross:own glide:own", "Volcano": "pulse:own pulse:own", "Coral": "sway sway:own", "Moss": DAPPLED,
-        "Bamboo": "sway sway:own", "Lavender": "sway sway:own", "Cherry Blossom": "swing swing:own", "Wheat": "sway sway:own", "Pine": "swing swing:own", "Storm": "cross:own bolt:own",
+        "Bamboo": "sway sway:own", "Lavender": "sway sway:own", "Cherry Blossom": "roll:own swing:own", "Wheat": "sway sway:own", "Pine": "swing swing:own", "Storm": "cross:own bolt:own",
         "Sunset": "cross:own shimmer:own", "Dawn": "cross:own glide:own", "Dusk": "cross:own rest:own", "Aurora": "drape:own drape:own", "Deep Sea": "swim:own sway:own", "Rose": "fall", "Mint": "fall",
         "Bubblegum": "rise", "Lemon": "fall", "Lime": "fall", "Peach": "fall", "Blueberry": "fall", "Licorice": "rise roll:own", "Caramel": "drip:own", "Cocoa": POLISHED, "Vanilla": "turn",
-        "Raspberry": "fall", "Cotton Candy": "cross:own", "Matcha": "turn", "Honey": "pulse:own pulse:own", "Watermelon": "swim:own rest:own", "Blueprint": "cross rest:own", "Chalkboard": "boil:own",
+        "Raspberry": "fall", "Cotton Candy": "cross:own twinkle:own", "Matcha": "turn", "Honey": "pulse:own pulse:own", "Watermelon": "swim:own rest:own", "Blueprint": "cross rest:own", "Chalkboard": "boil:own",
         "Newsprint": "rise", "Sepia": DAPPLED, "Terminal": "type:own", "Pocket Console": "march:own step:own", "Synthwave": "grid:own twinkle:own", "Vaporwave": "floor:own sway:own",
-        "Neon Pink": "hum:own hum:own", "Neon Green": "pulse:own pulse:own", "Arcade": "march", "Midnight": "cross:own rest:own", "Royal": "flow rest:own pulse:own",
-        "Starlight": "heavens twinkle:own twinkle:own", "Phoenix": "rise fan:own fan:own", "Eclipse": "beam:own twinkle:own"
+        "Neon Pink": "hum:own hum:own", "Neon Green": "pulse:own pulse:own", "Arcade": "march", "Midnight": "cross:own rest:own", "Royal": "beam:own hover:own",
+        "Starlight": "turn twinkle:own meteor:own", "Phoenix": "rise flap:own hover:own", "Eclipse": "beam:own twinkle:own"
     };
     // (two rewards were renamed: their ids stay the old ones, so whoever owns one keeps it)
     const KEPT = { "pixel-glitch": "space-invader", "little-glitches": "little-invaders", "neighbor-nudge": "neighbour-nudge" };
@@ -271,6 +271,8 @@ const Collection = (() => {
         for (const c of fxWorn) root.classList.remove(c);
         fxWorn = [l && l.fx && "on-letterfx-" + l.fx, h && h.fx && "on-hlfx-" + h.fx].filter(Boolean);
         for (const c of fxWorn) root.classList.add(c);
+        // light letters on a painting get a thin dark edge, so they read over its bright parts
+        if (c && c.mat && deep && !r.ink && !(l && l.fx)) css += `html[data-finish] ${BOARD} .cell .ltr{text-shadow:0 0 .07em ${mix(c.cell, "#000000", 0.7)},0 0 .14em ${mix(c.cell, "#000000", 0.7)},0 .04em .1em rgba(8, 6, 14, .7)}`;
         // your own letter colour: over whatever colours the font brings, never its shape (cosmetics.css, "your own letter
         // colour"); a pale one gets a dark edge so it still reads on a pale square
         if (r.ink) {
@@ -294,10 +296,13 @@ const Collection = (() => {
     // the painting a plain board is made of, in its pieces, or with a light over it. A light board in dark mode wears it fainter
     // drawn in dark ink on a light board: in dark mode the same drawing is in light ink
     const NIGHT = ["ink", "navy", "newsprint", "pocket-console", "stone", "pine", "olive", "grass"];
+    // paintings with a bright subject: in dark mode the same painting in deep colours, worn in full
+    const BRIGHT = ["pearl", "moonstone", "platinum", "chrome", "rose-gold", "rose-quartz", "cherry-blossom", "cotton-candy"];
     function matLayer(x) {
         const layer = liveLayer("mat");
-        const pale = isDark() && luminance(x.cell) >= 0.35, deep = isDark() || luminance(x.cell) < 0.35, how = x.moves.split(" ");
-        const night = isDark() && NIGHT.includes(x.mat) ? "-n" : "";
+        const pale = isDark() && luminance(x.cell) >= 0.35, deep = isDark() || luminance(x.cell) < 0.35, how = x.moves.split(" "), faint = BRIGHT.includes(x.mat) ? 1 : 0.44;
+        layer.style.setProperty("--k-a", String(faint));
+        const night = isDark() && (NIGHT.includes(x.mat) || BRIGHT.includes(x.mat)) ? "-n" : "";
         const wear = (s, file) => { layer.style.setProperty("--mat-" + s, `url("/img/bd/${file}.webp")`); layer.style.setProperty("--tile-" + s, `url("/img/bd/s/${file}.webp")`); };
         wear("a", x.mat + night);
         for (const w of how) if (!w.includes(":")) layer.classList.add("go-" + w);
@@ -305,7 +310,7 @@ const Collection = (() => {
             const s = "bc"[i], own = what === "own";
             layer.classList.add(s + "-" + way);
             wear(s, own ? x.mat + "-" + s + night : "mv-" + what + (deep && what === "shade" ? "_n" : ""));
-            layer.style.setProperty("--k-" + s, String(own ? (pale ? 0.44 : 1) : deep ? 0.5 : 1));
+            layer.style.setProperty("--k-" + s, String(own ? (pale ? faint : 1) : deep ? 0.5 : 1));
         });
         layer.classList.toggle("dim", pale);
         return layer;
