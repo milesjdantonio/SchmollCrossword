@@ -70,7 +70,9 @@
     await loadReports();
     await loadMessages();
     await loadHistory();
-    $("updated").textContent = "Updated " + new Date().toLocaleTimeString();
+    // the address the limits count this computer as: it must differ on another network
+    const me = await api("/api/admin/client").catch(() => null);
+    $("updated").textContent = "Updated " + new Date().toLocaleTimeString() + (me?.person ? " · You are " + me.person : "");
   }
 
   // ---- status ----

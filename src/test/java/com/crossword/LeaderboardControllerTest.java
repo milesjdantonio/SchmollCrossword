@@ -420,7 +420,7 @@ class LeaderboardControllerTest {
     @Test
     void onePersonCanOnlyPostSoOften() throws Exception {
         LeaderboardController lb = make(folder);
-        for (int i = 0; i < 20; i++) lb.post(entry("player-" + "x".repeat(10) + i, "Miles", "D", "easy", 50, 0, 0, null), "9.9.9.9", DAY, i);
+        for (int i = 0; i < 120; i++) lb.post(entry("player-" + "x".repeat(10) + i, "Miles", "D", "easy", 50, 0, 0, null), "9.9.9.9", DAY, i);
         ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> lb.post(entry(B, "Miles", "D", "easy", 50, 0, 0, null), "9.9.9.9", DAY, 30));
         assertEquals(429, e.getStatusCode().value());
     }

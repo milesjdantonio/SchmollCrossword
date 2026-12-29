@@ -152,6 +152,11 @@
 .lx-modal .lx-book { animation: lx-pop .4s cubic-bezier(.2, 1.3, .4, 1); }
 @keyframes lx-pop { from { transform: scale(.9); opacity: 0; } }
 
+/* a short window (most laptops): the caption sits lower and the book leaves room for two lines of it */
+@media (max-height: 820px) and (min-width: 641px) {
+    .lx-stage { --w: min(780px, 92vw, calc((92dvh - 190px) * 1.55)); }
+    .lx-caption { bottom: 4%; }
+}
 @media (max-width: 640px) {
     .lx-stage, .lx-modal { --r: 1.16; --cs: 1.42; --w: min(94vw, calc((100dvh - 300px) * 1.16)); }
     .lx-stage.lx-finale { --cs: .95; }         /* (room for the worlds around it) */

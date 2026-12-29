@@ -77,9 +77,9 @@ class TrafficTest {
         t.count(new Traffic.Report(null, null, null, Integer.MAX_VALUE), "1.1.1.1", day, 0);
         t.count(new Traffic.Report(null, null, null, -5000), "1.1.1.1", day, 0);
         assertEquals(Traffic.MAX_KB, t.day(day).kb);
-        for (int i = 0; i < 58; i++) assertTrue(t.count(new Traffic.Report(true, null, null, 0), "1.1.1.1", day, 0));
+        for (int i = 0; i < 298; i++) assertTrue(t.count(new Traffic.Report(true, null, null, 0), "1.1.1.1", day, 0));
         assertFalse(t.count(new Traffic.Report(true, null, null, 0), "1.1.1.1", day, 0));
-        assertEquals(58, t.day(day).visits);
+        assertEquals(298, t.day(day).visits);
     }
 
     @Test

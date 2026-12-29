@@ -140,7 +140,8 @@ public class LeaderboardController {
 
     private final Path folder;
     private final String adminKey;
-    private final RateLimiter limiter = new RateLimiter(20, 3_600_000L, 100_000);   // per person per hour, everyone per day
+    // per address per hour, everyone per day: roomy, because a school or a phone company can put many players behind one address
+    private final RateLimiter limiter = new RateLimiter(120, 3_600_000L, 100_000);
     private final Map<String, List<String[]>> days = new HashMap<>();               // date -> its lines
     private final Map<String, Long> stamps = new HashMap<>();                       // date -> when its file last changed
     private final Map<String, Ranking> rankings = new HashMap<>();                  // date -> its board, worked out once per change
@@ -386,7 +387,7 @@ public class LeaderboardController {
     static final int UNTIMED = 86_400;                 // the time used without a ticket: no speed bonus
     static final long TICKET_SLACK = 120;              // seconds of leeway between the browser's clock and ours
     static final Map<String, Integer> FASTEST = Map.of("easy", 6, "medium", 6, "hard", 6, "challenge", 12);
-    private final RateLimiter starts = new RateLimiter(60, 3_600_000L, 1_000_000);
+    private final RateLimiter starts = new RateLimiter(300, 3_600_000L, 1_000_000);
     private byte[] secret;
 
     public record Start(String date, String difficulty) {}

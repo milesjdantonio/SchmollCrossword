@@ -63,7 +63,7 @@ public class Traffic {
 
     private final Path file;
     private final double limitGb;
-    private final RateLimiter limiter = new RateLimiter(60, 200_000);      // per person per hour, everyone per day
+    private final RateLimiter limiter = new RateLimiter(300, 200_000);     // per person per hour, everyone per day
     private final Map<String, Day> days = new TreeMap<>();
     private boolean loaded, changed;
 
