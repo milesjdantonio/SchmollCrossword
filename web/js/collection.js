@@ -130,11 +130,11 @@ const Collection = (() => {
         ["Slab", "'Patua One', serif", 400, 1, "c"], ["Geometric", "'Josefin Sans', sans-serif", 700, 1.05, "c"], ["Chunky", "'Baloo 2', sans-serif", 800, 1, "c"],
         ["Typewriter", "'Courier Prime', monospace", 700, 1.05, "r"], ["Terminal", "'VT323', monospace", 400, 1.3, "r"], ["Robot", "'Share Tech Mono', monospace", 400, 1.05, "r"],
         ["Futuristic", "'Orbitron', sans-serif", 700, .85, "r"], ["Sporty", "'Russo One', sans-serif", 400, .95, "r"], ["Scribble", "'Caveat', cursive", 700, 1.25, "r"],
-        ["Tech", "'Exo 2', sans-serif", 800, 1, "r"], ["Pixel", "'Press Start 2P', monospace", 400, .62, "e"], ["Marquee", "'Bungee', sans-serif", 400, .85, "e"],
-        ["Western", "'Rye', serif", 400, .9, "e"], ["Royal", "'Cinzel', serif", 700, .95, "e"], ["Storybook", "'IM Fell English SC', serif", 400, 1.05, "e"],
-        ["Script", "'Pacifico', cursive", 400, .85, "l"], ["Retro Script", "'Shrikhand', cursive", 400, .85, "l"]
+        ["Tech", "'Exo 2', sans-serif", 800, 1, "r"], ["Pixel", "'Press Start 2P', monospace", 400, .62, "e", "arcade"], ["Marquee", "'Bungee', sans-serif", 400, .85, "e", "bulbs"],
+        ["Western", "'Rye', serif", 400, .9, "e", "leather"], ["Royal", "'Cinzel', serif", 700, .95, "e", "sapphire"], ["Storybook", "'IM Fell English SC', serif", 400, 1.05, "e", "tale"],
+        ["Script", "'Pacifico', cursive", 400, .85, "l", "velvet"], ["Retro Script", "'Shrikhand', cursive", 400, .85, "l", "chrome"]
     ];
-    const LETTERS = LETTER_ROWS.map(([name, font, weight, scale, r]) => ({ id: "letters-" + slug(name), kind: "letters", name, font, weight, scale, rarity: UNCOMMON.has(name) ? "uncommon" : RARITY[r] }))
+    const LETTERS = LETTER_ROWS.map(([name, font, weight, scale, r, fx]) => ({ id: "letters-" + slug(name), kind: "letters", name, font, weight, scale, ...(fx ? { fx } : {}), rarity: UNCOMMON.has(name) ? "uncommon" : RARITY[r] }))
         .map((x, i) => ({ ...x, i })).sort((a, b) => rank(a) - rank(b) || a.i - b.i);
 
     // win effects: name, rarity, the burst (FX.burst options; several for the grand ones)
@@ -184,6 +184,8 @@ const Collection = (() => {
     const HIGHLIGHTS = HIGHLIGHT_ROWS.map(([name, r, sel, word]) => ({ id: "highlight-" + slug(name), kind: "highlight", name, rarity: RARITY[r], sel, word }));
     // a highlight with no motion of its own is painted as what it's named after (img/hl/m); from rare up, the picture drifts
     const painted = h => (h.fx ? h : { ...h, fx: h.rarity === "common" || h.rarity === "uncommon" ? "mat" : "drift", pic: `url("/img/hl/m/${slug(h.name)}.webp")` });
+    // the rarest are set in a frame: silver-edged in their own colour, or gold
+    const FRAMED = ["epic", "legendary"];
     const byRank = list => list.map((x, i) => ({ ...x, i })).sort((a, b) => rank(a) - rank(b) || a.i - b.i);
     EFFECTS.splice(0, EFFECTS.length, ...byRank(EFFECTS));
     TRAILS.splice(0, TRAILS.length, ...byRank(TRAILS));
@@ -266,6 +268,7 @@ const Collection = (() => {
         if (h) { css += `html[data-highlight] ${BOARD}{--sel:${h.sel};--word:${h.word}${h.pic ? `;--pic:${h.pic}` : ""}}`; root.dataset.highlight = h.id; }
         else delete root.dataset.highlight;
         if (h && h.fx) root.dataset.hlfx = h.fx; else delete root.dataset.hlfx;
+        if (h && FRAMED.includes(h.rarity)) root.dataset.hlr = h.rarity; else delete root.dataset.hlr;
         root.classList.toggle("board-deep", deep && !!c); root.classList.toggle("hl-deep", !!h && deep);                             // (a painted highlight under light letters)
         // (the finished stylesheet asks for these two as classes: scripts/css-keys.mjs)
         for (const c of fxWorn) root.classList.remove(c);
@@ -533,7 +536,7 @@ const Collection = (() => {
     // the highlights that draw over a square need real squares to draw on
     const DRAWN = ["rainbow", "aurora", "pulse", "ocean", "fire", "breathe", "stripes", "disco", "twinkle", "lava", "sweep", "holo", "beat", "sunset", "ants", "brackets", "sonar", "chevrons", "scan", "fizz", "tide", "radar", "comet", "target", "zapline", "mat", "drift"];
     function drawnPreview(h) {
-        return U.el("span", { class: "cl-board hl-live hlfx-" + h.fx, "aria-hidden": "true", style: { "--sel": h.sel, "--word": h.word, ...(h.pic ? { "--pic": h.pic } : {}), color: store().ink || "" } },
+        return U.el("span", { class: "cl-board hl-live hlfx-" + h.fx + (FRAMED.includes(h.rarity) ? " hlr-" + h.rarity : ""), "aria-hidden": "true", style: { "--sel": h.sel, "--word": h.word, ...(h.pic ? { "--pic": h.pic } : {}), color: store().ink || "" } },
             ...Array.from({ length: 9 }, (_, i) => U.el("span", { class: "hc" + (i === 4 ? " sel" : i === 3 || i === 5 ? " word" : ""), text: i === 4 ? "A" : "", style: { "--c": i % 3 + 1, "--r": 2 } })));
     }
     // a highlight: a little board with the word and the square you're on lit
