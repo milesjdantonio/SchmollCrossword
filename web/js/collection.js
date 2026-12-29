@@ -104,7 +104,7 @@ const Collection = (() => {
         "Paper": DAPPLED, "Ink": "bleed:own bleed:own", "Slate": POLISHED, "Charcoal": "rub:own rub:own", "Cream": DAPPLED, "Sky": "cross:own", "Grass": "sway sway:own", "Sunflower": "fall",
         "Tomato": "fall", "Grape": "fall", "Lagoon": "cross back:own", "Brick": DAPPLED, "Olive": "swing swing:own", "Denim": CLOTH, "Clay": DAPPLED, "Stone": "cross:own", "Teal": CLOTH, "Plum": "flow",
         "Mustard": CLOTH, "Navy": "swing:own swing:own", "Ruby": GEM, "Emerald": GEM, "Sapphire": GEM, "Amethyst": GEM, "Topaz": GEM, "Garnet": GEM, "Jade": "cross:own", "Aquamarine": GEM,
-        "Citrine": GEM, "Peridot": GEM, "Turquoise": POLISHED, "Lapis": "twinkle:own twinkle:own", "Opal": GEM, "Onyx": "gleam:own twinkle:own", "Pearl": "swim:own swing:own", "Moonstone": "cross:own twinkle:own",
+        "Citrine": GEM, "Peridot": GEM, "Turquoise": POLISHED, "Lapis": "shine:shine twinkle:own", "Opal": GEM, "Onyx": "gleam:own twinkle:own", "Pearl": "swim:own swing:own", "Moonstone": "cross:own twinkle:own",
         "Obsidian": "gleam:own pulse:own", "Tanzanite": GEM, "Rose Quartz": "gleam:own twinkle:own", "Malachite": "flow", "Gold": "gleam:own", "Silver": "gleam:own", "Bronze": "gleam:own",
         "Copper": "gleam:own", "Platinum": "beam:own twinkle:own", "Rose Gold": "gleam:own twinkle:own", "Iron": POLISHED, "Brass": "gear:own cog:own", "Chrome": "flow swim:own twinkle:own", "Forest": "sway sway:own cross:own",
         "Meadow": "sway flit:own", "Autumn": "fall", "Glacier": "pulse:own pulse:own", "Desert": "cross:own glide:own", "Volcano": "pulse:own pulse:own", "Coral": "sway sway:own", "Moss": DAPPLED,
