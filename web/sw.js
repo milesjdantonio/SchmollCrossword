@@ -64,7 +64,14 @@ async function networkFirst(request, cacheName, key = request) {
 async function keptFirst(request, cacheName, refresh) {
     const cache = await caches.open(cacheName);
     const kept = await cache.match(request);
-    const fresh = fetch(request).then(res => { if (res.ok) cache.put(request, res.clone()); return res; });
+    const fresh = fetch(request).then(async res => {
+        if (!res.ok) return res;
+        const copy = res.clone();
+        // a picture with a new stamp on its address takes the place of the one before it
+        if (!kept && new URL(request.url).search) await cache.delete(request, { ignoreSearch: true });
+        cache.put(request, copy);
+        return res;
+    });
     if (kept) { if (refresh) fresh.catch(() => {}); return kept; }
     return fresh;
 }

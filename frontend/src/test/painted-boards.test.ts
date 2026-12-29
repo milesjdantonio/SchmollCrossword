@@ -78,6 +78,10 @@ describe("painted boards", () => {
     expect(readFileSync(resolve(web, "css/cosmetics.css"), "utf8")).toMatch(/hl-tide 1\.9s [^}]*animation-delay: calc\(var\(--i/);
     expect(source).toMatch(/framed = h => FRAMED\.includes\(h\.rarity\) && !\["Rising Tide", "Tsunami"\]\.includes\(h\.name\)/);
   });
+  it("gives repainted pictures a new address, so nobody sees an old one under new movement (node scripts/art-stamps.mjs)", async () => {
+    const { FILES, line } = await import("../../scripts/art-stamps.mjs");
+    for (const f of FILES) expect(readFileSync(resolve(web, "..", f), "utf8"), f).toContain(line());
+  });
   it("plays Tsunami as one film of sixty-four pictures, at one pace in both files", () => {
     expect(source).toMatch(/const REELS = \["Tsunami"\]/);
     expect(source).toMatch(/Tsunami: "film 3\.2"/);

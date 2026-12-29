@@ -182,6 +182,9 @@ export function startCollection() {
         ["Aurora", "l", "#3ae0b0", "#e6dcff"], ["Royal", "l", "#b080ff", "#ffe7a0"]
     ];
     const HIGHLIGHTS = HIGHLIGHT_ROWS.map(([name, r, sel, word]) => ({ id: "highlight-" + slug(name), kind: "highlight", name, rarity: RARITY[r], sel, word }));
+    // what's on the end of a picture's address: it changes when the pictures do, so a kept copy of the old one is never shown
+    // (written by frontend/scripts/art-stamps.mjs)
+    const ART = { bd: "613b1c", hl: "c92b34", fx: "1fa45d" };
     // a highlight with no motion of its own is painted as what it's named after (img/hl/v), and what's in the painting moves:
     // how it goes (cosmetics.css .hlfx-...), and the seconds one round takes
     const TRAVEL: Record<string, string> = {
@@ -196,23 +199,32 @@ export function startCollection() {
     const SPLIT = ["Steel", "Sandstone", "Sunset", "Sky"];         // (these cross over a ground of their own, as fruit and leaves do)
     const painted = h => {
         if (h.fx) return h;
-        const [fx, t] = TRAVEL[h.name].split(" "), at = (piece = "") => `url("/img/hl/v/${slug(h.name)}${piece}.webp")`;
+        const [fx, t] = TRAVEL[h.name].split(" "), at = (piece = "") => `url("/img/hl/v/${slug(h.name)}${piece}.webp?${ART.hl}")`;
         return { ...h, fx, secs: t + "s", reel: REELS.includes(h.name), still: at(), pic: `${at("-a")}, ${at(fx === "film" || fx === "cross" && !SPLIT.includes(h.name) ? "" : "-g")}` };
     };
     // every square's highlight runs on one clock, so a picture that crosses several squares never breaks where they meet
     // (and on a phone, or a computer that draws less, the clock stops while you type: the picture waits where it is and goes on after)
     const lit = new Set<any>(), clock = { lost: 0, held: null as number | null, timer: 0 }, REST = 700;
     const beat = () => (clock.held == null ? performance.now() - clock.lost : clock.held);
-    function keepTime(el: any) {
-        if (!el.getAnimations) return;
-        for (const a of el.getAnimations()) if (/^hl-/.test(a.animationName || "") && !lit.has(a)) {
-            if (lit.size > 60) for (const old of lit) if (old.playState === "idle") lit.delete(old);
-            lit.add(a);
-            if (clock.held != null) a.pause();
-            a.currentTime = beat();
-        }
+    function keepTime(els: any[]) {
+        // (all of them are found before any is moved: moving one makes the next look-up work the styles out again)
+        const fresh = els.flatMap(el => (el.getAnimations ? el.getAnimations() : [])).filter(a => /^hl-/.test(a.animationName || "") && !lit.has(a));
+        if (!fresh.length) return;
+        if (lit.size > 60) for (const old of lit) if (old.playState === "idle") lit.delete(old);
+        for (const a of fresh) { lit.add(a); set(a); }
     }
-    document.addEventListener("animationstart", (e: any) => { if (/^hl-/.test(e.animationName || "")) keepTime(e.target); });
+    // one start for every square, to the thousandth: a film's squares must all turn to the next picture together
+    function set(a: any) {
+        if (clock.held == null) a.startTime = clock.lost;
+        else { a.pause(); a.currentTime = clock.held; }
+    }
+    // a square that has just been lit starts from the beginning: it's put in time before it's drawn, not a moment after
+    const lighting = typeof MutationObserver === "undefined" ? null : new MutationObserver(list => {
+        if (document.documentElement.dataset.hlfx) keepTime([...new Set(list.map(m => m.target))].filter((c: any) => c.classList.contains("in-word") || c.classList.contains("selected")));
+    });
+    const follow = board => { if (lighting && board) lighting.observe(board, { subtree: true, attributes: true, attributeFilter: ["class"] }); };
+    follow(document.getElementById("board"));
+    document.addEventListener("animationstart", (e: any) => { if (/^hl-/.test(e.animationName || "")) keepTime([e.target]); });
     // where a painting has got to in its round, as steps across and down (cosmetics.css --hx, --hy)
     function placeNow(fx: string, secs: string) {
         const p = (beat() / (parseFloat(secs) * 1000)) % 1, k = Math.floor(p * 16), S = 55.5556, F = 26.31579;
@@ -224,17 +236,17 @@ export function startCollection() {
         clearTimeout(clock.timer);
         clock.timer = window.setTimeout(() => {
             clock.lost = performance.now() - clock.held; clock.held = null;
-            for (const a of lit) if (a.playState === "idle") lit.delete(a); else { a.play(); a.currentTime = beat(); }
+            for (const a of lit) if (a.playState === "idle") lit.delete(a); else set(a);
             for (const b of document.querySelectorAll(".hl-rest")) {
                 b.classList.remove("hl-rest");
-                for (const c of b.querySelectorAll(".cell.selected, .cell.in-word")) keepTime(c);
+                keepTime([...b.querySelectorAll(".cell.selected, .cell.in-word")]);
             }
         }, REST);
         if (clock.held != null) return;
         clock.held = beat();
         const at = h.secs && !h.reel && placeNow(h.fx, h.secs);
         if (at) { board.style.setProperty("--hx", at[0].toFixed(3) + "%"); board.style.setProperty("--hy", at[1].toFixed(3) + "%"); board.classList.add("hl-rest"); }
-        else for (const a of lit) if (a.playState === "idle") lit.delete(a); else { a.pause(); a.currentTime = clock.held; }
+        else for (const a of lit) if (a.playState === "idle") lit.delete(a); else set(a);
     }
     // the rarest are set in a frame: silver-edged in their own colour, or gold
     const FRAMED = ["epic", "legendary"];
@@ -369,7 +381,7 @@ export function startCollection() {
         const pale = isDark() && luminance(x.cell) >= 0.35, deep = isDark() || luminance(x.cell) < 0.35, how = x.moves.split(" "), faint = BRIGHT.includes(x.mat) ? 1 : 0.44;
         layer.style.setProperty("--k-a", String(faint));
         const night = isDark() && (NIGHT.includes(x.mat) || BRIGHT.includes(x.mat)) ? "-n" : "";
-        const wear = (s, file) => { layer.style.setProperty("--mat-" + s, `url("/img/bd/${file}.webp?2")`); layer.style.setProperty("--tile-" + s, `url("/img/bd/s/${file}.webp?2")`); };
+        const wear = (s, file) => { layer.style.setProperty("--mat-" + s, `url("/img/bd/${file}.webp?${ART.bd}")`); layer.style.setProperty("--tile-" + s, `url("/img/bd/s/${file}.webp?${ART.bd}")`); };
         wear("a", x.mat + night);
         for (const w of how) if (!w.includes(":")) layer.classList.add("go-" + w);
         how.filter(w => w.includes(":")).map(w => w.split(":")).forEach(([way, what], i) => {
@@ -574,7 +586,7 @@ export function startCollection() {
     // a win effect or a typing trail: a picture of it going off (img/fx, one each), and for a trail the square it comes from
     function burstPreview(x) {
         const middle = x.kind === "trail" ? `<svg viewBox="0 0 62 62"><rect x="22" y="23.2" width="18" height="18" rx="3" fill="#0b0816" opacity=".35"/><rect x="22" y="22" width="18" height="18" rx="3" fill="#fffdf6"/><text x="31" y="35.5" text-anchor="middle" font-size="11" font-weight="800" fill="#2b2233">A</text></svg>` : "";
-        return U.el("span", { class: "cl-burst shot", "aria-hidden": "true", html: middle, style: { "background-image": `url("/img/fx/${x.id}.webp")` } });
+        return U.el("span", { class: "cl-burst shot", "aria-hidden": "true", html: middle, style: { "background-image": `url("/img/fx/${x.id}.webp?${ART.fx}")` } });
     }
     // an acted trail: a square with what comes out of it (press it, or point at it, to watch). The acts that throw
     // no icon are drawn round the square instead
@@ -756,5 +768,5 @@ export function startCollection() {
     // the campaign (and which secret worlds and Unlock All it knows of) loads after this: dress again once it has
     if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("DOMContentLoaded", apply);
     return { ICONS, BANNERS, look, COLOURS, LETTERS, EFFECTS, TRAILS, HIGHLIGHTS, HERO, ITEMS, KIND, FAMILIES, RARITIES, RARITY_NAME, RARITY_COLOR, owns, give, equip, equipped, setInk, apply, open, store, save, unowned,
-        colourPreview, lettersPreview, preview, see, rehearse, liveLayer, boardLayer, trailAt, winAt, nameOf, playEffect, playTrail, PRICE, everything: EVERYTHING };
+        colourPreview, lettersPreview, preview, see, rehearse, liveLayer, boardLayer, trailAt, winAt, nameOf, playEffect, playTrail, PRICE, followLights: follow, everything: EVERYTHING };
 }
