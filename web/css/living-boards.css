@@ -210,6 +210,7 @@
 .b-wave .b { animation: bv-cross 13s linear infinite; }
 .b-wind .b { animation: bv-wind 6s ease-in-out infinite; }
 .b-beam .b { animation: bv-spin 26s linear infinite; }
+.b-wheel .b { animation: bv-spin 24s linear infinite; }
 .b-gear .b { inset: 32% -22% -22% 32%; animation: bv-spin 14s linear infinite; }
 .c-cog .c { inset: -24% 34% 34% -24%; animation: bv-spin 14s linear infinite reverse; }
 .b-grid .b { top: 68.75%; transform-origin: 50% 0; animation: bv-near 1.5s linear infinite; }

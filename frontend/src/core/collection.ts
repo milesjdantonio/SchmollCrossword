@@ -104,8 +104,8 @@ export function startCollection() {
         "Paper": DAPPLED, "Ink": "bleed:own bleed:own", "Slate": POLISHED, "Charcoal": "rub:own rub:own", "Cream": DAPPLED, "Sky": "cross:own", "Grass": "sway sway:own", "Sunflower": "fall",
         "Tomato": "fall", "Grape": "fall", "Lagoon": "cross back:own", "Brick": DAPPLED, "Olive": "swing swing:own", "Denim": CLOTH, "Clay": DAPPLED, "Stone": "cross:own", "Teal": CLOTH, "Plum": "flow",
         "Mustard": CLOTH, "Navy": "swing:own swing:own", "Ruby": GEM, "Emerald": GEM, "Sapphire": GEM, "Amethyst": GEM, "Topaz": GEM, "Garnet": GEM, "Jade": "cross:own", "Aquamarine": GEM,
-        "Citrine": GEM, "Peridot": GEM, "Turquoise": POLISHED, "Lapis": "shine:shine twinkle:own", "Opal": GEM, "Onyx": "gleam:own twinkle:own", "Pearl": "swim:own swing:own", "Moonstone": "cross:own twinkle:own",
-        "Obsidian": "gleam:own pulse:own", "Tanzanite": GEM, "Rose Quartz": "gleam:own twinkle:own", "Malachite": "flow", "Gold": "gleam:own", "Silver": "gleam:own", "Bronze": "gleam:own",
+        "Citrine": GEM, "Peridot": GEM, "Turquoise": POLISHED, "Lapis": "wheel:own twinkle:own", "Opal": GEM, "Onyx": "gleam:own twinkle:own", "Pearl": "swim:own swing:own", "Moonstone": "cross:own twinkle:own",
+        "Obsidian": "gleam:own pulse:own", "Tanzanite": "pulse:own twinkle:own", "Rose Quartz": "gleam:own twinkle:own", "Malachite": "flow", "Gold": "gleam:own", "Silver": "gleam:own", "Bronze": "gleam:own",
         "Copper": "gleam:own", "Platinum": "beam:own twinkle:own", "Rose Gold": "gleam:own twinkle:own", "Iron": POLISHED, "Brass": "gear:own cog:own", "Chrome": "flow swim:own twinkle:own", "Forest": "sway sway:own cross:own",
         "Meadow": "sway flit:own", "Autumn": "fall", "Glacier": "pulse:own pulse:own", "Desert": "cross:own glide:own", "Volcano": "pulse:own pulse:own", "Coral": "sway sway:own", "Moss": DAPPLED,
         "Bamboo": "sway sway:own", "Lavender": "sway sway:own", "Cherry Blossom": "roll:own swing:own", "Wheat": "sway sway:own", "Pine": "swing swing:own", "Storm": "cross:own bolt:own",
@@ -310,13 +310,13 @@ export function startCollection() {
     // drawn in dark ink on a light board: in dark mode the same drawing is in light ink
     const NIGHT = ["ink", "navy", "newsprint", "pocket-console", "stone", "pine", "olive", "grass"];
     // paintings with a bright subject: in dark mode the same painting in deep colours, worn in full
-    const BRIGHT = ["pearl", "moonstone", "platinum", "chrome", "rose-gold", "rose-quartz", "cherry-blossom", "cotton-candy"];
+    const BRIGHT = ["pearl", "moonstone", "platinum", "chrome", "rose-gold", "rose-quartz", "cherry-blossom", "cotton-candy", "tanzanite"];
     function matLayer(x) {
         const layer = liveLayer("mat");
         const pale = isDark() && luminance(x.cell) >= 0.35, deep = isDark() || luminance(x.cell) < 0.35, how = x.moves.split(" "), faint = BRIGHT.includes(x.mat) ? 1 : 0.44;
         layer.style.setProperty("--k-a", String(faint));
         const night = isDark() && (NIGHT.includes(x.mat) || BRIGHT.includes(x.mat)) ? "-n" : "";
-        const wear = (s, file) => { layer.style.setProperty("--mat-" + s, `url("/img/bd/${file}.webp")`); layer.style.setProperty("--tile-" + s, `url("/img/bd/s/${file}.webp")`); };
+        const wear = (s, file) => { layer.style.setProperty("--mat-" + s, `url("/img/bd/${file}.webp?2")`); layer.style.setProperty("--tile-" + s, `url("/img/bd/s/${file}.webp?2")`); };
         wear("a", x.mat + night);
         for (const w of how) if (!w.includes(":")) layer.classList.add("go-" + w);
         how.filter(w => w.includes(":")).map(w => w.split(":")).forEach(([way, what], i) => {

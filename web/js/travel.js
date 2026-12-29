@@ -199,10 +199,10 @@ const Travel = (() => {
                 `<path d="M340 760 q30 -30 60 0 t60 0 t60 0" ${ink}/><circle cx="1200" cy="140" r="26" ${ink}/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M${f(1200 + Math.cos(a * Math.PI / 180) * 36)} ${f(140 + Math.sin(a * Math.PI / 180) * 36)} l${f(Math.cos(a * Math.PI / 180) * 16)} ${f(Math.sin(a * Math.PI / 180) * 16)}" ${ink}/>`).join("")}` +
                 `<circle cx="480" cy="380" r="74" fill="none" stroke="#a87a4a" stroke-width="9" opacity=".22"/><circle cx="484" cy="384" r="62" fill="none" stroke="#a87a4a" stroke-width="3" opacity=".18"/>` +
                 `<path d="M1500 40 V160 a22 22 0 0 1 -44 0 V60 a14 14 0 0 1 28 0 V150" fill="none" stroke="#9aa3b2" stroke-width="6" stroke-linecap="round"/>` +
-                [[560, 840], [590, 852], [1060, 848], [1090, 838], [1120, 856]].map(([x, y]) => `<path d="M${x} ${y} q6 -6 12 0 q-4 7 -12 0z" fill="#ff9fb4" ${st(1.5)}/>`).join("");
+                [[560, 806], [590, 816], [1060, 812], [1090, 802], [1120, 818]].map(([x, y]) => `<path d="M${x} ${y} q6 -6 12 0 q-4 7 -12 0z" fill="#ff9fb4" ${st(1.5)}/>`).join("");
             // colour pencils at the bottom of the page
             [["#e5484d", 300], ["#2f8fe0", 380], ["#3fbf5f", 1240], ["#ffb21e", 1320]].forEach(([c, x], i) => {
-                b += `<g transform="translate(${x} ${H - 30}) rotate(${i % 2 ? -8 : 6})"><rect x="-12" y="-6" width="160" height="24" rx="4" fill="${c}" ${st(3)}/><path d="M-12 -6 L-40 6 L-12 18Z" fill="#f2d2a2" ${st(3)}/><path d="M-30 1 L-40 6 L-30 11Z" fill="${c}"/><path d="M0 0 H148" stroke="#fff" stroke-width="3" opacity=".35"/></g>`;
+                b += `<g transform="translate(${x} ${H - 104}) rotate(${i % 2 ? -8 : 6})"><rect x="-12" y="-6" width="160" height="24" rx="4" fill="${c}" ${st(3)}/><path d="M-12 -6 L-40 6 L-12 18Z" fill="#f2d2a2" ${st(3)}/><path d="M-30 1 L-40 6 L-30 11Z" fill="${c}"/><path d="M0 0 H148" stroke="#fff" stroke-width="3" opacity=".35"/></g>`;
             });
             // the ground line and shading the pencil draws, and the pencil itself
             b += `<path data-k="ground" d="M500 772 Q640 760 800 774 Q960 786 1100 768" fill="none" stroke="#5a5560" stroke-width="5" stroke-linecap="round" stroke-dasharray="700" stroke-dashoffset="700"/>` +

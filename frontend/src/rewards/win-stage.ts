@@ -76,11 +76,12 @@ export class Stage {
   readonly W = FX.W; readonly H = FX.H; readonly cells: Cell[] = [];
   readonly lite = U.motion() === "lite";
   /** fewer particles on a small screen (they fill it just the same), with no trails, and fewer squares moving */
-  readonly few = FX.W < 620 ? 0.5 : 1;
+  readonly few = FX.W < 620 ? 0.4 : 1;
   private readonly layers: Layer[] = [];
   private readonly cues: { t: number; run: () => void }[] = [];
   t = 0;
   end = 0;
+  private still = 0;
 
   /** over a board, or (without one) in the middle of the screen */
   constructor(readonly board?: Element) {
@@ -153,6 +154,8 @@ export class Stage {
     }, true);
   }
   glow(t0: number, dur: number, color: string, size: number, peak = 0.9, at: Pt = [0, 0], back = false): this {
+    // (Reduce Flashing: a wide light that comes and goes quickly stays faint)
+    if (U.calm() && size >= 1.5 && dur < 1.3) peak *= 0.35;
     return this.draw(t0, dur, (c, k) => {
       const r = size * this.half * (0.7 + 0.3 * EASE.out(k));
       c.globalCompositeOperation = "lighter"; c.globalAlpha = peak * Math.sin(Math.PI * Math.sqrt(k));
@@ -280,6 +283,7 @@ export class Stage {
   /** the solved squares jump, each at its own moment */
   hop(t0: number, when: (c: Cell) => number, { up = 0.45, scale = 1.12, turn = 0, ms = 520 } = {}): this {
     return this.at(t0, () => {
+      if (this.few < 1) return this.knock([0, -up * 26], 1 + (scale - 1) * 0.35, ms);
       for (const c of this.cells) {
         c.el.animate([{ transform: "none" }, { transform: `translateY(${(-up * c.w).toFixed(1)}px) scale(${scale}) rotate(${turn / 2}deg)`, offset: 0.38 }, { transform: `translateY(${(up * c.w * 0.12).toFixed(1)}px) scale(${1 + (scale - 1) * 0.3}, ${1 - (scale - 1) * 0.5}) rotate(${turn}deg)`, offset: 0.76 }, { transform: turn % 360 ? "none" : `rotate(${turn}deg)` }],
           { duration: ms, delay: when(c) * 1000, easing: "cubic-bezier(.35, 0, .3, 1)" });
@@ -288,7 +292,13 @@ export class Stage {
   }
   /** a knock from the middle outward */
   thump(t: number, power = 1): this { return this.few < 1 ? this : this.hop(t, c => c.d * 0.05, { up: 0.16 * power, scale: 1 + 0.16 * power, ms: 460 }); }
-  shake(t: number, power: number): this { return this.at(t, () => FX.shake(power, 420)); }
+  /** on a small screen the board moves as one: a phone can't move every square, or the whole page, and draw the rest in time */
+  private knock([x, y]: Pt, scale: number, ms: number): void {
+    if (!this.board || this.t < this.still) return;
+    this.still = this.t + ms / 1000;
+    this.board.animate([{ transform: "none" }, { transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${scale.toFixed(3)})`, offset: 0.35 }, { transform: `translate(${(-x * 0.4).toFixed(1)}px, ${(-y * 0.15).toFixed(1)}px)`, offset: 0.7 }, { transform: "none" }], { duration: ms, easing: "cubic-bezier(.35, 0, .3, 1)" });
+  }
+  shake(t: number, power: number): this { return this.at(t, () => (this.few < 1 ? this.knock([rand(-power, power) * 0.6, power * 0.6], 1, 300) : FX.shake(power, 420))); }
   flash(t: number, color: string, peak = 0.7, ms = 420): this { return this.at(t, () => FX.flash(color, ms, peak)); }
 }
 
