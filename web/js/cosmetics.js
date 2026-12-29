@@ -238,7 +238,7 @@ const Cosmetics = (() => {
         // these draw something that moves over the square
         ["Marching Ants", "r", "#ffe27a", "#fff6cc", "ants"], ["Focus Brackets", "r", "#9ad8ff", "#def2ff", "brackets"], ["Sonar Ping", "r", "#7ae8d0", "#d8f8f0", "sonar"],
         ["Chevron Rush", "e", "#ffb84a", "#ffe6bc", "chevrons"], ["Scanner Beam", "e", "#8affa8", "#dcffe6", "scan"], ["Bubble Column", "e", "#7ac8ff", "#d6eeff", "fizz"],
-        ["Rising Tide", "e", "#8ad0ff", "#e0f2ff", "tide"], ["Radar Dish", "e", "#b8f07a", "#e8fad2", "radar"], ["Orbiting Comet", "l", "#c8b8ff", "#e9e3ff", "comet"],
+        ["Rising Tide", "e", "#8ad0ff", "#e0f2ff", "tide"], ["Tsunami", "l", "#3f9fb4", "#cfe8ee"], ["Radar Dish", "e", "#b8f07a", "#e8fad2", "radar"], ["Orbiting Comet", "l", "#c8b8ff", "#e9e3ff", "comet"],
         ["Target Lock", "l", "#ff9a9a", "#ffe2e2", "target"], ["Electric Fence", "l", "#fff27a", "#fffad0", "zapline"]
     ];
 

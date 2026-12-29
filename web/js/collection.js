@@ -187,7 +187,7 @@ const Collection = (() => {
     const TRAVEL = {
         Lemon: "fall 10", Lime: "fall 11", Tangerine: "fall 10", Citrus: "fall 8", Peach: "fall 12", Mango: "fall 11", Cherry: "fall 10", Pistachio: "fall 9",
         Mint: "leaf 12", Sage: "leaf 10", Lilac: "leaf 13", Periwinkle: "leaf 14", Orchid: "leaf 13", Rose: "leaf 14",
-        Sky: "cross 12", Sunset: "cross 8", Butter: "cross 10", Blush: "cross 11", Steel: "cross 3.2", Sandstone: "cross 5",
+        Sky: "cross 12", Sunset: "cross 8", Butter: "cross 10", Blush: "cross 11", Steel: "cross 3.2", Sandstone: "cross 5", Tsunami: "cross 7",
         Seafoam: "rise 9", "Grape Soda": "rise 6", Bubblegum: "rise 7",
         Electric: "film 1.4", "Ocean Drift": "film 2.4", Aqua: "film 2.2", Neon: "film 2.2", Gold: "film 2.6", Raspberry: "film 2.6", Emerald: "film 2.4", Ruby: "film 2.4", Cobalt: "film 2.4",
         Coral: "film 2.6", Ultraviolet: "film 2.6", Amber: "film 2.6", "Glacier Blue": "film 3", Royal: "film 2.4", Aurora: "film 3"
@@ -237,7 +237,7 @@ const Collection = (() => {
     }
     // the rarest are set in a frame: silver-edged in their own colour, or gold
     const FRAMED = ["epic", "legendary"];
-    const framed = h => FRAMED.includes(h.rarity) && h.fx !== "tide";       // (a frame would cover the tops of its waves)
+    const framed = h => FRAMED.includes(h.rarity) && !["Rising Tide", "Tsunami"].includes(h.name);       // (a frame would cover the tops of their waves)
     const byRank = list => list.map((x, i) => ({ ...x, i })).sort((a, b) => rank(a) - rank(b) || a.i - b.i);
     EFFECTS.splice(0, EFFECTS.length, ...byRank(EFFECTS));
     TRAILS.splice(0, TRAILS.length, ...byRank(TRAILS));

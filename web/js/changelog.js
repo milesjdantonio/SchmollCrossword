@@ -42,6 +42,7 @@ const Changelog = (() => {
             "Epic and legendary boards look the part, with pictures worth their rarity: a pearl in its shell, a jeweled crown, a phoenix, a cut tanzanite ringed with diamonds",
             "Every win effect is a new scene, bigger the rarer it is: legendary ones fill the whole screen, and the results wait until they finish",
             "What's painted on a highlight moves now: lemons fall, clouds cross, water ripples and lightning strikes. Rising Tide's waves roll along the word again",
+            "A new legendary highlight, Tsunami: towering waves that break across the word",
             "Epic and legendary highlights come in a frame, silver or gold, and seven rare fonts have a finish of their own, like neon, leather and velvet",
             "Letters are easier to read over Chevron Rush, Bubble Column and Rising Tide in dark mode",
           ],
