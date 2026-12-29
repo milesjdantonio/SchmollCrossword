@@ -225,9 +225,14 @@ html.hl-deep:is([data-hlfx="rainbow"], [data-hlfx="aurora"], [data-hlfx="pulse"]
 html:is([data-hlfx="fall"], [data-hlfx="leaf"], [data-hlfx="rise"], [data-hlfx="cross"], [data-hlfx="film"]) :is(#board, .try-board):not(.solved) .cell:is(.selected, .in-word), .hl-live.go:is(.hlfx-fall, .hlfx-leaf, .hlfx-rise, .hlfx-cross, .hlfx-film) .hc:is(.sel, .word) { --mx: calc(mod(var(--c, 0), 5) * var(--ax, 25%)); --my: calc(mod(var(--r, 0), 5) * var(--ay, 25%)); background-position: 0 0, var(--mx) var(--my), var(--px) var(--py); }
 html:is([data-hlfx="fall"], [data-hlfx="leaf"], [data-hlfx="rise"], [data-hlfx="cross"], [data-hlfx="film"]):not(.hl-deep) :is(#board, .try-board):not(.solved) .cell.selected, .hl-live.go:is(.hlfx-fall, .hlfx-leaf, .hlfx-rise, .hlfx-cross, .hlfx-film) .hc.sel { background-image: linear-gradient(rgba(255, 255, 255, .14), rgba(255, 255, 255, .14)), var(--pic); background-size: 100% 100%, var(--sx, 500%) var(--sy, 500%); }
 html.hl-deep:is([data-hlfx="fall"], [data-hlfx="leaf"], [data-hlfx="rise"], [data-hlfx="cross"], [data-hlfx="film"]):not([data-ink]):not([data-letterfx]) :is(#board, .try-board):not(.solved) .cell.selected .ltr { text-shadow: 0 0 .05em #0b0914, 0 0 .1em #0b0914, 0 0 .22em #0b0914; }
-/* (the big wave is dark under its lip: the letter you're on keeps a pale edge when it passes) */
-html[data-highlight="highlight-tsunami"]:not(.hl-deep):is([data-hlfx="cross"]) :is(#board, .try-board):not(.solved) .cell.selected { background-image: linear-gradient(rgba(255, 255, 255, .3), rgba(255, 255, 255, .3)), var(--pic); }
-html[data-highlight="highlight-tsunami"]:not(.hl-deep):is([data-hlfx="cross"]):not([data-ink]):not([data-letterfx]) :is(#board, .try-board):not(.solved) .cell.selected .ltr { text-shadow: 0 0 .05em #fff, 0 0 .1em #fff, 0 0 .2em rgba(255, 255, 255, .9), 0 0 .35em rgba(255, 255, 255, .8); }
+/* (Tsunami is a film of sixty-four pictures, four by sixteen, each a strip five squares long: every row starts further along, and later on.
+   Little is laid over it, so the letters carry an edge of their own) */
+html[data-highlight="highlight-tsunami"] :is(#board, .try-board):not(.solved) .cell:is(.selected, .in-word), .hl-live.hl-reel.go .hc:is(.sel, .word) { --run: hl-film-x .2s steps(4) infinite, hl-reel-y 3.2s steps(16); --sy: 1600%, 500% 500%; --mx: calc(mod(var(--c, 0) + 2 * var(--r, 0), 5) * 5.263158%); --my: 0%; --wash: .24; animation-delay: calc(mod(var(--r, 0), 5) * -.65s) !important; }
+html[data-highlight="highlight-tsunami"]:not(.hl-deep) :is(#board, .try-board):not(.solved) .cell.selected { background-image: linear-gradient(rgba(255, 255, 255, .06), rgba(255, 255, 255, .06)), var(--pic); }
+html[data-highlight="highlight-tsunami"]:not(.hl-deep):not([data-ink]):not([data-letterfx]) :is(#board, .try-board):not(.solved) .cell:is(.selected, .in-word) .ltr { text-shadow: 0 0 .05em #fff, 0 0 .1em #fff, 0 0 .18em #fff, 0 0 .3em rgba(255, 255, 255, .8); }
+html[data-highlight="highlight-tsunami"].hl-deep :is(#board, .try-board):not(.solved) .cell.selected { background-image: linear-gradient(rgba(11, 9, 20, .1), rgba(11, 9, 20, .1)), var(--pic); }
+html[data-highlight="highlight-tsunami"].hl-deep :is(#board, .try-board):not(.solved) .cell.in-word:not(.selected) { background-image: linear-gradient(rgba(11, 9, 20, .42), rgba(11, 9, 20, .42)), var(--pic); }
+html[data-highlight="highlight-tsunami"].hl-deep:not([data-ink]):not([data-letterfx]) :is(#board, .try-board):not(.solved) .cell.in-word .ltr { text-shadow: 0 0 .05em #0b0914, 0 0 .1em #0b0914, 0 0 .18em #0b0914, 0 0 .3em rgba(11, 9, 20, .8); }
 /* (while you type on a phone: held where it had got to) */
 html:is([data-hlfx="fall"], [data-hlfx="leaf"], [data-hlfx="rise"], [data-hlfx="cross"], [data-hlfx="film"]) #board:where(.hl-rest):not(.solved) .cell:is(.selected, .in-word) { animation: none; background-position: 0 0, calc(var(--mx) + var(--hx, 0%)) calc(var(--my) + var(--hy, 0%)), var(--px) var(--py); }
 /* (a tile in the Collection is one still picture until you point at it and the rest has come) */
@@ -238,6 +243,7 @@ html:is([data-hlfx="fall"], [data-hlfx="leaf"], [data-hlfx="rise"], [data-hlfx="
 @keyframes hl-leaf { from { background-position: 0 0, var(--mx) calc(var(--my) + 55.5556%), var(--px) var(--py); } to { background-position: 0 0, calc(var(--mx) + 55.5556%) var(--my), var(--px) var(--py); } }
 @keyframes hl-film-x { to { background-position-x: 0, calc(var(--mx) + 105.26316%), var(--px); } }
 @keyframes hl-film-y { to { background-position-y: 0, calc(var(--my) + 105.26316%), var(--py); } }
+@keyframes hl-reel-y { to { background-position-y: 0, 106.66667%, var(--py); } }
 @keyframes hl-across { to { background-position: calc(var(--px) + 55.5556%) var(--py); } }
 @keyframes hl-up { to { background-position: var(--px) calc(var(--py) + 55.5556%); } }
 @keyframes hl-slant { to { background-position: calc(var(--px) + 55.5556%) calc(var(--py) + 55.5556%); } }

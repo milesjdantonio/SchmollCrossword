@@ -78,6 +78,11 @@ describe("painted boards", () => {
     expect(readFileSync(resolve(web, "css/cosmetics.css"), "utf8")).toMatch(/hl-tide 1\.9s [^}]*animation-delay: calc\(var\(--i/);
     expect(source).toMatch(/framed = h => FRAMED\.includes\(h\.rarity\) && !\["Rising Tide", "Tsunami"\]\.includes\(h\.name\)/);
   });
+  it("plays Tsunami as one film of sixty-four pictures, at one pace in both files", () => {
+    expect(source).toMatch(/const REELS = \["Tsunami"\]/);
+    expect(source).toMatch(/Tsunami: "film 3\.2"/);
+    expect(readFileSync(resolve(web, "css/cosmetics.css"), "utf8")).toMatch(/hl-film-x \.2s steps\(4\) infinite, hl-reel-y 3\.2s steps\(16\)/);
+  });
   it("is held still only by the player's own choice, never by Auto", () => {
     expect(css).toMatch(/html\.still-boards \.board-live i \{ animation: none/);
     expect(css).not.toContain("calm-decor");

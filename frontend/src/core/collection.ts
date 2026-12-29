@@ -187,16 +187,17 @@ export function startCollection() {
     const TRAVEL: Record<string, string> = {
         Lemon: "fall 10", Lime: "fall 11", Tangerine: "fall 10", Citrus: "fall 8", Peach: "fall 12", Mango: "fall 11", Cherry: "fall 10", Pistachio: "fall 9",
         Mint: "leaf 12", Sage: "leaf 10", Lilac: "leaf 13", Periwinkle: "leaf 14", Orchid: "leaf 13", Rose: "leaf 14",
-        Sky: "cross 12", Sunset: "cross 8", Butter: "cross 10", Blush: "cross 11", Steel: "cross 3.2", Sandstone: "cross 5", Tsunami: "cross 7",
+        Sky: "cross 12", Sunset: "cross 8", Butter: "cross 10", Blush: "cross 11", Steel: "cross 3.2", Sandstone: "cross 5", Tsunami: "film 3.2",
         Seafoam: "rise 9", "Grape Soda": "rise 6", Bubblegum: "rise 7",
         Electric: "film 1.4", "Ocean Drift": "film 2.4", Aqua: "film 2.2", Neon: "film 2.2", Gold: "film 2.6", Raspberry: "film 2.6", Emerald: "film 2.4", Ruby: "film 2.4", Cobalt: "film 2.4",
         Coral: "film 2.6", Ultraviolet: "film 2.6", Amber: "film 2.6", "Glacier Blue": "film 3", Royal: "film 2.4", Aurora: "film 3"
     };
+    const REELS = ["Tsunami"];                // (a film four times as long, one strip of five squares: tools draw a whole wave, start to end)
     const SPLIT = ["Steel", "Sandstone", "Sunset", "Sky"];         // (these cross over a ground of their own, as fruit and leaves do)
     const painted = h => {
         if (h.fx) return h;
         const [fx, t] = TRAVEL[h.name].split(" "), at = (piece = "") => `url("/img/hl/v/${slug(h.name)}${piece}.webp")`;
-        return { ...h, fx, secs: t + "s", still: at(), pic: `${at("-a")}, ${at(fx === "film" || fx === "cross" && !SPLIT.includes(h.name) ? "" : "-g")}` };
+        return { ...h, fx, secs: t + "s", reel: REELS.includes(h.name), still: at(), pic: `${at("-a")}, ${at(fx === "film" || fx === "cross" && !SPLIT.includes(h.name) ? "" : "-g")}` };
     };
     // every square's highlight runs on one clock, so a picture that crosses several squares never breaks where they meet
     // (and on a phone, or a computer that draws less, the clock stops while you type: the picture waits where it is and goes on after)
@@ -231,7 +232,7 @@ export function startCollection() {
         }, REST);
         if (clock.held != null) return;
         clock.held = beat();
-        const at = h.secs && placeNow(h.fx, h.secs);
+        const at = h.secs && !h.reel && placeNow(h.fx, h.secs);
         if (at) { board.style.setProperty("--hx", at[0].toFixed(3) + "%"); board.style.setProperty("--hy", at[1].toFixed(3) + "%"); board.classList.add("hl-rest"); }
         else for (const a of lit) if (a.playState === "idle") lit.delete(a); else { a.pause(); a.currentTime = clock.held; }
     }
@@ -598,7 +599,7 @@ export function startCollection() {
     // the highlights that draw over a square need real squares to draw on
     const DRAWN = ["rainbow", "aurora", "pulse", "fire", "breathe", "stripes", "disco", "twinkle", "lava", "sweep", "holo", "beat", "sunset", "ants", "brackets", "sonar", "chevrons", "scan", "fizz", "tide", "radar", "comet", "target", "zapline", "fall", "leaf", "rise", "cross", "film"];
     function drawnPreview(h) {
-        const box = U.el("span", { class: "cl-board hl-live hlfx-" + h.fx + (framed(h) ? " hlr-" + h.rarity : "") + (h.name === "Electric" ? " hl-bolt" : ""), "aria-hidden": "true", style: { "--sel": h.sel, "--word": h.word, ...(h.pic ? { "--pic": h.pic, "--still": h.still, "--t": h.secs } : {}), color: store().ink || "" } },
+        const box = U.el("span", { class: "cl-board hl-live hlfx-" + h.fx + (framed(h) ? " hlr-" + h.rarity : "") + (h.name === "Electric" ? " hl-bolt" : "") + (h.reel ? " hl-reel" : ""), "aria-hidden": "true", style: { "--sel": h.sel, "--word": h.word, ...(h.pic ? { "--pic": h.pic, "--still": h.still, "--t": h.secs } : {}), color: store().ink || "" } },
             ...Array.from({ length: 9 }, (_, i) => U.el("span", { class: "hc" + (i === 4 ? " sel" : i === 3 || i === 5 ? " word" : ""), text: i === 4 ? "A" : "", style: { "--c": i % 3 + 1, "--r": 2 } })));
         if (h.pic) setTimeout(() => { if (box.closest(".bx-prize")) ready(box); }, 0);
         return box;
