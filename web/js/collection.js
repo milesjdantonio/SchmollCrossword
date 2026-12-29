@@ -372,7 +372,7 @@ const Collection = (() => {
         const pale = isDark() && luminance(x.cell) >= 0.35, deep = isDark() || luminance(x.cell) < 0.35, how = x.moves.split(" "), faint = BRIGHT.includes(x.mat) ? 1 : 0.44;
         layer.style.setProperty("--k-a", String(faint));
         const night = isDark() && (NIGHT.includes(x.mat) || BRIGHT.includes(x.mat)) ? "-n" : "";
-        const wear = (s, file) => { layer.style.setProperty("--mat-" + s, `url("/img/bd/${file}.webp?${ART.bd}")`); layer.style.setProperty("--tile-" + s, `url("/img/bd/s/${file}.webp?${ART.bd}")`); };
+        const wear = (s, file) => { layer.dataset[s] = `/img/bd/${file}.webp?${ART.bd}`; layer.style.setProperty("--tile-" + s, `url("/img/bd/s/${file}.webp?${ART.bd}")`); };
         wear("a", x.mat + night);
         for (const w of how) if (!w.includes(":")) layer.classList.add("go-" + w);
         how.filter(w => w.includes(":")).map(w => w.split(":")).forEach(([way, what], i) => {
@@ -402,6 +402,24 @@ const Collection = (() => {
     }) : null;
     if (onScreen) document.addEventListener("scroll", () => { if (waiting.size) startSoon(); }, { capture: true, passive: true });
     function onSight(box) { if (onScreen) onScreen.observe(box); else box.classList.add("seen"); }
+    // a full-size board shows the small painting (the Collection has it already) until the sharp one is here. One that
+    // doesn't arrive is asked for again: a stylesheet never would, and the board would stay soft until the next visit
+    const arrived = new Set();
+    function sharpen(layer) {
+        for (const s of ["a", "b", "c"]) {
+            const at = layer.dataset[s];
+            if (!at) continue;
+            const put = () => { arrived.add(at); layer.style.setProperty("--mat-" + s, `url("${at}")`); };
+            if (arrived.has(at)) { put(); continue; }
+            const ask = (left) => {
+                const pic = new Image();
+                pic.onload = () => (pic.decode ? pic.decode().catch(() => {}).then(put) : put());
+                pic.onerror = () => { if (left) setTimeout(() => ask(left - 1), 1500); };
+                pic.src = at;
+            };
+            ask(3);
+        }
+    }
     // what lies on a board of this colour (null: nothing does)
     function boardLayer(x) {
         const layer = x && x.mat ? matLayer(x) : x && x.live ? liveLayer(x.live) : null;
@@ -415,7 +433,7 @@ const Collection = (() => {
         let layer = null;
         for (const el of board.children) if (el.classList.contains("board-live")) layer = el;
         if (layer && (!next || layer.dataset.of !== next.dataset.of)) { layer.remove(); layer = null; }
-        if (next && !layer && board.children.length) board.append(next);
+        if (next && !layer && board.children.length) { board.append(next); sharpen(next); }
         // a new puzzle empties the board: lay it down again
         if (!watching && typeof MutationObserver !== "undefined") { watching = true; new MutationObserver(liven).observe(board, { childList: true }); }
     }
@@ -750,5 +768,5 @@ const Collection = (() => {
     // the campaign (and which secret worlds and Unlock All it knows of) loads after this: dress again once it has
     if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("DOMContentLoaded", apply);
     return { ICONS, BANNERS, look, COLOURS, LETTERS, EFFECTS, TRAILS, HIGHLIGHTS, HERO, ITEMS, KIND, FAMILIES, RARITIES, RARITY_NAME, RARITY_COLOR, owns, give, equip, equipped, setInk, apply, open, store, save, unowned,
-        colourPreview, lettersPreview, preview, see, rehearse, liveLayer, boardLayer, trailAt, winAt, nameOf, playEffect, playTrail, PRICE, followLights: follow, everything: EVERYTHING };
+        colourPreview, lettersPreview, preview, see, rehearse, liveLayer, boardLayer, trailAt, winAt, nameOf, playEffect, playTrail, PRICE, followLights: follow, sharpen, everything: EVERYTHING };
 })();

@@ -81,8 +81,10 @@ function bad(id: number, err: unknown) {
     for (const q of [...pieces.values()]) if (q.of === id) { pieces.delete(q.id); post({ type: "bad", id: q.id, error }); }
     post({ type: "bad", id, error });
 }
+// (a piece whose box has gone, left partway through, measures nothing, and an empty canvas can't be copied)
+const side = (n: number) => Math.max(1, n || 0);
 async function play(m: any) {
-    const p: any = { id: m.id, canvas: m.canvas, w: m.w, h: m.h, last: 0, wait: 0, stopped: false, early: [] };
+    const p: any = { id: m.id, canvas: m.canvas, w: side(m.w), h: side(m.h), last: 0, wait: 0, stopped: false, early: [] };
     pieces.set(m.id, p);
     try {
         const [rt, f] = await Promise.all([load(), file(m.name)]);
@@ -158,7 +160,7 @@ self.onmessage = (e: MessageEvent) => {
     else if (m.type === "play") { least = m.fps < 120 ? 1000 / m.fps - 4.5 : 0; void play(m); }
     else if (m.type === "twin") pieces.set(m.id, { id: m.id, of: m.of, canvas: m.canvas, g: m.canvas.getContext("2d") });
     else if (!p) return;
-    else if (m.type === "size") { p.w = m.w; p.h = m.h; }
+    else if (m.type === "size") { p.w = side(m.w); p.h = side(m.h); }
     else if (m.type === "stop") drop(p);
     else if (!p.of) {
         const act = () => { if (m.type === "set") set(p, p.rt, m.name, m.value); else { const x = input(p, m.name); if (x) x.asTrigger().fire(); } };

@@ -212,6 +212,7 @@
     .st-banner { height: 72px; margin: -18px -18px 0; }
     .st-score { text-align: left; }
     .st-face { width: 96px; }
+    .st-face-logo { width: 72px; gap: 4px; margin: 12px; }
     .st-points { font-size: 2.6rem; }
     .st-tabs { border-radius: 18px; flex-wrap: wrap; overflow: visible; }
     .st-tabs button { flex: 1 1 30%; padding: 9px 6px; font-size: .82rem; }

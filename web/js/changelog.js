@@ -45,6 +45,9 @@ const Changelog = (() => {
             "A new legendary highlight, Tsunami: towering waves that break across the word",
             "Epic and legendary highlights come in a frame, silver or gold, and seven rare fonts have a finish of their own, like neon, leather and velvet",
             "Letters are easier to read over Chevron Rush, Bubble Column and Rising Tide in dark mode",
+            "A board color's preview shows its painting at once, even on a slow connection",
+            "On phones, every difficulty and the sound button stay on the screen after you finish a daily",
+            "In boss fights, nothing overlaps beside the board on small laptops, and the page always fits a phone's screen",
           ],
         },
         {

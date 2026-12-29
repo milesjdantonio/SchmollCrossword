@@ -75,6 +75,7 @@ const Campaign = (() => {
         if (shared(merged) !== shared(theirs)) save();
     });
     const keyOf = (world, level) => world + "-" + level;
+    data.levels = data.levels || {};
     data.coins = data.coins || 0;
     data.owned = data.owned || {};
     data.items = data.items || {};

@@ -56,6 +56,9 @@ try {
         try {
             const v = JSON.parse(raw);
             if (OBJECTS.includes(k.slice(8)) && (v === null || typeof v !== "object" || Array.isArray(v))) ok = false;
+            // one unreadable result would leave Home and Stats empty: it's dropped and the rest are kept
+            if (ok && k === "schmoll.dailyScores" && Object.values(v).some(r => !r || typeof r !== "object"))
+                localStorage.setItem(k, JSON.stringify(Object.fromEntries(Object.entries(v).filter(([, r]) => r && typeof r === "object"))));
         } catch (err) { ok = false; }
         if (ok) continue;
         localStorage.setItem("schmoll-damaged." + k.slice(8), raw);

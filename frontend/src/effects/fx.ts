@@ -1465,7 +1465,7 @@ export function startFx() {
         });
     }
 
-    function clear() { parts = []; effects = []; }
+    function clear() { parts = []; effects = []; if (typeof WinStage !== "undefined") WinStage.stop(); }
 
     return {
         burst, add, ring, flash, shake, toast, countUp, cinematic, transition, follow, anchor, clear, warm, swell, star,

@@ -127,6 +127,11 @@ const App = (() => {
     const place = w => { const i = WORLD_ORDER.indexOf(w.id); return i < 0 ? WORLD_ORDER.length : i; };
     Worlds.place = id => place({ id });                       // (the credits list the music in this order too)
 
+    // the card the pointer is on: its scene stops with the page hidden or the motion set to Still. (One pair of listeners
+    // for them all: the cards are made again every time they're shown, and theirs would pile up.)
+    let pointedCard = null;
+    document.addEventListener("visibilitychange", () => { if (document.hidden) pointedCard?.stop(); else pointedCard?.resume(); });
+    Settings.on(key => { if (key === "effects") { if (U.motion() === "still") pointedCard?.stop(); else pointedCard?.resume(); } });
     function worldCards(container, { compact = false } = {}) {
         container.innerHTML = "";
         for (const w of [...Worlds.list].sort((a, b) => place(a) - place(b))) {
@@ -176,14 +181,14 @@ const App = (() => {
                 last = performance.now();
                 stopAnim = U.frames.add(loop, U.TOP, 2, "world-preview");
             };
+            const stop = () => { if (stopAnim) stopAnim(); stopAnim = null; }, me = { stop, resume };
             card.addEventListener("pointerenter", () => {
+                pointedCard = me;
                 if (stopAnim || U.motion() === "still") return;
                 if (!anim) try { anim = Worlds.preview(cv, card.dataset.wid, theme); } catch (err) { return; }
                 resume();
             });
-            card.addEventListener("pointerleave", () => { if (stopAnim) stopAnim(); stopAnim = null; });
-            document.addEventListener("visibilitychange", () => { if (document.hidden) { if (stopAnim) stopAnim(); stopAnim = null; } else resume(); });
-            Settings.on(key => { if (key === "effects") { if (U.motion() === "still") { if (stopAnim) stopAnim(); stopAnim = null; } else resume(); } });
+            card.addEventListener("pointerleave", () => { stop(); if (pointedCard === me) pointedCard = null; });
         };
         // only cards on (or near) the screen are painted, one per frame (a detailed scene takes a while to build)
         const queue = [];

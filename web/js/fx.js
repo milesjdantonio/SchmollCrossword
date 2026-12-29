@@ -1479,7 +1479,7 @@ const FX = (() => {
         });
     }
 
-    function clear() { parts = []; effects = []; particleRenderer?.clear(); }
+    function clear() { parts = []; effects = []; particleRenderer?.clear(); if (typeof WinStage !== "undefined") WinStage.stop(); }
 
     return {
         setParticleRenderer: r => { particleRenderer = r; },

@@ -87,6 +87,28 @@ describe("painted boards", () => {
     expect(source).toMatch(/Tsunami: "film 3\.2"/);
     expect(readFileSync(resolve(web, "css/cosmetics.css"), "utf8")).toMatch(/hl-film-x \.2s steps\(4\) infinite, hl-reel-y 3\.2s steps\(16\)/);
   });
+  it("shows the small painting until the sharp one has arrived, and asks again for one that didn't", async () => {
+    expect(css).toMatch(/\.board > \.bv-mat \{ --sheet-a: var\(--mat-a, var\(--tile-a\)\); --sheet-b: var\(--mat-b, var\(--tile-b\)\); --sheet-c: var\(--mat-c, var\(--tile-c\)\)/);
+    const code = /const arrived = new Set[\s\S]*?\n {4}\}\n/.exec(source.replaceAll("\r\n", "\n"))![0].replace("new Set<string>()", "new Set()").replace(/: (any|string)\b/g, "");
+    const asked: { onload(): void; onerror(): void; src: string }[] = [], later: (() => void)[] = [], worn: Record<string, string> = {};
+    class Picture { onload() {} onerror() {} src = ""; constructor() { asked.push(this); } }
+    const sharpen = new Function("Image", "setTimeout", `${code}; return sharpen;`)(Picture, (f: () => void) => later.push(f)) as (layer: object) => void;
+    const layer = { dataset: { a: "/img/bd/sky.webp?1" }, style: { setProperty: (k: string, v: string) => { worn[k] = v; } } };
+    sharpen(layer);
+    expect(asked.map(p => p.src)).toEqual(["/img/bd/sky.webp?1"]);
+    asked[0]!.onerror();
+    expect(worn).toEqual({});
+    later.shift()!();
+    asked[1]!.onload();
+    await Promise.resolve();
+    expect(worn).toEqual({ "--mat-a": 'url("/img/bd/sky.webp?1")' });
+    sharpen(layer);
+    expect(asked.length, "one that's here isn't fetched again").toBe(2);
+    expect(read("features/collection/see.ts")).toMatch(/board\.append\(layer\); api\.sharpen\?\.\(layer\)/);
+  });
+  it("ends a win effect's scene when its Preview closes, so the next solve doesn't wait for it", () => {
+    for (const f of [resolve(__dirname, "../effects/fx.ts"), resolve(web, "js/fx.js")]) expect(readFileSync(f, "utf8"), f).toMatch(/function clear\(\) \{[^}]*WinStage\.stop\(\)/);
+  });
   it("is held still only by the player's own choice, never by Auto", () => {
     expect(css).toMatch(/html\.still-boards \.board-live i \{ animation: none/);
     expect(css).not.toContain("calm-decor");

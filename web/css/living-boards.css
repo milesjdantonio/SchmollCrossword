@@ -154,7 +154,7 @@
    laid where it was painted. go-… is how the ground itself moves, b-… and c-… how the pieces do. Held still, they are the whole
    painting. A piece that runs past the edge is painted to join up with itself. None has a pause in it. */
 .bv-mat { --sheet-a: var(--tile-a); --sheet-b: var(--tile-b); --sheet-c: var(--tile-c); }
-.board > .bv-mat { --sheet-a: var(--mat-a); --sheet-b: var(--mat-b); --sheet-c: var(--mat-c); }
+.board > .bv-mat { --sheet-a: var(--mat-a, var(--tile-a)); --sheet-b: var(--mat-b, var(--tile-b)); --sheet-c: var(--mat-c, var(--tile-c)); }
 .bv-mat i { opacity: var(--k, 1); }
 .bv-mat.dim .a { --k: var(--k-a, .44); }
 .bv-mat .b { --k: var(--k-b, 1); }

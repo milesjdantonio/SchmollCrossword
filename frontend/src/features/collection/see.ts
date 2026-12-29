@@ -10,6 +10,7 @@ interface Api extends CollectionApi {
   rehearse(looks: Record<string, string> | null): void;
   boardLayer(item: Item | undefined): HTMLElement | null;
   followLights?(board: HTMLElement): void;
+  sharpen?(layer: HTMLElement): void;
   trailAt(item: Item | undefined, cell: Element, letter: string): void;
   winAt(board: Element): void;
   look(): { icon: object | null; banner: object | null };
@@ -49,7 +50,7 @@ function makeBoard(colour: Item | undefined, api: Api) {
   }));
   const board = U.el("div", { class: "board try-board", style: { "--size": SIZE } }, ...cells) as HTMLElement;
   const layer = api.boardLayer(colour);
-  if (layer) board.append(layer);
+  if (layer) { board.append(layer); api.sharpen?.(layer); }
   api.followLights?.(board);
   return { board, words: ROWS.map((row, r) => [...row].flatMap((letter, c) => (letter === "." ? [] : [{ cell: cells[r * SIZE + c]!, letter }]))), cells };
 }

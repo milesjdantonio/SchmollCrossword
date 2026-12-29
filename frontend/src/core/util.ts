@@ -111,7 +111,7 @@ const U = (() => {
         get(key, fallback) {
             try {
                 const raw = localStorage.getItem("schmoll." + key);
-                return raw == null ? fallback : JSON.parse(raw);
+                return raw == null ? fallback : JSON.parse(raw) ?? fallback;
             } catch (err) {
                 return fallback;
             }

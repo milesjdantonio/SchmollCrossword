@@ -115,6 +115,11 @@ export function startApp() {
   const place = (w: { id: string }) => { const i = WORLD_ORDER.indexOf(w.id); return i < 0 ? WORLD_ORDER.length : i; };
   Worlds.place = id => place({ id });                       // (the credits list the music in this order too)
 
+  // the card the pointer is on: its scene stops with the page hidden or the motion set to Still. (One pair of listeners
+  // for them all: the cards are made again every time they're shown, and theirs would pile up.)
+  let pointedCard: { stop(): void; resume(): void } | null = null;
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pointedCard?.stop(); else pointedCard?.resume(); });
+  Settings.on(key => { if (key === "effects") { if (U.motion() === "still") pointedCard?.stop(); else pointedCard?.resume(); } });
   function worldCards(container: HTMLElement, { compact = false } = {}) {
       container.innerHTML = "";
       for (const w of [...Worlds.list].sort((a, b) => place(a) - place(b))) {
@@ -166,8 +171,10 @@ export function startApp() {
           };
           // (building a scene takes a moment, so it starts once the pointer rests on the card, not as it passes over)
           let rest = 0;
+          const stop = () => { if (stopAnim) stopAnim(); stopAnim = null; }, me = { stop, resume };
           card.addEventListener("pointerenter", () => {
               clearTimeout(rest);
+              pointedCard = me;
               if (U.touch()) return;                    // (a finger never rests on a card: it scrolls past or picks it)
               rest = window.setTimeout(() => {
                   if (stopAnim || U.motion() === "still" || !card.matches(":hover")) return;
@@ -175,9 +182,7 @@ export function startApp() {
                   resume();
               }, 140);
           });
-          card.addEventListener("pointerleave", () => { clearTimeout(rest); if (stopAnim) stopAnim(); stopAnim = null; });
-          document.addEventListener("visibilitychange", () => { if (document.hidden) { if (stopAnim) stopAnim(); stopAnim = null; } else resume(); });
-          Settings.on(key => { if (key === "effects") { if (U.motion() === "still") { if (stopAnim) stopAnim(); stopAnim = null; } else resume(); } });
+          card.addEventListener("pointerleave", () => { clearTimeout(rest); stop(); if (pointedCard === me) pointedCard = null; });
       };
       // only cards on (or near) the screen are painted, one per frame (a detailed scene takes a while to build)
       const queue: HTMLElement[] = [];

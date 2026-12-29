@@ -694,6 +694,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 6px 16px 90px; }
 @media (pointer: coarse) and (max-width: 780px) and (orientation: portrait) {
     #puzzle .board-wrap { width: min(100%, max(230px, 100dvh - var(--phone-rest, 348px))); margin-inline: auto; }
 }
+/* no room beside the timer on a narrow phone (it pushed the sound button off the side); Home and the results say it too */
+@media (max-width: 520px) { html:not(.in-level):not(.in-boss) #puzzle .hud-row .points-today { display: none; } }
 @media (pointer: coarse) and (max-width: 780px) and (max-height: 700px) and (orientation: portrait) { html.in-level #puzzle .hud-row .points-today { display: none; } }      /* (a level's lesson: the board needs its line) */
 .board {
     --size: 5;
@@ -1518,6 +1520,11 @@ html.less-flash[data-hlfx="zapline"] :is(#board, .try-board) .cell::before { ani
     .report-btn, .kicker.link, .link-btn { position: relative; }
     .report-btn::after, .kicker.link::after, .link-btn::after { content: ""; position: absolute; inset: -10px -8px; }   /* small text links get a 44px tap area without moving anything */
     .difficulty button { flex: 0 0 auto; padding: 6px 11px; min-height: 44px; }
+    /* all five fit on a phone: no star, and a finished one's tick sits in its corner instead of pushing the rest along */
+    .difficulty button { position: relative; padding-inline: 9px; }
+    .difficulty .challenge-btn span { display: none; }
+    .difficulty :is(.challenge-btn, .boss-mode-btn) { margin-left: 2px; }
+    .difficulty button:is(.done, .given-up)::after { position: absolute; top: 1px; right: 3px; font-size: .68rem; line-height: 1; }
     .m-face, .m-face canvas { width: 84px !important; height: 84px !important; }
     .m-bubble { max-width: 220px; margin-bottom: 50px; font-size: .86rem; }
 }

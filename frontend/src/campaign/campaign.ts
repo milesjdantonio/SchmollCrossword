@@ -86,6 +86,7 @@ export function startCampaign() {
     const checkpointOf = key => (checkpoints()[key] || null);
     // (a save from before checkpoints were one per boss kept a single note)
     if (data.restart) { if (data.restart.key) checkpoints()[data.restart.key] = data.restart; delete data.restart; }
+    data.levels = data.levels || {};
     data.coins = data.coins || 0;
     data.owned = data.owned || {};
     data.items = data.items || {};

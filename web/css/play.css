@@ -330,8 +330,9 @@ html.tc-warming #overlay > .tc { opacity: .004 !important; pointer-events: none 
     html[data-view="game"] #puzzle .board-area > .hud-row { grid-area: hud; flex-wrap: wrap; align-content: flex-start; gap: 6px; margin: 0 0 8px; }
     html[data-view="game"] #puzzle .hud-row .tool-label { display: none; }
     html[data-view="game"] #puzzle .hud-row .tool-btn { width: 34px; height: 34px; padding: 0; justify-content: center; flex: none; margin-left: auto; }
+    html[data-view="game"] #puzzle .hud-row .snd-hud { order: 3; }                                  /* (beside the points, not on a line of its own) */
     html[data-view="game"] #puzzle .hud-row .timer-wrap { flex: 0 1 auto; min-width: 0; }
-    html[data-view="game"] #puzzle .hud-row .points-today { display: block; order: 3; flex: 1 0 100%; min-width: 0; margin: 0; text-align: left; font-size: .72rem; line-height: 1.5; color: var(--ink); padding: 3px 9px; border-radius: 10px; background: var(--surface-solid); }
+    html[data-view="game"] #puzzle .hud-row .points-today { display: block; order: 3; flex: 1 1 100px; min-width: 0; margin: 0; text-align: left; font-size: .72rem; line-height: 1.5; color: var(--ink); padding: 3px 9px; border-radius: 10px; background: var(--surface-solid); }
     html[data-view="game"] #puzzle .hud-row .points-today:empty { display: none; }
     html[data-view="game"] #puzzle .hud-row .time-bonus, html[data-view="game"] #puzzle .hud-row .flow-chip, html[data-view="game"] #puzzle .hud-row .world-hud { order: 4; }
     html[data-view="game"] #puzzle .hud-row .world-hud:empty { display: none; }
@@ -372,6 +373,27 @@ html.tc-warming #overlay > .tc { opacity: .004 !important; pointer-events: none 
     html[data-view="game"] #puzzle .cm-item-row .cm-item, html[data-view="game"] #puzzle .cm-items > .cm-item { min-height: 28px; padding-top: 2px; padding-bottom: 2px; }
     html[data-view="game"] #puzzle .helpers .helper-row { gap: 3px; }
     html[data-view="game"] #puzzle .helpers .helper-row button { padding-top: 4px; padding-bottom: 4px; }
+}
+/* a shorter one still (a small laptop with its browser's bars): in a fight, everything beside the board fits with nothing on top of
+   anything else. The race bar already says how much is done, and the title which fight it is */
+@media (min-width: 981px) and (min-height: 620px) and (max-height: 740px) {
+    html[data-view="game"].in-boss #puzzle .hud-row :is(.points-today, .pct) { display: none; }
+    html[data-view="game"].in-boss #puzzle .hud-row { gap: 5px; margin-bottom: 5px; }
+    html[data-view="game"].in-boss #puzzle .hud-row .timer-wrap { padding: 3px 8px 3px 5px; gap: 6px; }
+    html[data-view="game"].in-boss #puzzle .hud-row .timer-wrap .ring { width: 28px; height: 28px; }
+    html[data-view="game"].in-boss #puzzle .hud-row .timer { font-size: 1.1rem; }
+    html[data-view="game"].in-boss #puzzle .hud-row .tool-btn { margin-left: 0; }
+    html[data-view="game"].in-boss #puzzle .hud-row .flow-chip { padding-block: 1px; }
+    html[data-view="game"].in-boss #puzzle .board-area > .me-status:not(.tall) { height: 28px; margin-bottom: 5px; }
+    html[data-view="game"].in-boss #puzzle .me-status .ms-chip { padding-block: 4px; }
+    html[data-view="game"].in-boss #puzzle .bp-abilities .bp-ab-row { gap: 4px; }
+    html[data-view="game"].in-boss #puzzle .bp-abilities .bp-ab { padding: 1px 9px; }
+    html[data-view="game"].in-boss #puzzle .bp-abilities .bp-ab b { font-size: .8rem; line-height: 1.12; }
+    html[data-view="game"].in-boss #puzzle .bp-abilities .bp-ab small { font-size: .64rem; line-height: 1.12; }
+    html[data-view="game"].in-boss #puzzle .bp-abilities .bp-ab .bp-ab-icon { font-size: 1.15rem; }
+    html[data-view="game"].in-boss #puzzle .board-area > .helpers { gap: 3px; padding: 4px 6px 3px; margin-bottom: 4px; }
+    html[data-view="game"].in-boss #puzzle .helpers .helper-label { line-height: 1.1; }
+    html[data-view="game"].in-boss #puzzle .helpers .helper-row button { padding-block: 3px; line-height: 1.1; }
 }
 
 /* ---------------- accessibility (Settings > Accessibility) ---------------- */
