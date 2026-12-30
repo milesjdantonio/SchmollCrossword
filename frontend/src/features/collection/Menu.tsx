@@ -28,6 +28,7 @@ export interface CollectionApi {
   lettersPreview(item: null): HTMLElement;
   playEffect(item: Item, x: number, y: number): void;
   showTrail(item: Item, host: Element): void;
+  trailOnRest(item: Item, host: Element): void;
 }
 
 /** The other scripts a look's picture calls on. */
@@ -74,7 +75,7 @@ function pictureOf(api: CollectionApi, x: Item, kind: string): HTMLElement | nul
     });
     // a show rehearses on its little board when pointed at
     if (x.show) button.addEventListener("pointerenter", rehearse);
-    if (kind === "trail") button.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") api.showTrail(x, button); });
+    if (kind === "trail") api.trailOnRest(x, button);
     return button;
   }
   // an icon or a banner shows off when its picture is pressed, and watches the pointer

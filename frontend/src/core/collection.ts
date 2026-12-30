@@ -184,7 +184,7 @@ export function startCollection() {
     const HIGHLIGHTS = HIGHLIGHT_ROWS.map(([name, r, sel, word]) => ({ id: "highlight-" + slug(name), kind: "highlight", name, rarity: RARITY[r], sel, word }));
     // what's on the end of a picture's address: it changes when the pictures do, so a kept copy of the old one is never shown
     // (written by frontend/scripts/art-stamps.mjs)
-    const ART = { bd: "613b1c", hl: "c92b34", fx: "96871b" };
+    const ART = { bd: "613b1c", hl: "c92b34", fx: "2b26f6" };
     // a highlight with no motion of its own is painted as what it's named after (img/hl/v), and what's in the painting moves:
     // how it goes (cosmetics.css .hlfx-...), and the seconds one round takes
     const TRAVEL: Record<string, string> = {
@@ -586,16 +586,28 @@ export function startCollection() {
     function burstPreview(x) {
         return U.el("span", { class: "cl-burst shot" + (x.kind === "trail" ? " trailing" : ""), "aria-hidden": "true", style: { "background-image": `url("/img/fx/${x.id}.webp?${ART.fx}")` } });
     }
-    // a trail plays at the square painted in its picture; the picture is only that square meanwhile
+    // a trail plays over the squares painted in its picture, inside it; the picture is only those squares meanwhile
     function showTrail(x, host) {
         const shot: any = host && host.querySelector(".cl-burst"), r = shot && shot.getBoundingClientRect();
         if (!r || !r.width) return;
-        const px = r.left + r.width * 0.46, py = r.top + r.height * 0.58;
-        if (typeof TrailStage === "undefined" || !TrailStage.show(x, px, py, r.width * 0.26)) { (playTrail as any)(x, px, py); return; }
-        if (U.motion() === "still") return;
-        shot.classList.add("playing");
-        clearTimeout(shot.back);
-        shot.back = setTimeout(() => shot.classList.remove("playing"), 2700);
+        if (typeof TrailStage === "undefined" || !TrailStage.show(x, shot, 0.46, 0.58, 0.26, () => shot.classList.remove("playing"))) { (playTrail as any)(x, r.left + r.width * 0.46, r.top + r.height * 0.58); return; }
+        if (U.motion() !== "still") shot.classList.add("playing");
+    }
+    // ...when the mouse has come to rest on it: tiles that pass under it while the list scrolls stay still
+    let scrolledAt = -999;
+    document.addEventListener("scroll", () => { scrolledAt = performance.now(); }, { capture: true, passive: true });
+    function trailOnRest(x, host) {
+        let wait: any = 0;
+        const look = () => {
+            const quiet = performance.now() - scrolledAt;
+            if (quiet < 160) wait = setTimeout(look, 170 - quiet);
+            else if (host.isConnected) showTrail(x, host);
+        };
+        host.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { clearTimeout(wait); wait = setTimeout(look, 120); } });
+        host.addEventListener("pointerleave", () => {
+            clearTimeout(wait);
+            if (host.querySelector(".trail-shown") && typeof TrailStage !== "undefined") TrailStage.hide();
+        });
     }
     // the highlights that draw over a square need real squares to draw on
     const DRAWN = ["rainbow", "aurora", "pulse", "fire", "breathe", "stripes", "disco", "twinkle", "lava", "sweep", "holo", "beat", "sunset", "ants", "brackets", "sonar", "chevrons", "scan", "fizz", "tide", "radar", "comet", "target", "zapline", "fall", "leaf", "rise", "cross", "film"];
@@ -730,7 +742,7 @@ export function startCollection() {
                 });
                 // a show rehearses on its little board when pointed at
                 if (x.show) picture.addEventListener("pointerenter", () => BoardShows.run(picture.querySelector(".bs-mini"), x.show));
-                if (kind === "trail") picture.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") showTrail(x, picture); });
+                if (kind === "trail") trailOnRest(x, picture);
             }
             // an icon or a banner shows off when its picture is pressed, and watches the pointer
             if (x.id && (kind === "icon" || kind === "banner")) {
@@ -755,5 +767,5 @@ export function startCollection() {
     // the campaign (and which secret worlds and Unlock All it knows of) loads after this: dress again once it has
     if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("DOMContentLoaded", apply);
     return { ICONS, BANNERS, look, COLOURS, LETTERS, EFFECTS, TRAILS, HIGHLIGHTS, HERO, ITEMS, KIND, FAMILIES, RARITIES, RARITY_NAME, RARITY_COLOR, owns, give, equip, equipped, setInk, apply, open, store, save, unowned,
-        colourPreview, lettersPreview, preview, see, rehearse, liveLayer, boardLayer, trailAt, winAt, nameOf, playEffect, playTrail, showTrail, PRICE, followLights: follow, sharpen, everything: EVERYTHING };
+        colourPreview, lettersPreview, preview, see, rehearse, liveLayer, boardLayer, trailAt, winAt, nameOf, playEffect, playTrail, showTrail, trailOnRest, PRICE, followLights: follow, sharpen, everything: EVERYTHING };
 }

@@ -339,7 +339,8 @@ html .bx-prize .bs-mini > .cell { border-radius: 4px; font-size: 13px; }
 .trail-act .ta-orbit-ring { box-sizing: border-box; border: 4px solid #8a9ae8; border-radius: 50%; }
 .trail-act .ta-stem { width: 5px; height: calc(var(--s) * .85); margin: calc(var(--s) * -.9) 0 0 -2.5px; border-radius: 3px; background: linear-gradient(#6ac85a, #2a7a3a); transform-origin: 50% 100%; }
 .cl-burst.shot { background: #1a1430 center / cover; }
-.cl-burst.trailing.playing { background-image: url("/img/fx/trail-square.webp?96871b") !important; }
+.cl-burst.trailing.playing { background-image: url("/img/fx/trail-square.webp?2b26f6") !important; }
+.cl-burst .trail-shown { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* ---------- fonts that move: each lands in its own way and fidgets afterwards. A preview moves only while it's
    pointed at, worn or just won ---------- */

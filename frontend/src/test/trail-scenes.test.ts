@@ -27,12 +27,12 @@ function paper() {
 describe("typing trails", () => {
   let SCENES: typeof import("../rewards/trail-scenes").SCENES, Strand: typeof import("../rewards/trail-stage").Strand, trailStage: typeof import("../rewards/trail-stage").trailStage, MODELS: Record<string, unknown>;
   let calm = false, rushing = false, motion = "full";
-  const bursts: { size: number[]; x: number; y: number }[] = [], added: { update(dt: number): boolean; draw(c: unknown): void }[] = [];
+  const bursts: { size: number[]; x: number; y: number }[] = [], added: { update(dt: number): boolean; draw(c: unknown): void }[] = [], tasks = new Set<(now: number) => void>();
   beforeAll(async () => {
     vi.stubGlobal("Path2D", class {});
     vi.stubGlobal("Image", class { decode() { return Promise.reject(new Error("no pictures here")); } });
     vi.stubGlobal("FX", { W: 1200, H: 800, art: { halo: () => ({}) }, burst: (o: never) => bursts.push(o), add: (o: never) => added.push(o) });
-    vi.stubGlobal("U", { motion: () => motion, calm: () => calm, rushing: () => rushing });
+    vi.stubGlobal("U", { motion: () => motion, calm: () => calm, rushing: () => rushing, TOP: 120, frames: { add: (f: (now: number) => void) => { tasks.add(f); return () => tasks.delete(f); } } });
     HTMLCanvasElement.prototype.getContext = (() => paper().ctx) as never;
     ({ SCENES } = await import("../rewards/trail-scenes"));
     ({ Strand, trailStage } = await import("../rewards/trail-stage"));
@@ -126,8 +126,29 @@ describe("typing trails", () => {
   });
   it("plays nothing when motion is off", () => {
     motion = "still"; added.length = 0;
-    expect(trailStage.show({ name: "Winners" }, 10, 10, 40)).toBe(true);
-    expect(added.length).toBe(0);
+    const host = document.createElement("div");
+    expect(trailStage.show({ name: "Winners" }, host, 0.5, 0.5, 0.3)).toBe(true);
+    expect(added.length + tasks.size + host.children.length).toBe(0);
     motion = "full";
+  });
+  describe("shown in the Collection", () => {
+    const tile = () => { const e = document.createElement("div"); e.getBoundingClientRect = () => ({ width: 200, height: 160 }) as DOMRect; document.body.append(e); return e; };
+    const later = (seconds: number) => { let now = performance.now(); for (let i = 0; i < seconds * 60; i++) { now += 1000 / 60; for (const f of [...tasks]) f(now); } };
+    it("is drawn inside its own tile, one at a time, and clears up after itself", () => {
+      const a = tile(), b = tile(), over = vi.fn(); added.length = 0;
+      trailStage.show({ name: "Winners" }, a, 0.46, 0.58, 0.26, over); later(0.5);
+      expect(a.children.length).toBe(1); expect(added.length).toBe(0);
+      trailStage.show({ name: "Rainbow" }, b, 0.46, 0.58, 0.26, over); later(0.5);
+      expect(over).toHaveBeenCalledTimes(1); expect(a.children.length).toBe(0); expect(b.children.length).toBe(1); expect(tasks.size).toBe(1);
+      trailStage.hide();
+      expect(over).toHaveBeenCalledTimes(2); expect(b.children.length + tasks.size).toBe(0);
+      trailStage.show({ name: "Rainbow" }, b, 0.46, 0.58, 0.26, over); later(8);
+      expect(over).toHaveBeenCalledTimes(3); expect(b.children.length + tasks.size).toBe(0);
+    });
+    it("stops when its tile is taken away", () => {
+      const a = tile(), over = vi.fn(); trailStage.show({ name: "Winners" }, a, 0.46, 0.58, 0.26, over); later(0.2);
+      a.remove(); later(0.1);
+      expect(over).toHaveBeenCalledTimes(1); expect(tasks.size).toBe(0);
+    });
   });
 });

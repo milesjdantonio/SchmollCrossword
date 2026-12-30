@@ -199,3 +199,17 @@ export function stripes(c: C, pts: Pt[], color: string, width: number, gap: numb
   }
   c.strokeStyle = color; c.lineWidth = gap * thick; c.lineCap = "butt"; c.stroke(); c.lineCap = "round";
 }
+/** draws at a point, turned and sized, and puts everything back */
+export function put(c: C, p: Pt, turn: number, size: number, draw: () => void): void { if (size <= 0.01) return; c.save(); c.translate(p[0], p[1]); c.rotate(turn); c.scale(size, size); draw(); c.restore(); }
+/** round dots, all of one colour in one go: x, y, r, colour */
+export function dots(c: C, list: [number, number, number, string][]): void {
+  for (const color of new Set(list.map(d => d[3]))) { c.beginPath(); for (const [x, y, r, k] of list) if (k === color && r > 0) { c.moveTo(x + r, y); c.arc(x, y, r, 0, 7); } c.fillStyle = color; c.fill(); }
+}
+/** a path moved sideways, by its own direction */
+export const beside = (pts: Pt[], by: number): Pt[] => pts.map((p, i) => { const a = pts[Math.max(0, i - 1)]!, b = pts[Math.min(pts.length - 1, i + 1)]!, l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] - (b[1] - a[1]) / l * by, p[1] + (b[0] - a[0]) / l * by]; });
+/** a heart, r wide each way */
+export function heart(c: C, r: number, color = "#f0304e", shade = "#b01a3a", ink = 0.024): void {
+  c.beginPath(); c.moveTo(0, r); c.bezierCurveTo(-r * 1.5, r * 0.1, -r * 1.05, -r * 1.05, 0, -r * 0.35); c.bezierCurveTo(r * 1.05, -r * 1.05, r * 1.5, r * 0.1, 0, r); c.closePath(); paint(c, shade, ink);
+  c.beginPath(); c.moveTo(-r * 0.06, r * 0.74); c.bezierCurveTo(-r * 1.25, r * 0.05, -r * 0.92, -r * 0.88, -r * 0.03, -r * 0.24); c.bezierCurveTo(r * 0.76, -r * 0.86, r * 1.05, r * 0.02, -r * 0.06, r * 0.74); c.fillStyle = color; c.fill();
+  c.beginPath(); c.arc(-r * 0.42, -r * 0.3, r * 0.17, 0, 7); c.fillStyle = "rgba(255,255,255,.8)"; c.fill();
+}

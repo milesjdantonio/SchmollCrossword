@@ -1,7 +1,8 @@
 // The stage a typing trail plays on. A trail belongs to the word, not to a square: it starts at the first letter typed,
 // grows from square to square as the rest follow, and draws back from where it began once the typing stops.
 //   trailStage.play(item, cell, letter)   a letter was typed here: the trail grows to it, or a new one starts
-//   trailStage.show(item, x, y, size)     a short one over three squares, for the Collection's pictures
+//   trailStage.show(item, host, x, y, w)  a short one over three squares, inside a picture in the Collection
+//   trailStage.hide()                     takes that one away at once
 //   trailStage.warm(item)                 gets its pictures ready before the first letter
 //   trailStage.done()                     the trails out now draw back
 // It's drawn in squares: u runs along the word (0 is the middle of its first square, 1 the next), v across it (-0.5 is
@@ -16,11 +17,13 @@ export type C = CanvasRenderingContext2D;
 export type Pt = [number, number];
 type Range = [number, number];
 /** where a path is at u: how far across, or a point of its own (for loops) */
-export type Lane = number | ((u: number) => number | Pt);
+export type Lane = number | (((u: number) => number | Pt) & { step?: number });
 export interface SceneOf {
   needs?: string[];
   /** how far past the middle of the last square it reaches: 0 for something that comes to rest on it */
   reach?: number;
+  /** a Down word gets the whole picture turned a quarter, so what stands in the gaps still reaches across the word */
+  lies?: boolean;
   /** sets one up; what it gives back draws it, every frame */
   play(s: Strand): (c: C, now: number) => void;
   /** a square was reached (u: 0, 1, 2...) */
@@ -47,6 +50,10 @@ export class Strand {
   ending = false;
   /** how long it waits for the next letter (seconds) */
   hold = 1.75;
+  /** in a small picture: nothing loose flies off it */
+  small = false;
+  /** which way is up in the drawing: a quarter turn while it's drawn lying down */
+  up = 0;
   private quiet = 0;
   private from = 0;
   private readonly passed: number[] = [0];
@@ -81,7 +88,9 @@ export class Strand {
   render(c: C): void {
     c.translate(this.x, this.y); c.scale(this.s, this.s);
     c.lineJoin = c.lineCap = "round";
-    this.draw(c, this.t);
+    if (!this.scene.lies || !this.down) { this.draw(c, this.t); return; }
+    c.rotate(Math.PI / 2); this.down = false; this.up = -Math.PI / 2;
+    try { this.draw(c, this.t); } finally { this.down = true; this.up = 0; }
   }
 
   // ---- along the word ----
@@ -92,10 +101,16 @@ export class Strand {
   /** the lane that goes over one letter and under the next */
   weave(u: number, far = 0.47): number { const k = Math.cos(Math.PI * u); return Math.sign(k) * far * (1 - (1 - Math.abs(k)) ** 3); }
   on(lane: Lane, u: number): Pt { const v = typeof lane === "number" ? lane : lane(u); return typeof v === "number" ? this.p(u, v) : this.p(v[0], v[1]); }
+  /** the edge that things stand on, or hang from, in a word going this way (as v) */
+  get foot(): number { return this.down && !this.scene.lies ? -0.5 : 0.5; }
+  /** where something upright stands in the gap at u: at its foot, or beside it for a Down word. It has about 0.9 above it */
+  stand(u: number): Pt { return this.scene.lies ? this.p(u, 0.5) : this.down ? [0.5, u + 0.4] : [u, 0.5]; }
+  /** where something hangs from in the gap at u, with as much below it */
+  hang(u: number): Pt { return this.down ? [0.5, u - 0.42] : [u, -0.5]; }
   /** which way a lane is heading at u */
-  turn(lane: Lane, u: number): number { const a = this.on(lane, u - 0.04), b = this.on(lane, u + 0.04); return Math.atan2(b[1] - a[1], b[0] - a[0]); }
+  turn(lane: Lane, u: number): number { const e = Math.min(0.04, (typeof lane === "number" ? 1 : lane.step ?? 1) * 0.8), a = this.on(lane, u - e), b = this.on(lane, u + e); return Math.atan2(b[1] - a[1], b[0] - a[0]); }
   /** a lane, as far as the trail has got */
-  path(lane: Lane, a = this.tail, b = this.head, step = 0.07): Pt[] {
+  path(lane: Lane, a = this.tail, b = this.head, step = (typeof lane === "number" ? 0 : lane.step) || 0.07): Pt[] {
     const from = Math.max(a, this.tail), to = Math.min(b, this.head), out: Pt[] = [];
     if (to - from < 0.01) return out;
     const n = Math.max(1, Math.ceil((to - from) / (this.hurry || this.few < 1 ? step * 1.5 : step)));
@@ -168,14 +183,15 @@ export class Strand {
   }
   /** loose particles: sizes and speeds in squares */
   bits(o: Burst, at: Pt = [0, 0]): void {
-    if (this.hurry) return;
+    if (this.hurry || this.small) return;
     const by = (r: Range | undefined, d: Range): Range => { const v = r ?? d; return [v[0] * this.s, v[1] * this.s]; };
-    FX.burst({ ...o, n: Math.max(1, Math.round((o.n ?? 6) * this.few)), trail: o.trail ?? 0, over: true, x: this.x + at[0] * this.s, y: this.y + at[1] * this.s,
+    FX.burst({ ...o, ...(o.angle !== undefined && this.scene.lies && this.down ? { angle: o.angle + Math.PI / 2 } : {}), n: Math.max(1, Math.round((o.n ?? 6) * this.few)), trail: o.trail ?? 0, over: true, x: this.x + at[0] * this.s, y: this.y + at[1] * this.s,
       size: by(o.size, [0.05, 0.09]), speed: by(o.speed, [1, 3]), gravity: (o.gravity ?? 6) * this.s, jitter: (o.jitter ?? 0) * this.s, jitterY: (o.jitterY ?? 0) * this.s, life: o.life ?? [0.35, 0.65], wobble: (o.wobble ?? 0) * this.s } as never);
   }
 }
 
 // ---- playing them ----
+let shown: (() => void) | null = null;          // takes away the one in a picture
 let alive: Strand[] = [];
 let now: { strand: Strand; name: string; first: HTMLElement; cell: HTMLElement; col: number; row: number } | null = null;
 
@@ -235,15 +251,35 @@ export const trailStage = {
     start(strand);
     return true;
   },
-  show(item: { name: string }, x: number, y: number, size: number): boolean {
+  show(item: { name: string }, host: HTMLElement, x: number, y: number, w: number, over?: () => void): boolean {
     const scene = SCENES[item.name];
     if (!scene) return false;
+    trailStage.hide();
     if (U.motion() === "still") return true;
-    const strand = new Strand(scene, x - size, y, size, "A", false);
-    strand.grow(1, "B"); strand.grow(2, "C"); strand.hold = 1.3;
-    start(strand);
+    // it's drawn in the picture itself, so it scrolls, is cut off and goes away with it
+    const { width, height } = host.getBoundingClientRect(), wide = host.offsetWidth || width, k = wide / (width || 1), dpr = Math.min(2.5, (window.devicePixelRatio || 1) / k) || 1;
+    const page = document.createElement("canvas"), c = page.getContext("2d")!;
+    page.width = Math.ceil(wide * dpr); page.height = Math.ceil(height * k * dpr); page.className = "trail-shown";
+    host.append(page);
+    scene.needs?.forEach(n => load(n, true));
+    const s = wide * w, strand = new Strand(scene, wide * x - s, height * k * y, s, "A", false);
+    strand.small = true; strand.grow(1, "B"); strand.grow(2, "C"); strand.hold = 1.3;
+    let last = performance.now(), stop: () => void = () => {};
+    const end = () => { if (shown !== end) return; shown = null; stop(); page.remove(); over?.(); };
+    shown = end;
+    stop = U.frames.add((now: number) => {
+      if (shown !== end) return false;
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
+      if (!page.isConnected || !strand.tick(dt)) { end(); return false; }
+      c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, page.width, page.height);
+      c.save();
+      try { strand.render(c); } catch (err) { console.error(err); end(); return false; }
+      c.restore();
+      return true;
+    }, U.TOP, 1, "trail-shown");
     return true;
   },
+  hide(): void { shown?.(); },
   warm(item: { name: string } | null | undefined): void { if (item) SCENES[item.name]?.needs?.forEach(n => load(n, true)); },
   done(): void { for (const s of alive) s.end(); },
   names: (): string[] => Object.keys(SCENES)
