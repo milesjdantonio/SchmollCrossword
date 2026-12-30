@@ -55,7 +55,7 @@ Every level teaches a real crossword skill, from plain definitions to wordplay a
 
 ## A Boss on Every Island
 
-<img src=".github/assets/boss-fight.webp" width="100%" alt="A race against the Magma Wyrm: small dragons fly across the crossword breathing fire while the player types">
+<img src=".github/assets/boss-fight.webp" width="100%" alt="A race against the Magma Wyrm: small dragons fly across the crossword and burn letters off it, and the player types them back">
 
 You and the boss each have a crossword, and the first to finish wins. It will burn your letters, freeze your squares and hide your clues. Finish a word to block a move, click its weak spot to turn it back, or answer with abilities of your own.
 
