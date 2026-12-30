@@ -184,7 +184,7 @@ export function startCollection() {
     const HIGHLIGHTS = HIGHLIGHT_ROWS.map(([name, r, sel, word]) => ({ id: "highlight-" + slug(name), kind: "highlight", name, rarity: RARITY[r], sel, word }));
     // what's on the end of a picture's address: it changes when the pictures do, so a kept copy of the old one is never shown
     // (written by frontend/scripts/art-stamps.mjs)
-    const ART = { bd: "613b1c", hl: "c92b34", fx: "2b26f6" };
+    const ART = { bd: "613b1c", hl: "c92b34", fx: "e722ce" };
     // a highlight with no motion of its own is painted as what it's named after (img/hl/v), and what's in the painting moves:
     // how it goes (cosmetics.css .hlfx-...), and the seconds one round takes
     const TRAVEL: Record<string, string> = {
@@ -604,7 +604,8 @@ export function startCollection() {
             else if (host.isConnected) showTrail(x, host);
         };
         host.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { clearTimeout(wait); wait = setTimeout(look, 120); } });
-        host.addEventListener("pointerleave", () => {
+        host.addEventListener("pointerleave", e => {
+            if (e.pointerType !== "mouse") return;             // (a finger always leaves: a tap plays it to the end)
             clearTimeout(wait);
             if (host.querySelector(".trail-shown") && typeof TrailStage !== "undefined") TrailStage.hide();
         });

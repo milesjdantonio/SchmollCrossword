@@ -124,6 +124,16 @@ describe("typing trails", () => {
       trailStage.done(); frames(60); expect(added.length).toBe(0);
     });
   });
+  it("draws a path through the same points while it grows and draws back", () => {
+    for (const few of [false, true]) {
+      rushing = few; const s = new Strand(SCENES.Hearts!, 0, 0, 1, "K", false), lane = (u: number): [number, number] => [u, Math.sin(u * 40)];
+      s.head = 2.31; const one = s.path(lane).slice(1, -1).map(p => p[0]); s.head = 2.47; const two = s.path(lane).map(p => p[0]);
+      for (const u of one) expect(two).toContain(u);
+      s.tail = 0.13; for (const u of s.path(lane).slice(1, -1).map(p => p[0])) expect(two).toContain(u);
+      expect(two.some(u => Math.abs(u - 1) < 1e-9)).toBe(true);          // (and through the middle of every square)
+    }
+    rushing = false;
+  });
   it("plays nothing when motion is off", () => {
     motion = "still"; added.length = 0;
     const host = document.createElement("div");

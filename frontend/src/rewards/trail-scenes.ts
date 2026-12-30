@@ -83,11 +83,13 @@ export const SCENES: Record<string, SceneOf> = {
       line(c, [[-w - 0.02, -0.97], [w + 0.02, -0.97]], "#d8920a", 0.05, "#6a4208", 0.014); line(c, [[-w - 0.02, 0], [w + 0.02, 0]], "#d8920a", 0.05, "#6a4208", 0.014);
     }));
   }; }, at(s, u) { s.bits({ shape: "glint", colors: ["#ffce2e", "#f0a010"], n: 5, speed: [0.4, 1.5], gravity: 4, size: [0.018, 0.032], life: [0.4, 0.7] }, s.p(u + 0.5, 0)); } },
-  // mist along the ground, that rises in a slow wisp through every gap
-  "Lilac Mist": { lies: true, play(s) { return (c, now) => {
-    s.each(0.15, (u, i, k) => { const p = s.p(u, s.foot + Math.sin(now * 1.6 + i) * 0.02); s.glow(c, i % 3 ? "#a06ae8" : "#c89af8", p[0], p[1], 0.17 * k, 0.6); });
-    gaps(s, (u, i, k) => { const p = s.stand(u), wisp = (o: number, far: number, tall: number): Pt[] => Array.from({ length: 16 }, (_, j) => { const q = j / 15 * Math.min(1, k); return [p[0] + Math.sin(q * 7 - now * 2 + i * 2 + o) * far * (0.25 + q), p[1] - q * tall]; });
-      for (const [o, far, tall, tone, w, a] of [[0, 0.15, 1.12, "#8a5ad8", 0.17, 0.55], [0.9, 0.13, 1, "#b48af0", 0.11, 0.85], [1.8, 0.11, 0.9, "#eadcff", 0.045, 0.95]] as const) { c.globalAlpha = a; stroke(c, wisp(o, far, tall), tone, w); } c.globalAlpha = 1; }, 0.7);
+  // a bank of mist rolls over the whole word, with curls coming off its edges
+  "Lilac Mist": { play(s) { return (c, now) => {
+    const round = (x: number) => Math.sqrt(1 - (1 - clamp(x / 0.45)) ** 2);
+    const edge = (d: number, o: number) => (u: number) => d * (0.5 + o + Math.sin(u * (d > 0 ? 3.1 : 4.3) - now * 1.5 + o * 14) * 0.075) * round(s.head - u) * round(u - Math.max(-0.5, s.tail) + 0.2);
+    for (const [o, tone, a] of [[0.12, "#a06ae8", 0.11], [0.02, "#b48af0", 0.12], [-0.1, "#d8c0fa", 0.1]] as const) { const pts = [...s.path(edge(-1, o)), ...s.path(edge(1, o)).reverse()]; if (pts.length < 6) continue; shape(c, pts); c.globalAlpha = a; c.fillStyle = tone; c.fill(); } c.globalAlpha = 1;
+    for (const d of [-1, 1]) { const pts = s.path(edge(d, 0.02)); if (pts.length > 1) { line(c, pts, "#a47ae8", 0.045, null); line(c, pts.map(p => [p[0], p[1] - 0.012] as Pt), "#eadcff", 0.016, null); } }
+    s.each(0.75, (u, i, k) => { const d = i % 2 ? 1 : -1, m = s.p(u, d * (0.55 + Math.sin(now * 1.3 + i) * 0.02)), turn = s.way + (d > 0 ? Math.PI : 0), pts: Pt[] = Array.from({ length: 22 }, (_, j) => { const q = j / 21 * Math.min(1, k), a = 2.6 - q * 7.4 + Math.sin(now * 1.6 + i) * 0.25, r = 0.17 * (1 - q * 0.82), x = Math.cos(a) * r - 0.02, y = Math.sin(a) * r - 0.06; return [m[0] + x * Math.cos(turn) - y * Math.sin(turn), m[1] + x * Math.sin(turn) + y * Math.cos(turn)]; }); stroke(c, pts, "#8a5ad8", 0.085); stroke(c, pts, "#cfb0fa", 0.042); }, -0.2, 0.6);
   }; } },
 
   // ---- uncommon ----
@@ -97,12 +99,14 @@ export const SCENES: Record<string, SceneOf> = {
     s.each(0.2, (u, i, k) => { const f = u - Math.floor(u), out = f > 0.35 && f < 0.65; if (out) return; const b = 0.075 * k, tip = s.p(u + Math.sin(now * 4 + i) * 0.02, -0.55 + 0.17 * k); shape(c, [s.p(u - b, -0.56), s.p(u + b, -0.56), tip]); paint(c, pick(tones, i), 0.013, pick(darks, i)); }, -0.4);
     gaps(s, (u, i, k) => { const all: Pt[] = Array.from({ length: 40 }, (_, j) => { const q = j / 39 * Math.min(1, k), a = q * 27 - now * 2.4 + i; return s.p(u + Math.sin(a) * (0.13 - q * 0.05), -0.56 + q * 1.05 + Math.cos(a) * 0.025); }); line(c, all, pick(tones, i * 2 + 1), 0.055, pick(darks, i * 2 + 1), 0.014); line(c, all.filter((_, j) => j % 1 === 0), "rgba(255,255,255,.4)", 0.014, null); });
   }; }, at(s, u) { s.bits({ shape: "rect", colors: ["#f0384a", "#ffb81e", "#35b85a", "#2a94ee", "#a04ad8"], n: 9, angle: UP, spread: 0.9, speed: [1.8, 4], gravity: 9, drag: 2, size: [0.035, 0.065], life: [0.5, 0.85] }, s.p(u, -0.5)); } },
-  // fizz: a line of bubbles that get bigger towards each gap, and rise and pop there
+  // every other letter is caught in one big bubble, and the ones between sit in foam
   "Bubbles": { needs: ["bubble"], play(s) { return (c, now) => {
-    s.each(s.few < 1 ? 0.26 : 0.19, (u, i, k) => { const p = s.p(u, (s.down ? s.weave(u, 0.5) : s.foot) + Math.sin(i * 2.1 + now * 2) * 0.02), z = (0.1 + s.r(i) * 0.04 + hill(u, 0.24) * 0.13) * k; if (s.few === 1) s.glow(c, "#4ab4f0", p[0], p[1], z * 0.75, 0.45); s.pic(c, "bubble", p[0], p[1], z); });
-    gaps(s, (u, i, k) => { const p = s.stand(u); if (s.down && i % 2) p[0] -= 1; for (let j = 0; j < (s.few < 1 ? 4 : 7); j++) { const n = i * 9 + j, q = (now * (0.42 + s.r(n) * 0.16) + s.r(n, 1)) % 1, x = p[0] + Math.sin(q * 8 + n) * 0.1 + (s.r(n, 2) - 0.5) * 0.12, y = p[1] - q * 1.15, z = (0.13 + s.r(n, 3) * 0.13 + q * 0.11) * k;
-      if (q < 0.9) { if (s.few === 1) s.glow(c, "#4ab4f0", x, y, z * 0.65, 0.4); s.pic(c, "bubble", x, y, z * Math.min(1, q * 8), 0, 1, 1 + Math.sin(now * 7 + n) * 0.05, 1 - Math.sin(now * 7 + n) * 0.05); }
-      else { const e = (q - 0.9) * 10; c.globalAlpha = 1 - e; c.beginPath(); for (let a = 0; a < 6; a++) { const w = a / 6 * TAU + n, r = z * (0.4 + e * 0.35); c.moveTo(x + Math.cos(w) * r * 0.7, y + Math.sin(w) * r * 0.7); c.lineTo(x + Math.cos(w) * r, y + Math.sin(w) * r); } c.strokeStyle = "#3a9ae0"; c.lineWidth = 0.022; c.stroke(); c.globalAlpha = 1; } } });
+    const pop = (n: number, x: number, y: number, z: number) => s.pic(c, "bubble", x, y, z, 0, 1, 1 + Math.sin(now * 6 + n) * 0.04, 1 - Math.sin(now * 6 + n) * 0.04);
+    s.each(s.few < 1 ? 0.17 : 0.11, (u, i, k) => { const at = Math.round(u); if (((at % 2) + 2) % 2 === 0) return; const d = i % 2 ? 1 : -1, near = Math.abs(u - at) * 2, p = s.p(u, d * (0.55 - near * 0.05) + Math.sin(now * 2.4 + i * 1.7) * 0.018), z = (0.13 + s.r(i) * 0.11 + near * 0.05) * k; if (s.few === 1) s.glow(c, "#4ab4f0", p[0], p[1], z * 0.6, 0.4); pop(i, p[0], p[1], z); });
+    s.stops((u, i, k) => { if (i % 2) return; const m = s.p(u, 0), y = m[1] + Math.sin(now * 2 + i) * 0.02, w = Math.sin(now * 3.1 + i) * 0.018, R = 0.57 * k, g = s.gone(u); if (R < 0.02) return; c.globalAlpha = 1 - g; c.beginPath(); c.ellipse(m[0], y, R * (1 + w), R * (1 - w), 0, 0, 7); c.fillStyle = "rgba(90,190,250,.13)"; c.fill(); for (const [tone, q] of [["#2a8ad0", 0.05], ["#8adcff", 0.026]] as const) { c.strokeStyle = tone; c.lineWidth = q; c.stroke(); }
+      for (const [r, from, to, tone, q] of [[0.88, 3.4, 4.5, "#ffffff", 0.05], [0.88, 4.7, 4.85, "#ffffff", 0.05], [0.9, 0.35, 1.25, "#f0a8f0", 0.03], [0.82, 0.5, 1.05, "#a8f0d0", 0.022]] as const) { c.beginPath(); c.ellipse(m[0], y, R * r * (1 + w), R * r * (1 - w), 0, from, to); c.strokeStyle = tone; c.lineWidth = q; c.stroke(); } c.globalAlpha = 1; }, 0.45);
+    // little ones break off and float up through the gaps
+    gaps(s, (u, i, k) => { const p = s.stand(u); for (let j = 0; j < 2; j++) { const n = i * 9 + j, q = (now * (0.42 + s.r(n) * 0.16) + s.r(n, 1)) % 1, z = (0.08 + s.r(n, 3) * 0.06) * k * Math.min(1, q * 6, (1 - q) * 9); pop(n, p[0] + Math.sin(q * 8 + n) * 0.06, p[1] - 0.1 - q * 1.05, z); } });
   }; }, at(s, u) { s.bits({ shape: "bubble", colors: ["#a8dcff", "#d0f0ff"], n: 4, angle: UP, spread: 0.5, speed: [0.4, 1.1], gravity: -0.8, size: [0.03, 0.06], life: [0.6, 1], jitter: 0.2 }, s.stand(u + 0.5)); } },
   // a root runs under the word, and an oak comes up out of it in every gap
   "Acorns": { lies: true, needs: ["acorn"], play(s) { const root = (u: number) => s.foot + Math.sin(u * 9) * 0.02; return (c, now) => {
@@ -126,13 +130,13 @@ export const SCENES: Record<string, SceneOf> = {
     for (const v of [-0.51, 0.51]) s.each(0.145, (u, i, k) => { const f = u - Math.floor(u); if (f > 0.36 && f < 0.64) return; const on = ((i - Math.floor(now * 9)) % 4 + 4) % 4 === 0, p = s.p(u, v); if (on) s.glow(c, "#ffc81e", p[0], p[1], 0.11, 0.9); ball(c, p[0], p[1], 0.032 * k, on ? "#fff8d0" : "#ffb81e", on ? "#ffc81e" : "#b06a08", 0.012); }, -0.43);
     gaps(s, (u, i, k) => { const lit = 0.5 + 0.5 * Math.sin(now * 6 - i * 1.3), tone = pick(tones, i); for (const [x, w] of [[-0.04, 1], [0.08, 0.6]] as const) { const q = k * w, pts = [s.p(u + x - 0.11 * q, -0.42 * q), s.p(u + x + 0.09 * q, 0), s.p(u + x - 0.11 * q, 0.42 * q)]; c.globalAlpha = 0.16 + lit * 0.3; line(c, pts, tone, 0.2 * w, null); c.globalAlpha = 1; line(c, pts, tone, 0.075 * w, null); line(c, pts, "#ffffff", 0.024 * w, null); } });
   }; } },
-  // a snow crystal grows across each gap, joined by a line of rime
+  // window frost: it feathers out from the corners of every square
   "Frost": { play(s) { return (c, now) => {
-    const rime = (u: number) => -0.51 + Math.sin(u * 11) * 0.02, arms: [Pt, Pt][] = [];
-    gaps(s, (u, i, k) => { const q = Math.min(1, k), at = s.p(u, 0), turn = s.way + Math.sin(now * 0.9 + i) * 0.03; for (let j = 0; j < 6; j++) { const a = turn + Math.PI / 2 + j * TAU / 6, L = (j % 3 ? 0.25 : 0.52) * q, x = Math.cos(a), y = Math.sin(a); arms.push([at, [at[0] + x * L, at[1] + y * L]]); for (const w of j % 3 ? [0.5, 0.8] : [0.3, 0.55, 0.8]) for (const o of [-0.95, 0.95]) { const l = 0.1 * q * (1.25 - w), b: Pt = [at[0] + x * L * w, at[1] + y * L * w]; arms.push([b, [b[0] + Math.cos(a + o) * l * 1.3, b[1] + Math.sin(a + o) * l * 1.3]]); } } }, 0.5);
-    s.each(0.09, (u, i, k) => { const p = s.on(rime, u), a = s.way + (i % 2 ? 1 : -1) * 1.1, l = (0.04 + s.r(i) * 0.05) * k; arms.push([p, [p[0] + Math.cos(a) * l, p[1] + Math.sin(a) * l]]); });
-    const main = s.path(rime); for (const [tone, w] of [["#2f86d0", 0.052], ["#e4f6ff", 0.022]] as const) { line(c, main, tone, w, null); c.beginPath(); for (const [a, b] of arms) { c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); } c.strokeStyle = tone; c.lineWidth = w; c.stroke(); }
-    gaps(s, (u, i, k) => { const p = s.p(u, 0); star4(c, p[0], p[1], 0.11 * k * (0.7 + 0.3 * Math.sin(now * 3 + i * 2)), 0, "#ffffff", "#4a9ae0"); });
+    const arms: [Pt, Pt][] = [];
+    gaps(s, (u, i, k, age) => { for (const d of [-1, 1]) { const q = E.out(clamp((age - (d > 0 ? 0.08 : 0)) / 0.5)) * Math.min(1, k), at = (x: number, y: number): Pt => s.p(u + x, d * (0.5 - y));
+      for (const [a, far] of [[0, 0.36], [Math.PI, 0.36], [Math.PI / 2, 0.4], [-Math.PI / 2, 0.3], [0.62, 0.3], [Math.PI - 0.62, 0.3]] as const) { const L = far * q * (0.82 + s.r(i * 7 + Math.round(a * 3), d + 4) * 0.3), x = Math.cos(a), y = Math.sin(a); arms.push([at(0, 0), at(x * L, y * L)]); for (const w of [0.4, 0.62, 0.84]) for (const o of [-0.85, 0.85]) { const l = L * 0.36 * (1.25 - w); arms.push([at(x * L * w, y * L * w), at(x * L * w + Math.cos(a + o) * l, y * L * w + Math.sin(a + o) * l)]); } } } }, 0.5);
+    c.beginPath(); for (const [a, b] of arms) { c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); } for (const [tone, w] of [["#2f86d0", 0.05], ["#e4f6ff", 0.02]] as const) { c.strokeStyle = tone; c.lineWidth = w; c.stroke(); }
+    gaps(s, (u, i, k) => { for (const d of [-1, 1]) { const p = s.p(u, d * 0.5); star4(c, p[0], p[1], 0.12 * k * (0.7 + 0.3 * Math.sin(now * 3 + i * 2 + d)), 0, "#ffffff", "#4a9ae0"); } });
   }; }, at(s, u) { s.bits({ shape: "flake", colors: ["#6ab8f0", "#a8dcff"], n: 4, speed: [0.3, 1], gravity: 1.4, size: [0.05, 0.08], life: [0.6, 1] }, s.p(u + 0.5, 0)); } },
   // one weld that steps down into every gap and out again, white at the torch and cooling to steel behind it
   "Welding": { play(s) { const cool = ["#fff6c8", "#ffd04a", "#ff9a1e", "#e0500c", "#a03414", "#7a7a8a"]; return (c, now) => {
@@ -279,25 +283,28 @@ export const SCENES: Record<string, SceneOf> = {
       shape(c, [[-0.54, y - 0.07 * k], [0.54, y - 0.07 * k], ...pts.reverse()]); paint(c, "#ff9ac4", 0.024, "#a83a68"); line(c, [[-0.48, y - 0.03], [0.48, y - 0.03]], "#ffd4e6", 0.026, null); for (let j = 0; j < 12; j++) sprinkle(-0.45 + j * 0.082, y + (s.r(j + i * 12) - 0.5) * 0.07, j, k); cherry(0.46, y - 0.12, k, i, age);
     });
   }; }, at(s, u) { s.bits({ shape: "rect", colors: ["#3ac8f0", "#ffd23f", "#8ae05a", "#ff5a9a"], n: 6, angle: UP, spread: 1.1, speed: [1, 2.6], gravity: 8, size: [0.02, 0.035], life: [0.4, 0.65] }, s.p(u, -0.55)); } },
-  // each letter's ghost floats up out of the gap after it, on a string like a balloon
+  // the letters' ghosts bob on a line over the word: one floats up from it, the next hangs down
   "Letter Ghost": { lies: true, play(s) { return (c, now) => {
-    line(c, s.path(u => s.foot + Math.sin(u * 6 + now * 2) * 0.015), "#dfe8ff", 0.034, "#5a6ad8", 0.016);
+    const lane = (u: number) => -0.5 + Math.cos(u * Math.PI) * 0.03 + Math.sin(u * 6 + now * 2) * 0.012; line(c, s.path(lane), "#dfe8ff", 0.034, "#5a6ad8", 0.016);
     gaps(s, (u, i, k, age) => {
-      const b = s.stand(u), rise = E.out(clamp(age / 0.7)) * (1 - s.gone(u)), x = b[0] + Math.sin(now * 1.7 + i * 1.4) * 0.05 * rise, y = b[1] - 1.32 * rise - Math.sin(now * 2.6 + i) * 0.04;
-      line(c, Array.from({ length: 13 }, (_, j) => { const q = j / 12; return [lerp(b[0], x, q * q) + Math.sin(q * 7 + now * 3 + i) * 0.035 * Math.sin(q * Math.PI), lerp(b[1], y + 0.12, q)] as Pt; }), "#dfe8ff", 0.026, "#5a6ad8", 0.014); ball(c, b[0], b[1], 0.045 * k, "#dfe8ff", "#8a9af0", 0.016);
-      s.glow(c, "#6a8af0", x, y, 0.32 * k, 0.6); const img = letterOf(s.letters[i] ?? s.letters[i - 1] ?? "A", "#e4ecff", "#5a6ad8"), z = 0.5 * Math.min(1.05, k) * (1 + Math.exp(-age * 7) * 0.5); put(c, [x, y], s.up + Math.sin(now * 1.7 + i * 1.4) * 0.16, 1, () => { c.drawImage(img, -z / 2, -z / 2, z, z); c.fillStyle = "#2a2f6a"; const blink = Math.sin(now * 1.7 + i * 2) > 0.95 ? 0.15 : 1; for (const o of [-1, 1]) { c.beginPath(); c.ellipse(o * 0.055 * k, -0.03 * k, 0.026 * k, 0.04 * k * blink, 0, 0, 7); c.fill(); } }); }, 0.3, 0.5);
+      const up = i % 2 === 0, b = s.on(lane, u), far = E.out(clamp(age / 0.7)) * (1 - s.gone(u)) * (up ? -0.62 : 0.6), x = b[0] + Math.sin(now * 1.7 + i * 1.4) * 0.05, y = b[1] + far + Math.sin(now * 2.6 + i) * 0.035;
+      line(c, Array.from({ length: 11 }, (_, j) => { const q = j / 10; return [lerp(b[0], x, q * q) + Math.sin(q * 7 + now * 3 + i) * 0.03 * Math.sin(q * Math.PI), lerp(b[1], y - Math.sign(far) * 0.1, q)] as Pt; }), "#dfe8ff", 0.026, "#5a6ad8", 0.014); ball(c, b[0], b[1], 0.045 * k, "#dfe8ff", "#8a9af0", 0.016);
+      s.glow(c, "#6a8af0", x, y, 0.3 * k, 0.6); const img = letterOf(s.letters[i] ?? s.letters[i - 1] ?? "A", "#e4ecff", "#5a6ad8"), z = (up ? 0.52 : 0.44) * Math.min(1.05, k) * (1 + Math.exp(-age * 7) * 0.5); put(c, [x, y], s.up + Math.sin(now * 1.7 + i * 1.4) * 0.16, 1, () => { c.drawImage(img, -z / 2, -z / 2, z, z); c.fillStyle = "#2a2f6a"; const blink = Math.sin(now * 1.7 + i * 2) > 0.95 ? 0.15 : 1; for (const o of [-1, 1]) { c.beginPath(); c.ellipse(o * 0.055 * k, -0.03 * k, 0.026 * k, 0.04 * k * blink, 0, 0, 7); c.fill(); } }); }, 0.3, 0.5);
   }; } },
   // three square waves that step round every letter, out of time with each other
   "Square Waves": { play(s) { const lane = (far: number, o: number) => (u: number): Pt => { const x = u + o, f = x + 0.5 - Math.floor(x + 0.5), n = Math.floor(x + 0.5), side = n % 2 ? -1 : 1; return f < 0.06 ? [n - 0.5 - o, lerp(-side, side, (f + 0.06) / 0.12) * far] : f > 0.94 ? [n + 0.5 - o, lerp(side, -side, (f - 0.94) / 0.12) * far] : [n - 0.5 - o + (f - 0.06) / 0.88, side * far]; }; return (c, now) => {
     c.lineJoin = "miter"; for (const [far, o, tone, dark] of [[0.57, 0.07, "#ff4a9a", "#8a1a4a"], [0.5, 0, "#ffb01e", "#8a5a08"], [0.43, -0.07, "#2a94ee", "#14487e"]] as const) { const l = lane(far, o); line(c, s.path(l, undefined, undefined, 0.03), tone, 0.04, dark, 0.012); const span = Math.max(1, s.head - s.tail); for (let j = 0; j < 2; j++) { const u = s.tail + ((now * 1.7 + far * 9 + j * span / 2) % span); if (u < s.head) { const p = s.on(l, u); c.fillStyle = dark; c.fillRect(p[0] - 0.055, p[1] - 0.055, 0.11, 0.11); c.fillStyle = "#fff"; c.fillRect(p[0] - 0.036, p[1] - 0.036, 0.072, 0.072); } } } c.lineJoin = "round";
   }; } },
-  // bedsprings between two rails: they squash as each letter lands, and shove the squares along
+  // a boxing glove on a scissor arm, that reaches along the word and jabs at the next square
   "Neighbor Nudge": { play(s) { return (c, now) => {
-    for (const v of [-0.51, 0.51]) { line(c, s.path(v), "#ffc81e", 0.055, "#8a5a08", 0.018); line(c, s.path(v - 0.012), "#fff0a0", 0.014, null); }
-    gaps(s, (u, i, k, age) => { const squash = 1 - Math.exp(-age * 3) * Math.sin(age * 17) * 0.4 - Math.max(0, Math.sin(now * 5 - i * 1.4)) ** 4 * 0.14, half = 0.4 * Math.min(1, k) * squash, coil = (back: boolean): Pt[][] => { const out: Pt[][] = []; for (let n = 0; n < 5; n++) out.push(Array.from({ length: 8 }, (_, j) => { const a = (n + j / 14 + (back ? 0.5 : 0)) / 5, w = Math.cos((j / 7) * Math.PI) * (back ? -1 : 1) * 0.15; return s.p(u + w, -half + a * half * 2 + (back ? -1 : 1) * Math.sin(j / 7 * Math.PI) * 0.012); })); return out; };
-      for (const pts of coil(true).slice(0, 4)) line(c, pts, "#2a7ab0", 0.036, "#14405e", 0.014); for (const pts of coil(false)) line(c, pts, "#6ad4ff", 0.046, "#14608e", 0.016);
-      for (const d of [-1, 1]) line(c, [s.p(u - 0.15, d * half * 1.06), s.p(u + 0.15, d * half * 1.06)], "#e4e8f2", 0.04, "#4a5470", 0.014); });
-    s.stops((u, _i, _k, age) => { const e = clamp(age / 0.45); if (e >= 1) return; c.globalAlpha = 1 - e; for (const q of [0, 0.09]) { const w = 0.6 + E.out(e) * 0.12 + q; for (const side of [-1, 1]) { const a = s.p(u + 0.18, side * w), b = s.p(u - 0.18, side * w); line(c, [a, b], "#2a94ee", 0.035, null); } } c.globalAlpha = 1; });
+    const jab = Math.max(0, Math.sin(now * 3.4)) ** 8 * 0.16 * (1 - s.bye), wide = 0.13 - jab * 0.18;
+    const cross = (d: number) => (u: number) => { const q = (u + 0.5) * 3, i = Math.floor(q), f = q - i; return -0.52 + d * wide * (i % 2 ? 2 * f - 1 : 1 - 2 * f); };
+    line(c, s.path(cross(-1), s.tail, s.head, 1 / 12), "#8a94b0", 0.05, "#2f3850", 0.018); line(c, s.path(cross(1), s.tail, s.head, 1 / 12), "#e0e6f4", 0.05, "#2f3850", 0.018);
+    s.each(1 / 3, (u, i, k) => { const m = s.p(u, -0.52); ball(c, m[0], m[1], 0.036 * k, "#ffd23f", "#c8860a", 0.014); if (i % 2) return; for (const d of [-1, 1]) { const p = s.p(u + 1 / 6, -0.52 + d * wide); if (u + 1 / 6 < s.head) ball(c, p[0], p[1], 0.028 * k, "#ffd23f", "#c8860a", 0.012); } }, -0.5 + 1 / 6);
+    const on = leaving(s), p = s.p(s.head + 0.1 + jab, -0.52), z = E.back(clamp(s.t / 0.25)); c.globalAlpha = on; put(c, p, s.way, z, () => {
+      c.beginPath(); c.roundRect(-0.15, -0.115, 0.13, 0.23, 0.03); paint(c, "#ffffff", 0.018, "#2f3850"); line(c, [[-0.085, -0.09], [-0.085, 0.09]], "#ffb0b8", 0.025, null);
+      c.beginPath(); c.moveTo(-0.02, -0.15); c.bezierCurveTo(0.12, -0.23, 0.3, -0.17, 0.3, 0.0); c.bezierCurveTo(0.3, 0.17, 0.14, 0.2, -0.02, 0.15); c.closePath(); paint(c, "#f0384a", 0.022, "#5a0e1c"); c.beginPath(); c.ellipse(0.07, -0.13, 0.095, 0.055, -0.25, 0, 7); paint(c, "#ff6a78", 0.018, "#5a0e1c"); line(c, [[0.17, -0.09], [0.225, -0.035]], "#ffd0d6", 0.03, null); }); c.globalAlpha = 1;
+    s.stops((u, _i, _k, age) => { const e = clamp(age / 0.45); if (e >= 1) return; const m = s.p(u + 0.62, -0.52); c.globalAlpha = 1 - e; for (let j = -1; j <= 1; j++) { const a = s.way + j * 0.7, r = 0.2 + E.out(e) * 0.12; line(c, [[m[0] + Math.cos(a) * r, m[1] + Math.sin(a) * r], [m[0] + Math.cos(a) * (r + 0.1), m[1] + Math.sin(a) * (r + 0.1)]], "#ffb01e", 0.035, "#8a5a08", 0.01); } c.globalAlpha = 1; });
   }; }, at(s) { s.shove(0.09, 0); } },
 
   ...GRAND

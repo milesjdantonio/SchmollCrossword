@@ -113,8 +113,11 @@ export class Strand {
   path(lane: Lane, a = this.tail, b = this.head, step = (typeof lane === "number" ? 0 : lane.step) || 0.07): Pt[] {
     const from = Math.max(a, this.tail), to = Math.min(b, this.head), out: Pt[] = [];
     if (to - from < 0.01) return out;
-    const n = Math.max(1, Math.ceil((to - from) / (this.hurry || this.few < 1 ? step * 1.5 : step)));
-    for (let i = 0; i <= n; i++) out.push(this.on(lane, from + (to - from) * i / n));
+    // (its points stay where they are while it grows, the same in every square, or corners and spikes would shimmer)
+    const n = 2 * Math.ceil(0.5 / (this.hurry || this.few < 1 ? step * 1.5 : step));
+    out.push(this.on(lane, from));
+    for (let i = Math.floor((from + 0.5) * n + 0.02) + 1; i / n - 0.5 < to - 0.02 / n; i++) out.push(this.on(lane, i / n - 0.5));
+    out.push(this.on(lane, to));
     return out;
   }
   /** how long ago it passed u; below 0: not yet */
