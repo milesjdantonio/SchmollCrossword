@@ -29,6 +29,10 @@
   <a href="#credits-and-licenses">Credits</a>
 </p>
 
+<p align="center">
+  Follow the game on <a href="https://www.tiktok.com/@schmoll.crossword">TikTok</a> and <a href="https://www.instagram.com/schmollcrossword">Instagram</a>
+</p>
+
 ## Five Puzzles a Day
 
 <img src=".github/assets/daily.webp" width="100%" alt="The last two words of a daily puzzle are typed with a comet trail, then the solved board falls into a black hole and a rocket flies out">

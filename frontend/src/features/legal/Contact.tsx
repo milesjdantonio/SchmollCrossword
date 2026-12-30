@@ -1,6 +1,7 @@
 // The Contact page in Help & Legal: a form that needs no account or email, and every other way to get in touch.
 import { type FormEvent, useState } from "react";
 import { age } from "../../core/age";
+import { SOCIAL } from "./social";
 
 const REPO = "https://github.com/milesjdantonio/SchmollCrossword";
 const MAX = 2000;
@@ -60,6 +61,8 @@ export function Contact() {
         <a href={"mailto:" + U.CONTACT}>{U.CONTACT}</a>
         <button type="button" className="btn small" onClick={() => void copy()}>{copied ? "Copied" : "Copy"}</button>
       </p>
+      <h3>Follow the Game</h3>
+      <p className="ct-mail">{SOCIAL.map(([name, href]) => <a key={name} className="btn small" href={href} target="_blank" rel="noopener">{name}</a>)}</p>
       <h3>A Wrong Clue or Answer</h3>
       <p>Use Report a Problem under the puzzle, so we know which one it is.</p>
       <h3>Bugs and Ideas in Public</h3>

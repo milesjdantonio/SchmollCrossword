@@ -59,6 +59,7 @@ const RELEASES: Release[] = [
       "On phones, every difficulty and the sound button stay on the screen after you finish a daily",
       "In boss fights, nothing overlaps beside the board on small laptops, and the page always fits a phone's screen",
       "Neon Arcade has a cast of its own: little TV creatures, a claw machine full of letters and neon joysticks, on its island and on the Arcade board",
+      "The game is on TikTok and Instagram: the links are at the end of Home and on the Contact page",
     ],
   },
   {

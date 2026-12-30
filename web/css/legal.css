@@ -44,5 +44,5 @@
 .ct-mail { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
 /* the links at the end of Home */
-.home-legal { display: flex; justify-content: center; gap: 22px; margin: 26px 0 8px; font-size: .9rem; font-weight: 700; }
+.home-legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; margin: 26px 0 8px; font-size: .9rem; font-weight: 700; }
 .home-legal .link-btn { color: inherit; }

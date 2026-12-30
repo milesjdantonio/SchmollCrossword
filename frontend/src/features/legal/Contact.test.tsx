@@ -26,6 +26,12 @@ it("sends a message without needing an email address", async () => {
   expect(screen.getByRole("status").textContent).toBe("Message Sent. Thank you.");
 });
 
+it("links to the game's own accounts in a new tab", () => {
+  render(<Contact />);
+  expect(["TikTok", "Instagram"].map(n => { const a = screen.getByText(n); return [a.getAttribute("href"), a.getAttribute("target"), a.getAttribute("rel")]; })).toEqual([
+    ["https://www.tiktok.com/@schmoll.crossword", "_blank", "noopener"], ["https://www.instagram.com/schmollcrossword", "_blank", "noopener"]]);
+});
+
 it("keeps what was typed when the server says no", async () => {
   status = 429;
   render(<Contact />);
