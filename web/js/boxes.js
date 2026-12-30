@@ -299,9 +299,9 @@ const Boxes = (() => {
             prize.addEventListener("click", go);
             setTimeout(go, 500);
         }
-        // an acted trail performs on its little square, and again when pressed
-        if (item.act) {
-            const prize = reveal.querySelector(".bx-prize"), go = () => TrailActs.run(item.act, prize.querySelector(".ta-cell"), "A");
+        // a trail plays on the square in its picture, and again when pressed
+        if (item.kind === "trail") {
+            const prize = reveal.querySelector(".bx-prize"), go = () => Collection.showTrail(item, prize);
             prize.addEventListener("click", go);
             setTimeout(go, 500);
         }

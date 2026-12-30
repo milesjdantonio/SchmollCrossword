@@ -184,7 +184,7 @@ export function startCollection() {
     const HIGHLIGHTS = HIGHLIGHT_ROWS.map(([name, r, sel, word]) => ({ id: "highlight-" + slug(name), kind: "highlight", name, rarity: RARITY[r], sel, word }));
     // what's on the end of a picture's address: it changes when the pictures do, so a kept copy of the old one is never shown
     // (written by frontend/scripts/art-stamps.mjs)
-    const ART = { bd: "613b1c", hl: "c92b34", fx: "1fa45d" };
+    const ART = { bd: "613b1c", hl: "c92b34", fx: "01a3a2" };
     // a highlight with no motion of its own is painted as what it's named after (img/hl/v), and what's in the painting moves:
     // how it goes (cosmetics.css .hlfx-...), and the seconds one round takes
     const TRAVEL: Record<string, string> = {
@@ -362,6 +362,7 @@ export function startCollection() {
         // a light painted board: the word is lit, so it stands out of the picture
         else if (c && c.mat && !h) css += `html[data-finish] ${BOARD}{--sel:#ffd54a;--word:${mix(mix(c.cell, "#ffffff", 0.78), "#ffd54a", 0.16)}}`;
         if (styleEl.textContent !== css) styleEl.textContent = css;
+        if (typeof TrailStage !== "undefined") TrailStage.warm(ITEMS[equipped("trail")]);
         if (typeof WinStage !== "undefined") WinStage.warm(ITEMS[equipped("effect")]);      // (its pictures, ready before the win)
         liven();
         wear();
@@ -515,6 +516,7 @@ export function startCollection() {
     // a trail at a square: an acted one performs there (trail-acts.js), the rest puff out of it
     function trailAt(item, cell, letter) {
         if (!item || !cell) return;
+        if (typeof TrailStage !== "undefined" && TrailStage.play(item, cell, letter)) return;
         if (item.act) TrailActs.run(item.act, cell, letter); else (playTrail as any)(item, ...center(cell));
     }
     function center(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
@@ -578,53 +580,20 @@ export function startCollection() {
         if (l && l.fx) box.firstChild.className = "lfx lfx-" + l.fx;
         return box;
     }
-    // the shapes on an acted trail's badge
-    const SHAPE = {
-        rect: c => `<rect x="-5" y="-2.5" width="10" height="5" rx="1" fill="${c}"/>`,
-        pixel: c => `<rect x="-3.5" y="-3.5" width="7" height="7" fill="${c}"/>`,
-        star: c => `<path d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6Z" fill="${c}"/>`,
-        spark: c => `<path d="M-6 0 L6 0" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><circle cx="6" r="1.6" fill="#fff"/>`,
-        bubble: c => `<circle r="4.5" fill="none" stroke="${c}" stroke-width="1.6"/><circle cx="-1.6" cy="-1.6" r="1" fill="#fff"/>`,
-        petal: c => `<ellipse rx="3" ry="5.5" fill="${c}"/>`,
-        leaf: c => `<path d="M0 -6 Q5 0 0 6 Q-5 0 0 -6Z" fill="${c}"/><path d="M0 -5 V5" stroke="rgba(0,0,0,.3)" stroke-width="1"/>`,
-        flake: c => `<path d="M0 -6 V6 M-5.2 -3 L5.2 3 M-5.2 3 L5.2 -3" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`,
-        circle: c => `<circle r="3.4" fill="${c}"/>`,
-        acorn: c => `<ellipse cy="1.5" rx="3.6" ry="4.4" fill="${c}"/><path d="M-4.4 -1 Q0 -7 4.4 -1Z" fill="#6a4420"/>`,
-        heart: c => `<path d="M0 5 C-7 0 -5 -6 0 -2.5 C5 -6 7 0 0 5Z" fill="${c}"/>`,
-        note: c => `<path d="M1 -6 V3" stroke="${c}" stroke-width="1.8"/><ellipse cx="-1.2" cy="3.6" rx="2.6" ry="2" fill="${c}"/><path d="M1 -6 Q5 -5 4 -2" fill="none" stroke="${c}" stroke-width="1.6"/>`
-    };
-    // the particle drawn for one bit: its shape, or the icon it throws
-    function bitArt(b, color, i) {
-        if (b.shape !== "text") return (SHAPE[b.shape] || SHAPE.circle)(color);
-        const text = [].concat(b.text)[i % [].concat(b.text).length];
-        if (text === "♥") return SHAPE.heart(color);
-        if (/[♪♫♬]/.test(text)) return SHAPE.note(color);
-        return Glyph.has(text) ? Glyph.svg(text).replace("<svg ", '<svg x="-7.5" y="-7.5" width="15" height="15" ') : SHAPE.circle(color);
-    }
-    // a win effect or a typing trail: a picture of it going off (img/fx, one each), and for a trail the square it comes from
+    // a win effect or a typing trail: a picture of it going off (img/fx, one each)
     function burstPreview(x) {
-        const middle = x.kind === "trail" ? `<svg viewBox="0 0 62 62"><rect x="22" y="23.2" width="18" height="18" rx="3" fill="#0b0816" opacity=".35"/><rect x="22" y="22" width="18" height="18" rx="3" fill="#fffdf6"/><text x="31" y="35.5" text-anchor="middle" font-size="11" font-weight="800" fill="#2b2233">A</text></svg>` : "";
-        return U.el("span", { class: "cl-burst shot", "aria-hidden": "true", html: middle, style: { "background-image": `url("/img/fx/${x.id}.webp?${ART.fx}")` } });
+        return U.el("span", { class: "cl-burst shot" + (x.kind === "trail" ? " trailing" : ""), "aria-hidden": "true", style: { "background-image": `url("/img/fx/${x.id}.webp?${ART.fx}")` } });
     }
-    // an acted trail: a square with what comes out of it (press it, or point at it, to watch). The acts that throw
-    // no icon are drawn round the square instead
-    const shard = (x, y, turn) => `<path transform="translate(${x} ${y}) rotate(${turn})" d="M-6 -4 L6 -2 L-1 7Z" fill="#fffdf6"/>`;
-    const AROUND = {
-        ghost: `<g fill="none" stroke="#c8d8ff" font-size="20" font-weight="900" text-anchor="middle"><text x="7" y="-5" stroke-width="1.2" opacity=".9">A</text><text x="14" y="-13" stroke-width=".8" opacity=".45">A</text></g>`,
-        stamp: `<g fill="none" stroke-width="2"><rect x="-17" y="-17" width="34" height="34" rx="6" stroke="#ff5a9a"/><rect x="-23" y="-23" width="46" height="46" rx="8" stroke="#ffb81a" transform="rotate(13)"/><rect x="-26" y="-26" width="52" height="52" rx="9" stroke="#3aa0ff" opacity=".6" transform="rotate(-9)"/></g>`,
-        nudge: `<g fill="none" stroke="#7ae0ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-5 -21 L0 -26 L5 -21 M21 -5 L26 0 L21 5 M-5 21 L0 26 L5 21 M-21 -5 L-26 0 L-21 5"/></g>`,
-        shatter: shard(-19, -17, 20) + shard(19, -19, 115) + shard(-20, 18, 250) + shard(20, 19, -40)
-    };
-    function actPreview(x) {
-        if (AROUND[x.act]) {
-            const art = U.el("span", { class: "ta-around" });
-            art.innerHTML = `<svg viewBox="-31 -31 62 62">${AROUND[x.act]}</svg>`;
-            return U.el("span", { class: "cl-burst ta-view ta-mid", "aria-hidden": "true" }, art, U.el("span", { class: "ta-cell", text: "A" }));
-        }
-        const part = [].concat(x.burst)[0], text = [].concat(part.text || [])[0];
-        const badge = U.el("span", { class: "ta-badge" });
-        badge.innerHTML = `<svg viewBox="-8 -8 16 16">${bitArt(part, part.shape === "text" ? "#ffffff" : part.colors[0], 0)}</svg>`;
-        return U.el("span", { class: "cl-burst ta-view" + (text ? " ta-icon" : ""), "aria-hidden": "true" }, U.el("span", { class: "ta-cell", text: "A" }), badge);
+    // a trail plays at the square painted in its picture; the picture is only that square meanwhile
+    function showTrail(x, host) {
+        const shot: any = host && host.querySelector(".cl-burst"), r = shot && shot.getBoundingClientRect();
+        if (!r || !r.width) return;
+        const px = r.left + r.width / 2, py = r.top + r.height * 0.72;
+        if (typeof TrailStage === "undefined" || !TrailStage.show(x, px, py, r.width * 0.36)) { (playTrail as any)(x, px, py); return; }
+        if (U.motion() === "still") return;
+        shot.classList.add("playing");
+        clearTimeout(shot.back);
+        shot.back = setTimeout(() => shot.classList.remove("playing"), 1300);
     }
     // the highlights that draw over a square need real squares to draw on
     const DRAWN = ["rainbow", "aurora", "pulse", "fire", "breathe", "stripes", "disco", "twinkle", "lava", "sweep", "holo", "beat", "sunset", "ants", "brackets", "sonar", "chevrons", "scan", "fizz", "tide", "radar", "comet", "target", "zapline", "fall", "leaf", "rise", "cross", "film"];
@@ -658,7 +627,6 @@ export function startCollection() {
         }
         if (x.kind === "letters") return lettersPreview(x);
         if (x.show) return U.el("span", { class: "cl-burst bs", "aria-hidden": "true" }, BoardShows.mini(x.show));
-        if (x.act) return actPreview(x);
         if (x.kind === "effect" || x.kind === "trail") return burstPreview(x);
         if (x.kind === "highlight" && DRAWN.includes(x.fx)) return drawnPreview(x);
         if (x.kind === "highlight") return U.el("span", { class: "cl-board" + (x.fx ? " hlfx-" + x.fx : ""), html: highlightPreview(x) });
@@ -754,14 +722,13 @@ export function startCollection() {
                 picture = U.el("button", { type: "button", class: "cl-play", title: "See it", "aria-label": `See ${x.name}` }, picture);
                 picture.addEventListener("click", () => {
                     const [cx, cy] = center(picture);
-                    if (x.act) TrailActs.run(x.act, picture.querySelector(".ta-cell"), "A");
+                    if (kind === "trail") showTrail(x, picture);
                     else if (kind === "effect") { if (typeof WinStage === "undefined" || !WinStage.play(x)) playEffect(x, cx, cy); }
-                    else for (let i = 0; i < 3; i++) setTimeout(() => playTrail(x, cx, cy), i * 120);
                     if (x.show) BoardShows.run(picture.querySelector(".bs-mini"), x.show);
                 });
                 // a show rehearses on its little board when pointed at
                 if (x.show) picture.addEventListener("pointerenter", () => BoardShows.run(picture.querySelector(".bs-mini"), x.show));
-                if (x.act) picture.addEventListener("pointerenter", () => TrailActs.run(x.act, picture.querySelector(".ta-cell"), "A"));
+                if (kind === "trail") picture.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") showTrail(x, picture); });
             }
             // an icon or a banner shows off when its picture is pressed, and watches the pointer
             if (x.id && (kind === "icon" || kind === "banner")) {
@@ -786,5 +753,5 @@ export function startCollection() {
     // the campaign (and which secret worlds and Unlock All it knows of) loads after this: dress again once it has
     if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("DOMContentLoaded", apply);
     return { ICONS, BANNERS, look, COLOURS, LETTERS, EFFECTS, TRAILS, HIGHLIGHTS, HERO, ITEMS, KIND, FAMILIES, RARITIES, RARITY_NAME, RARITY_COLOR, owns, give, equip, equipped, setInk, apply, open, store, save, unowned,
-        colourPreview, lettersPreview, preview, see, rehearse, liveLayer, boardLayer, trailAt, winAt, nameOf, playEffect, playTrail, PRICE, followLights: follow, sharpen, everything: EVERYTHING };
+        colourPreview, lettersPreview, preview, see, rehearse, liveLayer, boardLayer, trailAt, winAt, nameOf, playEffect, playTrail, showTrail, PRICE, followLights: follow, sharpen, everything: EVERYTHING };
 }

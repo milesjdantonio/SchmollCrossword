@@ -20,6 +20,7 @@ import * as score from "./game/score";
 import { iconActs } from "./rewards/icon-acts";
 import { iconModels, press } from "./rewards/press";
 import { winStage } from "./rewards/win-stage";
+import { trailStage } from "./rewards/trail-stage";
 import { quests, startQuests } from "./game/quests";
 import { changelog, startChangelog } from "./features/changelog/changelog";
 import { credits, startCredits } from "./features/credits/Credits";
@@ -33,7 +34,7 @@ import { startVisits } from "./features/visits";
 import { startPuppets } from "./effects/puppets";
 
 Object.assign(window, { Archive: archive, StatsPage: statsPage, LeaderboardPage: leaderboardPage, Maker: maker, Friends: friends, Account: account, Legal: legal, Quests: quests, Changelog: changelog, Credits: credits, Leaderboard: leaderboard, HowTo: howto, Hero: hero,
-  IconActs: iconActs, IconModels: iconModels, Press: press, WinStage: winStage, Ultimates, Lairs, BossLooks, Companions, CoverArt, Cosmetics, AtlasMap, AtlasView });
+  IconActs: iconActs, IconModels: iconModels, Press: press, WinStage: winStage, TrailStage: trailStage, Ultimates, Lairs, BossLooks, Companions, CoverArt, Cosmetics, AtlasMap, AtlasView });
 // the world backgrounds, under the names the world scripts use
 Object.assign(window, scenes);
 // the old scripts call these by name

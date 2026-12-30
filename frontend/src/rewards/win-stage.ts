@@ -4,8 +4,7 @@
 //   winStage.left()              how much longer it runs (ms)
 // Positions are in halves of the board: 0, 0 is its middle, -1 and 1 are its edges. Sizes and speeds are for a board
 // 420 px wide, and grow with it. All of it is drawn on the effects canvas, so FX.clear() ends a scene.
-import { compile, type Part } from "./icon-acts";
-import { MODELS } from "./models";
+import { drawn, load, picture } from "./pictures";
 import { SCENES } from "./win-scenes";
 
 type Pt = [number, number];
@@ -19,7 +18,6 @@ export interface Burst {
 export interface Key { t: number; x?: number; y?: number; s?: number; r?: number; a?: number; sx?: number; sy?: number; ease?: "in" | "out" | "back" | "line" }
 export interface Cell { el: HTMLElement; x: number; y: number; w: number; row: number; col: number; dx: number; dy: number; d: number; i: number }
 interface Layer { t0: number; dur: number; draw(c: CanvasRenderingContext2D, k: number, t: number): void; back: boolean }
-type Picture = ImageBitmap | HTMLImageElement | HTMLCanvasElement;
 
 const TAU = Math.PI * 2;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -27,36 +25,6 @@ const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const EASE = { in: (k: number) => k * k * k, out: (k: number) => 1 - (1 - k) ** 3, line: (k: number) => k, back: (k: number) => 1 + 2.70158 * (k - 1) ** 3 + 1.70158 * (k - 1) ** 2, both: (k: number) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2) };
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
-// ---- pictures: the painted ones (img/fx/stage), and the game's icons drawn large ----
-const PAINTED = new Set(["galaxy", "nova", "sun", "heart", "diamond", "crown", "moon", "quill", "dragon", "coin", "trophy"]);
-const pictures = new Map<string, Picture | null>();
-function source(name: string): string | null {
-  if (PAINTED.has(name)) return `/img/fx/stage/${name}.webp`;
-  const art = (MODELS[name] ?? Glyph.shapes(name)) as Part[] | undefined;
-  if (!art) return null;
-  const { svg } = compile(name, art.map((_, i) => i), art, 0);
-  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" '));
-}
-function load(name: string): void {
-  if (pictures.has(name)) return;
-  pictures.set(name, null);
-  const src = source(name);
-  if (!src) return;
-  const img = new Image();
-  img.src = src;
-  img.decode().then(() => { pictures.set(name, img); }, () => { pictures.delete(name); });
-}
-const made = new Map<string, HTMLCanvasElement>();
-function drawn(key: string, size: number, paint: (c: CanvasRenderingContext2D, n: number) => void): HTMLCanvasElement {
-  let cv = made.get(key);
-  if (!cv) {
-    cv = document.createElement("canvas");
-    cv.width = cv.height = size;
-    paint(cv.getContext("2d", { willReadFrequently: true })!, size);
-    made.set(key, cv);
-  }
-  return cv;
-}
 const raysOf = (color: string, n: number) => drawn(`rays${color}${n}`, 384, (c, z) => {
   c.translate(z / 2, z / 2);
   c.fillStyle = "#fff";
@@ -188,7 +156,7 @@ export class Stage {
   }
   /** one picture, once */
   stamp(c: CanvasRenderingContext2D, name: string, x: number, y: number, size: number, turn = 0, alpha = 1, sx = 1, sy = 1, shade = 0): void {
-    const img = pictures.get(name);
+    const img = picture(name);
     if (!img || alpha <= 0.01 || size <= 0) return;
     const r = size * this.half, px = this.x + x * this.half, py = this.y + y * this.half;
     if (shade) { c.globalAlpha = alpha * shade; c.drawImage(FX.art.halo("#0a0614"), px - r * 0.8, py - r * 0.62, r * 1.6, r * 1.6); }
@@ -315,7 +283,7 @@ export const winStage = {
   play(item: { name: string }, board?: Element): boolean {
     const scene = SCENES[item.name];
     if (!scene || U.motion() === "still") return false;
-    scene.needs?.forEach(load);
+    scene.needs?.forEach(n => load(n));
     winStage.stop();                                  // (one at a time)
     listen();
     const s = new Stage(board);
@@ -326,7 +294,7 @@ export const winStage = {
     FX.add({ show: true, update: () => s.t < s.end, draw: (c: CanvasRenderingContext2D) => s.render(c, false) });
     return true;
   },
-  warm(item: { name: string } | null | undefined): void { if (item) SCENES[item.name]?.needs?.forEach(load); },
+  warm(item: { name: string } | null | undefined): void { if (item) SCENES[item.name]?.needs?.forEach(n => load(n)); },
   left: (): number => (playing ? Math.max(0, playing.end - playing.t) * 1000 : 0),
   stop(): void { if (playing) playing.end = 0; playing = null; }
 };

@@ -27,7 +27,7 @@ export interface CollectionApi {
   colourPreview(item: object): string;
   lettersPreview(item: null): HTMLElement;
   playEffect(item: Item, x: number, y: number): void;
-  playTrail(item: Item, x: number, y: number): void;
+  showTrail(item: Item, host: Element): void;
 }
 
 /** The other scripts a look's picture calls on. */
@@ -35,7 +35,6 @@ interface Page {
   Campaign?: { coins: number; spendCoins(price: number): boolean };
   BossLooks?: { hidden(world: string): boolean };
   Cosmetics: { burst(node: Element | null): void; follow(host: Element): void };
-  TrailActs: { run(act: string, cell: Element | null, letter: string): void };
   BoardShows: { run(board: Element | null, show: string): void };
 }
 const page = () => globalThis as unknown as Page;
@@ -66,18 +65,16 @@ function pictureOf(api: CollectionApi, x: Item, kind: string): HTMLElement | nul
   const picture = api.preview(x);
   if (kind === "effect" || kind === "trail") {
     const button = U.el("button", { type: "button", class: "cl-play", title: "See it", "aria-label": `See ${x.name}` }, picture);
-    const act = () => page().TrailActs.run(x.act!, button.querySelector(".ta-cell"), "A");
     const rehearse = () => page().BoardShows.run(button.querySelector(".bs-mini"), x.show!);
     button.addEventListener("click", () => {
       const [cx, cy] = middle(button);
-      if (x.act) act();
-      else if (kind === "effect") api.playEffect(x, cx, cy);
-      else for (let i = 0; i < 3; i++) setTimeout(() => api.playTrail(x, cx, cy), i * 120);
+      if (kind === "trail") api.showTrail(x, button);
+      else api.playEffect(x, cx, cy);
       if (x.show) rehearse();
     });
     // a show rehearses on its little board when pointed at
     if (x.show) button.addEventListener("pointerenter", rehearse);
-    if (x.act) button.addEventListener("pointerenter", act);
+    if (kind === "trail") button.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") api.showTrail(x, button); });
     return button;
   }
   // an icon or a banner shows off when its picture is pressed, and watches the pointer

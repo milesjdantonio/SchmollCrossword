@@ -25,7 +25,7 @@ describe("win effects", () => {
     expect(Object.keys(SCENES).length).toBe(62);
   });
   it("has every picture its scenes use", () => {
-    const painted = JSON.parse(/const PAINTED = new Set\((\[[^\]]*\])\)/.exec(read("rewards/win-stage.ts"))![1]!) as string[];
+    const painted = JSON.parse(/const PAINTED = new Set\((\[[^\]]*\])\)/.exec(read("rewards/pictures.ts"))![1]!) as string[];
     for (const n of painted) expect(existsSync(resolve(__dirname, `../../../web/img/fx/stage/${n}.webp`)), n).toBe(true);
     const glyphs = read("art/glyphs.ts");
     for (const [name, s] of Object.entries(SCENES)) for (const n of s.needs ?? []) expect(painted.includes(n) || n in MODELS || new RegExp(`\\b${n}: `).test(glyphs), `${name}: ${n}`).toBe(true);
