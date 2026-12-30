@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.schmollcrossword.com"><img src=".github/assets/banner.svg" width="100%" alt="Schmoll Crossword: daily crosswords, floating islands and boss fights"></a>
+  <a href="https://www.schmollcrossword.com"><img src=".github/assets/banner.svg" width="100%" alt="Schmoll Crossword: Daily Crosswords, A Campaign and Boss Fights"></a>
 </p>
 
 <p align="center">
