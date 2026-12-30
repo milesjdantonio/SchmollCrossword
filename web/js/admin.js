@@ -66,13 +66,13 @@
   async function load() {
     const status = await api("/api/admin/status");
     showPanel(true);
-    drawStatus(status);
+    // the address the limits count this device as: it must differ on another network
+    const me = await api("/api/admin/client").catch(() => null);
+    drawStatus(status, me?.person);
     await loadReports();
     await loadMessages();
     await loadHistory();
-    // the address the limits count this computer as: it must differ on another network
-    const me = await api("/api/admin/client").catch(() => null);
-    $("updated").textContent = "Updated " + new Date().toLocaleTimeString() + (me?.person ? " · You are " + me.person : "");
+    $("updated").textContent = "Updated " + new Date().toLocaleTimeString();
   }
 
   // ---- status ----
@@ -91,10 +91,11 @@
     return Math.round(mins / 60) + " h ago";
   }
 
-  function drawStatus(s) {
+  function drawStatus(s, person) {
     const d = s.dailies || {}, c = s.claudeSinceStart || {}, sv = s.server || {}, t = s.traffic || {};
     const tiles = $("tiles");
     tiles.replaceChildren(
+      tile("Your Address", person || "Not Found", "Should change on another network", !person),
       tile("Dailies Ready", d.daysInStock + (d.daysInStock === 1 ? " day" : " days"),
         d.makeAheadDays > 0 ? "Keeping " + d.makeAheadDays + " ahead" : "Making ahead is off", d.daysInStock < 2),
       tile("Last Run", ago(d.lastRun), d.lastRun ? d.lastMade + " made, " + d.lastFailed + " failed" : "", d.lastFailed > 0),
