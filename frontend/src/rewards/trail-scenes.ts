@@ -44,12 +44,12 @@ export const SCENES: Record<string, SceneOf> = {
     const blot = (n: number) => { const p = Array.from({ length: n }, (_, i) => ({ a: i / n * TAU, r: i % 2 ? rand(0.95, 1.5) : rand(0.6, 0.75) })); return (c: C, x: number, y: number, r: number) => { c.beginPath(); p.forEach((q, i) => { const m = p[(i + 1) % n]!, x1 = x + Math.cos(q.a) * q.r * r, y1 = y + Math.sin(q.a) * q.r * r, x2 = x + Math.cos(m.a) * m.r * r, y2 = y + Math.sin(m.a) * m.r * r; if (!i) c.moveTo((x1 + x2) / 2, (y1 + y2) / 2); else c.quadraticCurveTo(x1, y1, (x1 + x2) / 2, (y1 + y2) / 2); }); const q = p[0]!, m = p[1]!; c.quadraticCurveTo(x + Math.cos(q.a) * q.r * r, y + Math.sin(q.a) * q.r * r, x + (Math.cos(q.a) * q.r + Math.cos(m.a) * m.r) * r / 2, y + (Math.sin(q.a) * q.r + Math.sin(m.a) * m.r) * r / 2); c.closePath(); c.fill(); }; };
     const big = blot(12), small = blot(12), b = t.back;
     t.put(0, 0.85, (c, k, now) => {
-      c.globalAlpha = Math.min(1, (1 - k) * 2.6); c.fillStyle = "#2c2c8c";
-      big(c, b * 0.44, -0.46, 0.21 * E.back(clamp(now / 0.13))); small(c, -b * 0.4, 0.38, 0.12 * E.back(seg(now, 0.06, 0.19)));
+      c.globalAlpha = Math.min(1, (1 - k) * 2.6); c.fillStyle = "#3d3dcc"; c.strokeStyle = "#8080f2"; c.lineWidth = 0.022;      // (a lighter rim, for dark boards)
+      big(c, b * 0.44, -0.46, 0.21 * E.back(clamp(now / 0.13))); c.stroke(); small(c, -b * 0.4, 0.38, 0.12 * E.back(seg(now, 0.06, 0.19))); c.stroke();
       for (const [x, len, w] of [[b * 0.5, 0.66, 0.05], [b * 0.37, 0.4, 0.038], [b * 0.6, 0.3, 0.03]] as const) { const e = E.both(seg(now, 0.08, 0.6)) * len; c.beginPath(); c.roundRect(x - w / 2, -0.44, w, e, w / 2); c.fill(); c.beginPath(); c.arc(x, -0.44 + e, w * 0.95, 0, 7); c.fill(); }
-      c.fillStyle = "#8a8ae8"; c.beginPath(); c.ellipse(b * 0.44 - 0.07, -0.53, 0.05 * Math.min(1, now / 0.13), 0.026, -0.6, 0, 7); c.fill();
+      c.fillStyle = "#b4b4ff"; c.beginPath(); c.ellipse(b * 0.44 - 0.07, -0.53, 0.05 * Math.min(1, now / 0.13), 0.026, -0.6, 0, 7); c.fill();
     });
-    t.cue(0, () => t.bits({ shape: "circle", colors: ["#2c2c8c", "#4a4ab8"], n: 7, speed: [1.2, 3], gravity: 7, size: [0.02, 0.045], life: [0.3, 0.55] }, [b * 0.44, -0.46]));
+    t.cue(0, () => t.bits({ shape: "circle", colors: ["#3d3dcc", "#6464e0"], n: 7, speed: [1.2, 3], gravity: 7, size: [0.02, 0.045], life: [0.3, 0.55] }, [b * 0.44, -0.46]));
   } },
   "Gold Dust": { play(t) {
     const b = t.back, flakes = Array.from({ length: Math.round(16 * t.few) + 4 }, (_, i) => ({ t: i * 0.016, x: rand(-0.12, 0.12), y: rand(-0.1, 0.1), r: rand(0.035, 0.07), v: rand(6, 14), tone: pick(["#ffce2e", "#f0a010", "#ffe27a"], i), fall: rand(0.5, 1.3) }));
