@@ -79,7 +79,8 @@ describe("painted boards", () => {
     expect(source).toMatch(/framed = h => FRAMED\.includes\(h\.rarity\) && !\["Rising Tide", "Tsunami"\]\.includes\(h\.name\)/);
   });
   it("gives repainted pictures a new address, so nobody sees an old one under new movement (node scripts/art-stamps.mjs)", async () => {
-    const { FILES, line } = await import("../../scripts/art-stamps.mjs");
+    const { FILES, CSS, line, stamps } = await import("../../scripts/art-stamps.mjs");
+    expect(readFileSync(resolve(web, "..", CSS), "utf8")).toContain(`trail-square.webp?${stamps().fx}"`);
     for (const f of FILES) expect(readFileSync(resolve(web, "..", f), "utf8"), f).toContain(line());
   });
   it("plays Tsunami as one film of sixty-four pictures, at one pace in both files", () => {

@@ -303,7 +303,10 @@ const Boxes = (() => {
         if (item.kind === "trail") {
             const prize = reveal.querySelector(".bx-prize"), go = () => Collection.showTrail(item, prize);
             prize.addEventListener("click", go);
-            setTimeout(go, 500);
+            // (measured once it has stopped growing)
+            let wide = 0;
+            const ready = () => { const w = prize.getBoundingClientRect().width; if (Math.abs(w - wide) < 0.5) { if (w) go(); } else { wide = w; setTimeout(ready, 90); } };
+            setTimeout(ready, 400);
         }
         // coins pour down for a coin prize, more of them the bigger it is
         if (item.kind === "coins" && typeof FX !== "undefined") for (let w = 0; w < 4; w++)

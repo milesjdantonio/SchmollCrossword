@@ -54,7 +54,7 @@ describe("typing trails", () => {
     }
     const used = [...(read("rewards/trail-scenes.ts") + read("rewards/trail-grand.ts")).matchAll(/s\.pic\(c, "([^"]+)"/g)].map(m => m[1]!), asked = Object.values(SCENES).flatMap(s => s.needs ?? []);
     for (const n of used) expect(asked, n).toContain(n);
-    for (const n of painted) expect(existsSync(resolve(__dirname, `../../../web/img/fx/stage/${n}.webp`)), n).toBe(true);
+    for (const n of painted) for (const dir of ["", "s/"]) expect(existsSync(resolve(__dirname, `../../../web/img/fx/stage/${dir}${n}.webp`)), dir + n).toBe(true);
   });
   /** types a word of `n` letters, one every `pace` seconds, and draws every frame until the trail has gone */
   const run = (s: import("../rewards/trail-stage").Strand, at: number[], pace: number, ctx: CanvasRenderingContext2D) => {
@@ -111,6 +111,11 @@ describe("typing trails", () => {
       expect(added.length).toBe(2);
       frames(60); expect(added.length).toBe(1);                        // (the first has drawn back)
       frames(200); expect(added.length).toBe(0);
+    });
+    it("goes on after a letter is put right", () => {
+      const cell = make(); added.length = 0;
+      for (const [c, l] of [[0, "A"], [1, "B"], [2, "X"], [2, "C"], [3, "D"]] as const) { trailStage.play(item, cell(c, 0), l); frames(10); }
+      expect(added.length).toBe(1);
     });
     it("doesn't cross a black square, or go backwards", () => {
       const cell = make(); added.length = 0;

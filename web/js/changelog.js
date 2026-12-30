@@ -24,7 +24,7 @@ const Changelog = (() => {
             "Pressing rewards runs more smoothly on phones",
             "Every plain board color is now painted as what it's named after, from Denim and Cocoa to Midnight and Eclipse, and moves the way that thing would: fruit falls, wheat sways, clouds drift, gears turn, gems catch the light",
             "Every plain highlight is painted too: lemon slices, clouds, cut gems, honeycomb, lightning",
-            "All 62 typing trails now run along the whole word: vines wind from letter to letter, rockets braid their smoke, and a rainbow weaves through, then it all draws back when you stop",
+            "All 62 typing trails now run from letter to letter as you type: vines wind round the word, rockets braid their smoke, and a rainbow weaves through, then it all draws back when you stop",
             "Board colors in the Collection move while you look through them, and boards no longer freeze when Auto lowers the detail, and Auto tries higher detail again after a day",
             "The square and word you're on stand out clearly on every board, and Deep Nebula and Pinwheel are redrawn",
             "Rewards stay sharp while they move, when pointed at, pressed or shown full screen, and sparks get their sharpness back after a slow moment",

@@ -8,8 +8,8 @@ export type Picture = ImageBitmap | HTMLImageElement | HTMLCanvasElement;
 const PAINTED = new Set(["galaxy", "nova", "sun", "heart", "diamond", "crown", "moon", "quill", "dragon", "coin", "trophy"]);
 const pictures = new Map<string, Picture | null>();
 
-function source(name: string): string | null {
-  if (PAINTED.has(name)) return `/img/fx/stage/${name}.webp`;
+function source(name: string, small: boolean): string | null {
+  if (PAINTED.has(name)) return `/img/fx/stage/${small ? "s/" : ""}${name}.webp`;      // (unpacking the large one to shrink it takes a tenth of a second)
   const icon = name.replace(/^icon:/, "");                    // ("icon:moon" is the drawn one, where there's a painted one too)
   const art = (MODELS[icon] ?? Glyph.shapes(icon)) as Part[] | undefined;
   if (!art) return null;
@@ -22,7 +22,7 @@ export function load(name: string, small = false): void {
   const key = small ? "s:" + name : name;
   if (pictures.has(key)) return;
   pictures.set(key, null);
-  const src = source(name);
+  const src = source(name, small);
   if (!src) return;
   const img = new Image();
   img.src = src;

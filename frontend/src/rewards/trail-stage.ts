@@ -210,6 +210,8 @@ export const trailStage = {
     if (!scene) return false;
     if (U.motion() === "still") return true;
     const [col, row] = place(cell), was = now;
+    // the same square again, a letter put right: the trail waits there
+    if (was && was.name === item.name && was.cell === cell && !was.strand.ending) { was.strand.grow(was.strand.last, letter, cell); return true; }
     // further along the same row or column, over squares filled in earlier: the same trail goes on
     if (was && was.name === item.name && was.cell !== cell && !was.strand.ending && was.cell.parentElement === cell.parentElement) {
       const dx = col - was.col, dy = row - was.row, across = !dy && dx > 0, down = !dx && dy > 0;
