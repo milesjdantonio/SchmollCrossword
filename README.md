@@ -1,82 +1,159 @@
-# Schmoll Crossword
+<p align="center">
+  <a href="https://www.schmollcrossword.com"><img src=".github/assets/banner.svg" width="100%" alt="Schmoll Crossword: daily crosswords, floating islands and boss fights"></a>
+</p>
 
-A free crossword game for the browser: small daily puzzles and a campaign through floating island worlds with boss fights. The puzzles are made by the game itself, and it stays free, with no ads and no account needed.
+<p align="center">
+  <b>A crossword game with a whole world behind it.</b><br>
+  Solve five new puzzles a day, then sail between fifteen islands and race their bosses to the last word.<br>
+  It runs in your browser and it's free, with no ads and no account needed.
+</p>
 
-**Play it: [schmollcrossword.com](https://www.schmollcrossword.com)** · **Official release: January 5, 2027** (you can already play it)
+<p align="center">
+  <a href="https://www.schmollcrossword.com"><img src=".github/assets/play-button.svg" height="64" alt="Play Free at schmollcrossword.com"></a>
+</p>
 
-Inspired by daily mini crosswords such as the NYT Mini. Not affiliated with The New York Times.
+<p align="center">
+  <a href="https://github.com/milesjdantonio/SchmollCrossword/actions/workflows/test.yml"><img src="https://github.com/milesjdantonio/SchmollCrossword/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests"></a>
+  <img src="https://img.shields.io/badge/version-0.9.6-ffb02e" alt="Version 0.9.6">
+  <img src="https://img.shields.io/badge/official%20release-January%205%2C%202027-7a2580" alt="Official release: January 5, 2027">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-all%20rights%20reserved-34155f" alt="License: all rights reserved"></a>
+</p>
 
-## What's in it
+<p align="center">
+  <a href="#five-puzzles-a-day">Daily</a> ·
+  <a href="#fifteen-islands">Campaign</a> ·
+  <a href="#a-boss-on-every-island">Bosses</a> ·
+  <a href="#more-than-500-rewards">Rewards</a> ·
+  <a href="#how-a-puzzle-is-made">How It Works</a> ·
+  <a href="#run-it-yourself">Run It</a> ·
+  <a href="#credits-and-licenses">Credits</a>
+</p>
 
-**Daily.** Five puzzles a day, the same for everyone, new at each player's midnight: Easy, Medium and Hard 5×5 grids,
-a bigger Challenge grid (6×6 up to 9×9), and the Daily Boss. Scores count toward a streak, a world leaderboard and a leaderboard of just you and the friends you add.
-Every earlier day's dailies stay in the **Daily Archive**, a calendar of past puzzles to replay for practice.
-The **Puzzle of the Week** is a big 11×11 grid, new every Sunday, with a leaderboard of its own, and you can send
-any daily to a friend as a challenge: they play the same puzzle and see both results side by side.
-The **Builder** lets you draw a grid, write your own answers and clues, and share it with a link.
+## Five Puzzles a Day
 
-**Campaign.** Fifteen worlds, each a floating island with five levels, from the Notebook to Deep Space, plus five
-harder secret worlds hidden along the way. The Atlas shows every island at once on a twilight sea, and the
-Everbook holds the shop, your skills, your hero and the story so far. Every level teaches a crossword skill (fill-in-the-blanks, wordplay,
-misdirection, long answers...), and every world ends in a boss: a race against a rival solving its own board, with
-moves to dodge and counter, your own abilities, items from the shop, and a story about a torn book of every word.
-Make a hero, meet each world's companion, and watch your hero travel from world to world.
+<img src=".github/assets/daily.webp" width="100%" alt="The last two words of a daily puzzle are typed with a comet trail, then the solved board falls into a black hole and a rocket flies out">
 
-**Worlds.** Every campaign world is also a look for the whole game, with a light and a dark mode, its own animated
-scene, sounds, mascot and win animation, plus a plain Classic look.
+Easy, Medium, Hard, a bigger Challenge and a Boss. Everyone gets the same five, and new ones arrive at your own midnight.
 
-**Rewards.** Daily and weekly quests, boxes, and a Collection of player icons, banners, board colors, fonts,
-highlights, win effects and typing trails, all earned by playing. Nothing is for sale.
+- **Keep a streak.** Streak freezes save it when you miss a day.
+- **Climb the leaderboard,** or keep one with just your friends.
+- **Send a challenge.** A friend plays the same puzzle, then you both see the results side by side.
+- **Take your time.** The Puzzle of the Week is a big 11×11, and the Archive keeps every past daily.
+- **Make your own.** Draw a grid in the Builder, write the clues and share it with a link.
 
-**Yours.** Progress, scores, streaks, stats, achievements and settings are saved in your browser. No account is
-needed. Signing in with Google is optional and carries your progress to your other devices (off unless the host sets it
-up: see [SUPABASE.md](SUPABASE.md)). There are no cookies or trackers; visits are counted only as daily totals.
+## Fifteen Islands
 
-## Versions
+<img src=".github/assets/islands.webp" width="100%" alt="The fifteen islands: Notebook, Garden, Acorn Woods, Candy Hills, Coral Reef, Snow Day, Rainy City, Sky Kingdom, Desert Caravan, Big Top Carnival, Neon Arcade, Haunted Library, Robot Factory, Volcano Island and Deep Space">
 
-| Version | Name | Date | What's new |
-|---|---|---|---|
-| v0.9.6 | Rewards Remade | December 27, 2026 | Every painted reward redone, each with its own press and a full-screen preview |
-| v0.9.5 | Bug Fix | December 27, 2026 | Saving never reloads the page, and nothing is counted twice |
-| v0.9.4 | Bug Fix | December 26, 2026 | Settings and your world follow your account, a slider and a preview for every kind of sound, easier streak freezes |
-| v0.9.3 | Saved & Synced | December 26, 2026 | Cloud saves start for everyone signed in, a saving icon, Save Now, erasing local or cloud data |
-| v0.9.2 | Play Anywhere | December 26, 2026 | Cloud saves, streak freezes, installing the game, a daily reminder, Reduce Flashing on the start screen, a Contact page |
-| v0.9.1 | Bug Fix | December 26, 2026 | Longer hero names, whole boss pictures, sounds that start on time |
-| v0.9.0 | Performance & Ability Rework | December 26, 2026 | Up to 120 frames a second, 80 new boss moves, new ultimates, Performance settings |
+The Everbook held every word there is, until it was torn into fifteen pages. Make a hero, meet a companion on each island and win the pages back.
 
-The full list is in the game: Settings > Help & Legal > Changelog.
+Every level teaches a real crossword skill, from plain definitions to wordplay and misdirection. Every island is also a look for the whole game, with its own animated scene, sounds and win, in light and dark. A few more worlds are hidden, and finding them is up to you.
 
-## How the puzzles are made
+## A Boss on Every Island
 
-1. **Words.** The answers come from a list of everyday words, sorted into difficulty tiers, with offensive and
-   crossword-only words left out. Easier puzzles draw from the easier tiers.
-2. **Grid.** A backtracking solver fills the grid, always picking the slot with the fewest words that fit, looking
-   patterns up in a letter tree. It never repeats an answer or uses two forms of one word, and it steers away from
-   recent answers. The same seed always gives the same grid, which is how a daily is the same for everyone.
-3. **Clues.** Claude, an AI model by Anthropic, writes a clue for each answer at the puzzle's difficulty, and a second
-   pass reviews them. Only the answer words are sent. Each daily is written once and saved, so everyone gets the same
-   clues.
+<img src=".github/assets/boss-fight.webp" width="100%" alt="A race against the Magma Wyrm: small dragons fly across the crossword breathing fire while the player types">
 
-The campaign's puzzles and the first weeks of dailies ship with the game, so most of it runs without any API calls.
+You and the boss each have a crossword, and the first to finish wins. It will burn your letters, freeze your squares and hide your clues. Finish a word to block a move, click its weak spot to turn it back, or answer with abilities of your own.
 
-## Running it
+## More Than 500 Rewards
 
-You need **Java 17 or newer** and **Maven**.
+<img src=".github/assets/rewards.webp" width="100%" alt="Three decorated boards side by side: falling leaves with a vine trail, a rainstorm with a lightning trail, and glowing lava with a phoenix feather trail">
 
-```bash
-mvn spring-boot:run        # then open http://localhost:8080
-mvn test                   # the test suite (the paid Claude checks only run with -Dlive=true)
-node --test "src/test/js/**/*.test.mjs"   # the browser game's scoring and achievement tests (Node 20+)
+Boards that move, highlights, fonts, typing trails, win effects, icons and banners. You earn all of them by playing, and nothing costs real money.
+
+## Made for Phones Too
+
+<img src=".github/assets/phones.webp" width="100%" alt="Four phone screens: a daily puzzle in space, the map of the islands, the Garden island and a boss fight in the snow">
+
+Play in the browser or add it to your home screen. Signing in with Google is optional and carries your progress between devices. There are no trackers, and visits are only counted as daily totals.
+
+## How a Puzzle Is Made
+
+The game builds its own puzzles. The same date always gives the same grid, which is how everyone gets the same daily.
+
+```mermaid
+flowchart LR
+    A["<b>Words</b><br>38,000 answers,<br>sorted by difficulty"] --> B["<b>Shape</b><br>black squares,<br>picked by the date"]
+    B --> C["<b>Fill</b><br>a backtracking solver,<br>hardest slot first"]
+    C --> D["<b>Clues</b><br>one for each answer,<br>at the right difficulty"]
+    D --> E["<b>Review</b><br>a second pass<br>rewrites weak clues"]
+    E --> F["<b>Saved</b><br>once, so everyone<br>gets the same one"]
 ```
 
-New puzzles (dailies past the shipped ones) need an Anthropic API key. The server reads it from the
-`ANTHROPIC_API_KEY` environment variable, or from `~/.schmoll-crossword/anthropic-api-key.txt`. Keep the key out of
-the repository. Everything that ships with the game works without one.
+- **The solver** always fills the slot with the fewest words left that fit, and looks patterns up in a letter tree. It never repeats an answer or uses two forms of one word, and it steers away from recent answers.
+- **The clues** are written with help from Claude, an AI model by Anthropic. When the server asks it for clues, it sends only the answer words, never anything about a player.
+- **More than 5,000 puzzles come with the game,** including the whole campaign and every daily through June 20, 2027. Those need no AI calls at all.
 
-## Hosting
+## Under the Hood
 
-The `Dockerfile` builds and runs the server on any host that runs Docker images. Give it a persistent disk at `/data`
-so saved puzzles, the leaderboard and reports survive restarts, and set a spending limit on your API key.
+```mermaid
+flowchart LR
+    P(["Your browser"]) --> S["<b>Website</b><br>TypeScript, React,<br>PixiJS, GSAP"]
+    S --> J["<b>Server</b><br>Java, Spring Boot"]
+    J --> G["Puzzle generator"]
+    J --> L["Leaderboards<br>and shared puzzles"]
+    S -. "only if you sign in" .-> C["<b>Cloud saves</b><br>Supabase"]
+```
+
+- **Fast on purpose.** The game aims for up to 120 frames a second and lowers the detail by itself on slower devices.
+- **Tested on every push:** the puzzle solver, the shipped puzzles, the scoring, the screens, and a real browser opening the finished site.
+- **The music** changes with every boss phase, and some of it was composed for the game.
+
+## Run It Yourself
+
+You need **Java 17+**, **Maven** and **Node 22+**.
+
+```bash
+git clone https://github.com/milesjdantonio/SchmollCrossword.git
+cd SchmollCrossword
+
+# build the website
+cd frontend
+npm ci
+npm run build
+cd ..
+
+# start the game, then open http://localhost:8080
+mvn spring-boot:run -Dweb.dir=frontend/dist
+```
+
+Everything that comes with the game works without an API key.
+
+<details>
+<summary><b>Run the tests</b></summary>
+<br>
+
+```bash
+mvn test                           # the server and the shipped puzzles
+node --test src/test/js/*.mjs      # the game's rules, clues and scoring
+cd frontend && npm test            # the screens and effects
+```
+
+The checks that call the paid Claude API only run with `-Dlive=true`.
+
+</details>
+
+<details>
+<summary><b>Make new puzzles with your own API key</b></summary>
+<br>
+
+Dailies past the shipped ones need an Anthropic API key. The server reads it from the `ANTHROPIC_API_KEY` environment
+variable, or from `~/.schmoll-crossword/anthropic-api-key.txt`. Keep the key out of the repository, and set a spending
+limit on it.
+
+</details>
+
+<details>
+<summary><b>Host it</b></summary>
+<br>
+
+[`render.yaml`](render.yaml) describes the way the live site is hosted on Render: the website as a static site (built from
+`frontend/`), and the server as a Docker web service that the site passes `/api/*` and `/r/*` on to. Make a Blueprint from the
+repository and type in the values it asks for. If your server gets a different address than
+`schmoll-crossword-api.onrender.com`, change the two rewrite destinations.
+
+The [`Dockerfile`](Dockerfile) builds the server only. Give it a persistent disk at `/data` so saved puzzles, the
+leaderboard and reports survive restarts.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -92,35 +169,59 @@ so saved puzzles, the leaderboard and reports survive restarts, and set a spendi
 | `TZ` | `America/New_York` | The server's time zone |
 | `SITE_URL` | (the request's) | The website's public address, for share links, when the pages are served elsewhere |
 
-### As two services on Render
+</details>
 
-`render.yaml` describes the other way to host it: the website as a static site (`node web-build/build.mjs` builds
-`web/` into `dist/`), and the server as a Docker web service that the site passes `/api/*` and `/r/*` on to. In Render,
-make a Blueprint from the repository and type in the values it asks for. `SITE_URL` is the website's public address,
-used by share links. If the server gets a different address than `schmoll-crossword-api.onrender.com`, change the two
-rewrite destinations.
-
-## Project layout
+<details>
+<summary><b>Find your way around the code</b></summary>
+<br>
 
 ```
-src/main/java/com/crossword/     the server: the generator, clues, puzzles, campaign, leaderboard and API
-web/                             the website: HTML, CSS, JavaScript, fonts and audio
-web-build/                       builds the website for a static host
-render.yaml                      the two services on Render
+frontend/src/                    the game: TypeScript and React
+    campaign/, game/             the islands, boss fights and the crossword board
+    effects/, rewards/, art/     scenes, win effects, typing trails and drawings
+    features/                    the screens: stats, collection, account, builder...
+web/                             the page, styles, pictures, fonts and audio
+src/main/java/com/crossword/     the server: puzzle generator, clues, leaderboard and API
 src/main/resources/
-    campaign/, daily/            puzzles made ahead of time
+    campaign/, daily/, weekly/   the puzzles that come with the game
     words.txt and *-words.txt    the answer list and its difficulty filters
-src/test/java/com/crossword/     JUnit tests
-src/test/js/                     tests for the game's own scripts (node --test)
+src/test/                        tests for the server and the game's rules
+supabase/schema.sql              the tables for cloud saves
+render.yaml, Dockerfile          hosting
 ```
 
-## Credits and licenses
+</details>
+
+## What's New
+
+**v0.9.6, Rewards Remade:** new boards, highlights, typing trails and win effects, a full-screen preview for every reward, and new shapes for the daily puzzles.
+
+<details>
+<summary><b>Earlier versions</b></summary>
+<br>
+
+| Version | Name | Date | What's new |
+|---|---|---|---|
+| v0.9.5 | Bug Fix | December 27, 2026 | Saving never reloads the page, and nothing is counted twice |
+| v0.9.4 | Bug Fix | December 26, 2026 | Settings and your world follow your account, a slider and a preview for every kind of sound, easier streak freezes |
+| v0.9.3 | Saved & Synced | December 26, 2026 | Cloud saves start for everyone signed in, a saving icon, Save Now, erasing local or cloud data |
+| v0.9.2 | Play Anywhere | December 26, 2026 | Cloud saves, streak freezes, installing the game, a daily reminder, Reduce Flashing on the start screen, a Contact page |
+| v0.9.1 | Bug Fix | December 26, 2026 | Longer hero names, whole boss pictures, sounds that start on time |
+| v0.9.0 | Performance & Ability Rework | December 26, 2026 | Up to 120 frames a second, 80 new boss moves, new ultimates, Performance settings |
+
+The full list is in the game: Settings > Help & Legal > Changelog.
+
+</details>
+
+Found a bug? [Open an issue](https://github.com/milesjdantonio/SchmollCrossword/issues), or press Report a Problem under any puzzle. For anything about security, see [SECURITY.md](SECURITY.md).
+
+## Credits and Licenses
 
 Made by Miles D'Antonio. The music composed for the game was composed by Claude, an AI model by Anthropic.
 
 - **Code, art, animations, story and characters:** © 2026 Miles D'Antonio, all rights reserved. You're welcome to read the
-  code and play the game, but not to republish it or build on it without permission: see [LICENSE](LICENSE). It's no longer under the MIT
-  License; only copies that were published with that license keep it.
+  code and play the game, but not to republish it or build on it without permission: see [LICENSE](LICENSE). It's no longer
+  under the MIT License; only copies that were published with that license keep it.
 - **Word lists, puzzles and clues:** [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), because
   the answer list is adapted from [Spread the Word(list)](https://www.spreadthewordlist.com/) by Brooke Husic and
   Enrique Henestroza Anguiano. It is also built from [SCOWL](http://wordlist.aspell.net/) by Kevin Atkinson
@@ -131,3 +232,9 @@ Made by Miles D'Antonio. The music composed for the game was composed by Claude,
 - **Fonts:** SIL Open Font License, served from the site (`web/fonts/OFL/`).
 
 [NOTICE.md](NOTICE.md) lists exactly which license covers which files.
+
+Inspired by daily mini crosswords such as the NYT Mini. Not affiliated with The New York Times.
+
+<p align="center">
+  <a href="https://www.schmollcrossword.com"><b>Play Schmoll Crossword</b></a>
+</p>
