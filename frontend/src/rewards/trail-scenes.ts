@@ -1,302 +1,255 @@
-// What each typing trail does (trail-stage.ts plays them). The rarer it is, the more there is to it: a common one is a
-// puff of something, an uncommon one falls, splashes or bounces, a rare one has something performing on the square, an
-// epic one a creature or a machine, and a legendary one travels from square to square along the word.
-import type { C, Pt, SceneOf, Trail } from "./trail-stage";
-import { clamp, crown, E, edge, edgeAt, flame, flower, INK, jag, lerp, letterOf, line, paint, petal, pick, rand, seg, star4, taper, TAU } from "./trail-art";
+// What each typing trail is made of (trail-stage.ts plays them; the epic and legendary ones are in trail-grand.ts). Each is
+// one thing that runs along the word, never the same puff on every square: it grows as the letters are typed. The rarer
+// it is, the more there is to it: a common one is a line with something on it, an uncommon one something that flows,
+// grows or burns, a rare one a bigger thing with something moving along it.
+import type { C, Pt, SceneOf, Strand } from "./trail-stage";
+import { ball, bank, clamp, crown, E, flame, flower, jag, leaf, lerp, letterOf, line, paint, petal, pick, seg, star4, stripes, taper } from "./trail-art";
 import { GRAND } from "./trail-grand";
 
-const UP = -Math.PI / 2;
-
-/** things kicked up from the foot of the square, that rock their way down again */
-function kicked(t: Trail, names: string[], n: number, size: number): void {
-  const list = Array.from({ length: Math.round(n * t.few) + 1 }, (_, i) => ({ name: pick(names, i), vx: t.back * rand(0.1, 0.9) + rand(-0.35, 0.35), top: rand(0.55, 1.15), p: rand(0, 6), v: rand(4, 7), s: size * rand(0.8, 1.2), wait: i * 0.025 }));
-  t.put(0, 1.15, (c, _k, now) => {
-    for (const l of list) {
-      const a = Math.max(0, now - l.wait), up = Math.min(1, a / 0.28), down = Math.max(0, a - 0.28), y = 0.25 - E.out(up) * (l.top + 0.35) + down * 0.95, x = l.vx * E.out(Math.min(1, a / 0.5)) * 0.8 + Math.sin(down * l.v + l.p) * 0.13 * Math.min(1, down * 4);
-      if (a > 0) t.pic(c, l.name, x, y, l.s, l.p + (up < 1 ? up * 4 : 4 + Math.sin(down * l.v + l.p) * 0.8), Math.min(1, (1.1 - now) * 3.5), 1, 0.45 + 0.55 * Math.abs(Math.cos(a * l.v + l.p)));
-    }
-  });
-}
+const UP = -Math.PI / 2, TAU = Math.PI * 2;
+/** something that travels fades in, and goes with the last of the trail */
+const leaving = (s: Strand) => Math.min(1, s.t * 9, (1 - s.bye) * 3);
+/** hangs down between the letters like a string of lights */
+const swag = (u: number, sag = 0.13) => { const f = u + 0.5 - Math.floor(u + 0.5); return -0.58 + sag * 4 * f * (1 - f); };
+/** an outlined shape through points */
+const shape = (c: C, pts: Pt[]) => { c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); };
 
 export const SCENES: Record<string, SceneOf> = {
   // ---- common ----
-  "Sparkle": { play(t) {
-    [[t.back * 0.42, -0.5, 0.34, 0], [-t.back * 0.4, -0.38, 0.24, 0.1], [t.back * 0.02, -0.82, 0.22, 0.2], [t.back * 0.56, 0.2, 0.17, 0.16]].forEach(([x, y, r, wait], i) =>
-      t.put(wait!, 0.42, (c, k) => star4(c, x!, y! - k * 0.08, r! * Math.sin(Math.PI * Math.sqrt(k)), i + k * 1.3, i % 2 ? "#fff3b8" : "#ffd23f", "#b0700a")));
-    t.cue(0.05, () => t.bits({ shape: "glint", colors: ["#f0a818", "#ffd23f"], n: 6, speed: [0.8, 2.2], gravity: 3, size: [0.02, 0.04] }, [0, -0.45]));
-  } },
-  "Dust": { play(t) {
-    const list = Array.from({ length: 8 }, (_, i) => ({ s: i % 2 ? 1 : -1, far: rand(0.25, 0.62) * (i % 2 === (t.back < 0 ? 1 : 0) ? 0.72 : 1), r: rand(0.13, 0.21), up: rand(0.02, 0.2), turn: rand(-1, 1), wait: i * 0.012 }));
-    t.put(0, 0.62, (c, _k, now) => { for (const d of list) { const k = seg(now, d.wait, 0.6), e = E.out(k); if (k > 0) t.puff(c, "#dcc49c", "#9a7c52", d.s * (0.1 + e * d.far), 0.44 - e * d.up, d.r * (0.45 + e * 0.6), (1 - k) * 1.6, d.turn * e); } });
-    t.cue(0, () => t.bits({ shape: "circle", colors: ["#a8875a", "#c8a878"], n: 6, angle: UP, spread: 1.2, speed: [1, 2.4], gravity: 9, size: [0.018, 0.035], life: [0.3, 0.5] }, [0, 0.42]));
-  } },
-  "Leaf Litter": { needs: ["leaf"], play(t) { kicked(t, ["leaf"], 5, 0.36); } },
-  "Autumn Bits": { needs: ["leafAutumn", "maple"], play(t) {
-    const list = Array.from({ length: 5 }, (_, i) => ({ a: i * TAU / 5, name: i % 2 ? "maple" : "leafAutumn", r: rand(0.5, 0.66), v: rand(5, 9) }));
-    t.put(0, 0.95, (c, k, now) => {
-      // the little whirlwind that carries them
-      c.globalAlpha = Math.min(1, k * 5, (1 - k) * 2) * 0.7;
-      for (const [h, w] of [[0.36, 0.3], [0.05, 0.42], [-0.3, 0.56], [-0.62, 0.68]] as Pt[]) { const a = now * 11 + h * 3, pts: Pt[] = Array.from({ length: 9 }, (_, i) => [Math.cos(a + i * 0.32) * w + t.back * k * 0.35, h - k * 0.25 + Math.sin(a + i * 0.32) * w * 0.24]); taper(c, pts, "#a08468", 0.07); }
-      for (const l of list) { const a = l.a + now * 9, up = 0.3 - k * 1.15, w = l.r * (0.55 + k * 0.6); t.pic(c, l.name, Math.cos(a) * w + t.back * k * 0.35, up + Math.sin(a) * w * 0.32, 0.44 * Math.min(1, k * 6), now * l.v, Math.min(1, (1 - k) * 3), Math.cos(now * l.v * 1.3)); }
-    });
-  } },
-  "Ink Drops": { play(t) {
-    const blot = (n: number) => { const p = Array.from({ length: n }, (_, i) => ({ a: i / n * TAU, r: i % 2 ? rand(0.95, 1.5) : rand(0.6, 0.75) })); return (c: C, x: number, y: number, r: number) => { c.beginPath(); p.forEach((q, i) => { const m = p[(i + 1) % n]!, x1 = x + Math.cos(q.a) * q.r * r, y1 = y + Math.sin(q.a) * q.r * r, x2 = x + Math.cos(m.a) * m.r * r, y2 = y + Math.sin(m.a) * m.r * r; if (!i) c.moveTo((x1 + x2) / 2, (y1 + y2) / 2); else c.quadraticCurveTo(x1, y1, (x1 + x2) / 2, (y1 + y2) / 2); }); const q = p[0]!, m = p[1]!; c.quadraticCurveTo(x + Math.cos(q.a) * q.r * r, y + Math.sin(q.a) * q.r * r, x + (Math.cos(q.a) * q.r + Math.cos(m.a) * m.r) * r / 2, y + (Math.sin(q.a) * q.r + Math.sin(m.a) * m.r) * r / 2); c.closePath(); c.fill(); }; };
-    const big = blot(12), small = blot(12), b = t.back;
-    t.put(0, 0.85, (c, k, now) => {
-      c.globalAlpha = Math.min(1, (1 - k) * 2.6); c.fillStyle = "#3d3dcc"; c.strokeStyle = "#8080f2"; c.lineWidth = 0.022;      // (a lighter rim, for dark boards)
-      big(c, b * 0.44, -0.46, 0.21 * E.back(clamp(now / 0.13))); c.stroke(); small(c, -b * 0.4, 0.38, 0.12 * E.back(seg(now, 0.06, 0.19))); c.stroke();
-      for (const [x, len, w] of [[b * 0.5, 0.66, 0.05], [b * 0.37, 0.4, 0.038], [b * 0.6, 0.3, 0.03]] as const) { const e = E.both(seg(now, 0.08, 0.6)) * len; c.beginPath(); c.roundRect(x - w / 2, -0.44, w, e, w / 2); c.fill(); c.beginPath(); c.arc(x, -0.44 + e, w * 0.95, 0, 7); c.fill(); }
-      c.fillStyle = "#b4b4ff"; c.beginPath(); c.ellipse(b * 0.44 - 0.07, -0.53, 0.05 * Math.min(1, now / 0.13), 0.026, -0.6, 0, 7); c.fill();
-    });
-    t.cue(0, () => t.bits({ shape: "circle", colors: ["#3d3dcc", "#6464e0"], n: 7, speed: [1.2, 3], gravity: 7, size: [0.02, 0.045], life: [0.3, 0.55] }, [b * 0.44, -0.46]));
-  } },
-  "Gold Dust": { play(t) {
-    const b = t.back, flakes = Array.from({ length: Math.round(16 * t.few) + 4 }, (_, i) => ({ t: i * 0.016, x: rand(-0.12, 0.12), y: rand(-0.1, 0.1), r: rand(0.035, 0.07), v: rand(6, 14), tone: pick(["#ffce2e", "#f0a010", "#ffe27a"], i), fall: rand(0.5, 1.3) }));
-    t.put(0, 0.75, (c, _k, now) => {
-      for (const f of flakes) {
-        const k = seg(now, f.t, f.t + 0.5);
-        if (k <= 0 || k >= 1) continue;
-        const a = -0.5 + k * 2.9, x = -b * Math.cos(a) * (0.42 + k * 0.2) + f.x, y = -0.36 - Math.sin(a) * 0.36 + k * k * f.fall + f.y;
-        c.save(); c.translate(x, y); c.rotate(a * 2); c.scale(1, Math.abs(Math.sin(k * f.v)) * 0.85 + 0.15);
-        c.globalAlpha = Math.min(1, (1 - k) * 3); c.beginPath(); c.moveTo(-f.r, 0); c.lineTo(0, -f.r); c.lineTo(f.r, 0); c.lineTo(0, f.r); c.closePath(); paint(c, f.tone, 0.014, "#8a4f04"); c.restore();
-      }
-    });
-    t.put(0.12, 0.4, (c, k) => { star4(c, b * 0.44, -0.6, 0.2 * Math.sin(Math.PI * k), k * 1.5, "#ffe27a", "#a8660a"); });
-  } },
-  "Lilac Mist": { play(t) {
-    const list = [-0.32, 0, 0.32].map((x, i) => ({ x, p: rand(0, 6), h: rand(1.0, 1.35), wait: i * 0.07 }));
-    t.put(0, 1, (c, _k, now) => {
-      for (const w of list) {
-        const k = seg(now, w.wait, 0.98); if (k <= 0) continue;
-        const pts: Pt[] = Array.from({ length: 12 }, (_, i) => { const u = i / 11, h = u * w.h * E.out(Math.min(1, k * 1.5)); return [w.x + Math.sin(u * 6 + w.p + now * 5) * 0.17 * u, 0.36 - h - k * 0.3]; });
-        const a = Math.min(1, k * 5, (1 - k) * 1.7); pts.forEach((p, i) => { if (i % 2) t.glow(c, "#a06ae8", p[0], p[1], 0.2 + i * 0.012, a * 0.42); });
-        c.globalAlpha = a * 0.9; taper(c, pts.slice().reverse(), "#b48af0", 0.085); taper(c, pts.slice().reverse(), "#e8d8ff", 0.034);
-      }
-    });
-  } },
+  // a gold thread that sews round the letters, with a star at every stitch
+  "Sparkle": { play(s) { const lane = (u: number) => s.weave(u); return (c, now) => {
+    line(c, s.path(lane), "#ffd23f", 0.03, "#b0700a", 0.016);
+    s.each(0.5, (u, i, k) => { const p = s.on(lane, u); star4(c, p[0], p[1], (i % 2 ? 0.1 : 0.17) * k * (0.82 + 0.18 * Math.sin(now * 6 - u * 4)), now * 0.8 + i, i % 2 ? "#fff3b8" : "#ffd23f", "#b0700a"); }, -0.5);
+    const p = s.on(lane, s.head); star4(c, p[0], p[1], 0.2 * leaving(s), now * 4, "#fffbe0", "#b0700a");
+  }; }, at(s, u) { s.bits({ shape: "glint", colors: ["#f0a818", "#ffd23f"], n: 4, speed: [0.6, 1.8], gravity: 3, size: [0.02, 0.035] }, s.on(q => s.weave(q), u)); } },
+  // something small ran along the foot of the word, and the dust hangs in one long cloud
+  "Dust": { play(s) { return (c, now) => {
+    const balls: [number, number, number][] = [];
+    s.each(0.125, (u, i, k, age) => { const p = s.p(u, 0.5), soft = 1 + Math.exp(-age * 5) * 0.55; balls.push([p[0] + Math.sin(now * 1.4 + i) * 0.015, p[1] - s.r(i) * 0.05 - Math.exp(-age * 5) * 0.05, (0.06 + s.r(i, 1) * 0.055) * k * soft]); });
+    c.globalAlpha = 0.95; bank(c, balls, "#a8875a", "#cdb084", "#eadcc0", "#8a6a42", 0.016);
+    c.globalAlpha = 1; c.fillStyle = "#8a6a42"; c.beginPath(); s.each(0.21, (u, i, k) => { const p = s.p(u, 0.36 - s.r(i, 2) * 0.05 + Math.sin(now * 2 + i * 2) * 0.03), r = 0.014 * k; c.moveTo(p[0] + r, p[1]); c.arc(p[0], p[1], r, 0, 7); }); c.fill();
+  }; }, at(s, u) { s.bits({ shape: "circle", colors: ["#a8875a", "#c8a878"], n: 6, angle: UP, spread: 1.1, speed: [0.8, 2], gravity: 8, size: [0.015, 0.03], life: [0.3, 0.5] }, s.p(u, 0.44)); } },
+  // a breeze that winds between the letters, carrying leaves
+  "Leaf Litter": { play(s) { const lane = (u: number) => s.weave(u, 0.46); return (c, now) => {
+    c.globalAlpha = 0.75; for (const [o, w] of [[-0.05, 0.028], [0.05, 0.02]] as Pt[]) line(c, s.path(u => lane(u) + o + Math.sin(u * 6 - now * 4) * 0.025), "#8ac47a", w, null); c.globalAlpha = 1;
+    s.each(0.21, (u, i, k) => { const q = u + Math.sin(now * 2.2 + i) * 0.03, p = s.on(lane, q); leaf(c, p[0], p[1] + Math.sin(now * 3 + i * 2) * 0.03, 0.2 * k, s.turn(lane, u) + Math.sin(now * 2.6 + i * 1.7) * 0.6 + (i % 2 ? 0.5 : -0.5), i % 3 ? "#4fb04a" : "#8ad05a", "#d8f4a8", 0.4); });
+  }; } },
+  // a string of autumn leaves hung from square to square
+  "Autumn Bits": { needs: ["leafAutumn", "maple"], play(s) { return (c, now) => {
+    line(c, s.path(u => swag(u)), "#8a6a48", 0.028, "#4a3420", 0.012);
+    s.each(0.25, (u, i, k) => { const p = s.on(q => swag(q), u), a = Math.sin(now * 3 + i * 1.3) * 0.28; s.pic(c, i % 2 ? "maple" : "leafAutumn", p[0] - Math.sin(a) * 0.09, p[1] + 0.08, (i % 2 ? 0.29 : 0.24) * k, a + (i % 2 ? 0 : 2.4)); }, -0.375);
+  }; } },
+  // one wet stroke of ink under the word, that blots and runs
+  "Ink Drops": { play(s) { const lane = (u: number) => 0.47 + Math.sin(u * 2.3) * 0.025; return (c) => {
+    const pts = s.path(lane), ink = "#3d3dcc", rim = "#8080f2";
+    const drops: [number, number, number, number][] = []; s.each(0.31, (u, i, k, age) => { const p = s.on(lane, u); drops.push([p[0], p[1], 0.022 + s.r(i) * 0.014, (0.06 + s.r(i, 1) * 0.16) * E.out(clamp(age / 0.8)) * Math.min(1, k)]); }, -0.4);
+    const blots: [number, number, number][] = []; s.stops((u, i, k) => { const p = s.on(lane, u + (s.r(i) - 0.5) * 0.5); for (let j = 0; j < 7; j++) { const a = j * TAU / 7 + i, far = (0.07 + s.r(i * 9 + j) * 0.05) * k; blots.push([p[0] + Math.cos(a) * far, p[1] + Math.sin(a) * far * 0.8, (0.022 + s.r(i * 7 + j, 2) * 0.02) * k]); } blots.push([p[0], p[1], 0.095 * k]); });
+    for (const [tone, more] of [[rim, 0.018], [ink, 0]] as const) { line(c, pts, tone, 0.07 + more * 2, null); c.beginPath(); for (const [x, y, w, l] of drops) { c.roundRect(x - w - more, y, w * 2 + more * 2, l + more, w + more); c.moveTo(x + w * 1.35 + more, y + l); c.arc(x, y + l, w * 1.35 + more, 0, 7); } for (const [x, y, r] of blots) { if (r <= 0) continue; c.moveTo(x + r + more, y); c.arc(x, y, r + more, 0, 7); } c.fill(); c.fillStyle = tone; c.fill(); }
+    line(c, s.path(u => lane(u) - 0.018), "#a8a8ff", 0.012, null);
+  }; }, at(s, u) { s.bits({ shape: "circle", colors: ["#3d3dcc", "#6464e0"], n: 5, speed: [0.8, 2.2], gravity: 7, size: [0.015, 0.035], life: [0.3, 0.5] }, s.p(u, 0.46)); } },
+  // gold dust poured along the word: it streams between the letters
+  "Gold Dust": { play(s) { const lane = (u: number) => s.weave(u, 0.46); return (c, now) => {
+    for (const q of [-0.4, 0]) { const p = s.on(lane, s.head + q); if (s.head + q > s.tail) s.glow(c, "#ffc81e", p[0], p[1], 0.28, 0.5 * leaving(s)); }
+    c.globalAlpha = 0.35; line(c, s.path(lane), "#f0a010", 0.1, null); c.globalAlpha = 1;
+    s.each(0.085 / Math.max(0.75, s.few), (u, i, k) => {
+      // (the flakes drift on toward the front, and start again)
+      const q = Math.min(s.head, u + ((now * 0.5 + s.r(i)) % 1) * 0.12), p = s.on(lane, q), r = (0.026 + s.r(i, 1) * 0.024) * k, a = now * (4 + s.r(i, 2) * 5) + i;
+      c.save(); c.translate(p[0] + (s.r(i, 3) - 0.5) * 0.13, p[1] + (s.r(i, 4) - 0.5) * 0.13); c.rotate(a * 0.4); c.scale(1, Math.abs(Math.sin(a)) * 0.8 + 0.2); c.beginPath(); c.moveTo(-r, 0); c.lineTo(0, -r); c.lineTo(r, 0); c.lineTo(0, r); c.closePath(); paint(c, pick(["#ffce2e", "#f0a010", "#ffe88a"], i), 0.009, "#8a4f04"); c.restore(); });
+  }; }, at(s, u) { s.bits({ shape: "glint", colors: ["#ffce2e", "#f0a010"], n: 5, speed: [0.4, 1.5], gravity: 4, size: [0.018, 0.032], life: [0.4, 0.7] }, s.on(q => s.weave(q), u)); } },
+  // mist that drifts through the word in one long scarf
+  "Lilac Mist": { play(s) { return (c, now) => {
+    const lane = (o: number) => (u: number) => s.weave(u, 0.42) + Math.sin(u * 4 - now * 2.6 + o) * 0.06;
+    s.each(0.17, (u, i, k) => { const p = s.on(lane(0), u); s.glow(c, i % 3 ? "#a06ae8" : "#c89af8", p[0], p[1], 0.21 * k, 0.55); });
+    for (const [o, tone, w, a] of [[0, "#8a5ad8", 0.075, 0.5], [1.4, "#b48af0", 0.05, 0.85], [2.6, "#eadcff", 0.024, 0.95]] as const) { c.globalAlpha = a; taper(c, s.path(lane(o)), tone, w * 1.4); } c.globalAlpha = 1;
+  }; } },
+
   // ---- uncommon ----
-  "Confetti": { needs: ["party"], play(t) {
-    const b = t.back, tones = ["#f0384a", "#ffb81e", "#35b85a", "#2a94ee", "#a04ad8", "#ff6ab8"];
-    t.put(0, 0.6, (c, k) => t.pic(c, "party", b * (0.52 + Math.sin(Math.min(1, k * 5) * Math.PI) * 0.1), 0.34 + Math.sin(Math.min(1, k * 5) * Math.PI) * 0.07, 0.72 * Math.min(1, k * 14), 0, Math.min(1, (1 - k) * 4), b < 0 ? 1 : -1));
-    t.cue(0.05, () => { t.bits({ shape: "rect", colors: tones, n: 20, angle: UP - b * 0.5, spread: 0.42, speed: [3.2, 7], gravity: 9, drag: 2.4, size: [0.06, 0.11], life: [0.7, 1.1] }, [b * 0.32, 0.12]); });
-    // streamers that curl as they go
-    [0, 1, 2].forEach(i => t.put(0.05, 0.8, (c, k) => { const a = -1.15 - i * 0.42, far = E.out(k) * (1.05 + i * 0.1), pts: Pt[] = Array.from({ length: 14 }, (_, j) => { const u = j / 13 * far; return [b * 0.32 - b * Math.cos(a) * u + Math.sin(j * 1.5 + k * 6) * 0.05, 0.12 + Math.sin(a) * u + k * k * 0.75 + Math.cos(j * 1.5) * 0.04]; }); c.globalAlpha = Math.min(1, (1 - k) * 2.5); line(c, pts.slice(Math.floor(k * 6)), tones[i * 2]!, 0.045, null); }));
-  } },
-  "Bubbles": { needs: ["bubble"], play(t) {
-    [[-0.3, 0.34, 0, 0.62], [0.2, 0.46, 0.09, 0.8], [-0.04, 0.25, 0.24, 0.55]].forEach(([x, size, wait, life], i) => {
-      const at = (k: number): Pt => [x! + Math.sin(k * 6 + i * 2) * 0.09, -0.4 - E.both(k) * 0.72];
-      t.put(wait!, life!, (c, k) => { const p = at(k), w = 1 + Math.sin(k * 22 + i) * 0.07; t.glow(c, "#4ab4f0", p[0], p[1], size! * 0.62, 0.3); t.pic(c, "bubble", p[0], p[1], size! * E.back(clamp(k * 3.4)), 0, 1, w, 2 - w); });
-      t.put(wait! + life!, 0.2, (c, k) => { const p = at(1); c.globalAlpha = 1 - k; for (let a = 0; a < 7; a++) { const q = a / 7 * TAU + i, r = size! * (0.4 + E.out(k) * 0.35); line(c, [[p[0] + Math.cos(q) * r * 0.8, p[1] + Math.sin(q) * r * 0.8], [p[0] + Math.cos(q) * r, p[1] + Math.sin(q) * r]], "#3a9ae0", 0.035, null); } });
-    });
-  } },
-  "Acorns": { needs: ["acorn"], play(t) {
-    const b = t.back, one = (wait: number, size: number, x0: number, dir: number) => { const floor = -0.48 - size * 0.42; t.put(wait, 1.0, (c, k, now) => {
-      const fall = 0.21; let y: number, x = x0; const r = dir * now * 5;
-      if (now < fall) y = lerp(-1.75, floor, (now / fall) ** 2); else { const a = now - fall; x += dir * a * 0.95; y = a < 0.34 ? floor - 0.5 * (1 - ((a - 0.17) / 0.17) ** 2) : a < 0.54 ? floor - 0.16 * (1 - ((a - 0.44) / 0.1) ** 2) : floor + Math.max(0, a - 0.54) ** 2 * 7; }
-      const hit = Math.exp(-(((now - fall) / 0.035) ** 2)); t.pic(c, "acorn", x, y + hit * size * 0.1, size, now < fall ? 0.2 : r, Math.min(1, (1 - k) * 5), 1 + hit * 0.25, 1 - hit * 0.28); }); };
-    one(0, 0.52, b * 0.02, b); if (t.few === 1) one(0.13, 0.34, -b * 0.3, b);
-    t.put(0.2, 0.34, (c, k) => { for (const s of [-1, 1]) t.puff(c, "#d8c4a0", "#94784e", s * (0.12 + E.out(k) * 0.26), -0.5, 0.07 + k * 0.07, (1 - k) * 1.3); });
-  } },
-  "Fireflies": { play(t) {
-    const list = [0, 1, 2].map(i => ({ p: i * 2.1 + rand(0, 0.6), a: rand(0.44, 0.6), v: rand(3.4, 4.6) * (i % 2 ? -1 : 1), up: rand(0.05, 0.4) })), at = (f: typeof list[0], now: number, k: number): Pt => [Math.cos(f.p + now * f.v) * f.a, -0.28 - k * f.up * 1.4 + Math.sin((f.p + now * f.v) * 2) * 0.22];
-    t.put(0, 1.15, (c, k, now) => { for (const f of list) {
-      const a = Math.min(1, k * 6, (1 - k) * 3), [x, y] = at(f, now, k), beat = 0.65 + 0.35 * Math.sin(now * 7 + f.p);
-      for (let q = 5; q > 0; q--) { const [px, py] = at(f, now - q * 0.028, k); t.glow(c, "#9ad01a", px, py, 0.13 - q * 0.014, a * 0.3); }
-      t.glow(c, "#a8d818", x, y, 0.34, a * beat * 0.75);
-      c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(1.6, 1.6); c.translate(-x, -y); const flap = Math.sin(now * 70 + f.p) * 0.4; c.fillStyle = "rgba(190,215,235,.85)"; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(x + s * 0.05, y - 0.055, 0.075, 0.028, s * (-0.5 + flap), 0, 7); c.fill(); }
-      c.beginPath(); c.ellipse(x, y - 0.012, 0.034, 0.055, 0, 0, 7); c.fillStyle = "#3a2a22"; c.fill(); c.beginPath(); c.ellipse(x, y + 0.042, 0.04, 0.05, 0, 0, 7); c.fillStyle = "#f4ff6a"; c.fill(); c.restore();
-    } });
-  } },
-  "Neon Dots": { play(t) {
-    const tones = ["#ff2e9a", "#12c8f0", "#1fd06a"];
-    t.put(0, 0.95, (c, k, now) => { tones.forEach((tone, i) => {
-      const head = E.both(seg(now, 0, 0.42)) * 0.42 + i / 3 + now * 0.35, tailEnd = head - 0.3 * Math.min(1, now / 0.18) * (1 - E.in(seg(k, 0.55, 1))), pts = edge(tailEnd, head, 0.5), p = edgeAt(head, 0.5), a = Math.min(1, (1 - k) * 4);
-      c.globalAlpha = a * 0.28; line(c, pts, tone, 0.2, null); c.globalAlpha = a; line(c, pts, tone, 0.085, null); line(c, pts, "#ffffff", 0.026, null);
-      t.glow(c, tone, p[0], p[1], 0.26, a * 0.8); c.globalAlpha = a; c.beginPath(); c.arc(p[0], p[1], 0.075, 0, 7); c.fillStyle = tone; c.fill(); c.beginPath(); c.arc(p[0], p[1], 0.035, 0, 7); c.fillStyle = "#fff"; c.fill();
-    }); });
-  } },
-  "Frost": { play(t) {
-    const ferns = [[-0.5, -0.5, 0.79], [0.5, -0.5, 2.36], [0.5, 0.5, -2.36], [-0.5, 0.5, -0.79]].map(([x, y, a], i) => ({ x: x!, y: y!, wait: i * 0.035, arms: [-0.62, 0, 0.62].map((o, j) => ({ a: a! + o, len: (j === 1 ? 0.4 : 0.46) * rand(0.85, 1.1) })) }));
-    t.put(0, 0.95, (c, k, now) => { c.globalAlpha = Math.min(1, (1 - k) * 3); for (const [tone, w] of [["#2f86d0", 0.062], ["#dff4ff", 0.026]] as const) { c.strokeStyle = tone; c.lineWidth = w; c.beginPath(); for (const f of ferns) { const g = E.out(seg(now, f.wait, f.wait + 0.3)); for (const m of f.arms) { const L = m.len * g; c.moveTo(f.x, f.y); c.lineTo(f.x + Math.cos(m.a) * L, f.y + Math.sin(m.a) * L); for (const u of [0.4, 0.66, 0.86]) { if (g < u) continue; const bx = f.x + Math.cos(m.a) * L * u, by = f.y + Math.sin(m.a) * L * u, q = (1 - u * 0.75) * 0.24 * seg(g, u, 1); for (const s of [-0.85, 0.85]) { c.moveTo(bx, by); c.lineTo(bx + Math.cos(m.a + s) * q, by + Math.sin(m.a + s) * q); } } } } c.stroke(); } });
-    t.cue(0.1, () => t.bits({ shape: "flake", colors: ["#6ab8f0", "#a8dcff"], n: 5, speed: [0.5, 1.6], gravity: 1.6, size: [0.07, 0.11], life: [0.6, 0.9] }, [0, -0.5]));
-    t.cue(0.68, () => ferns.forEach(f => t.bits({ shape: "glint", colors: ["#8accf8", "#4a9ae0"], n: 4, speed: [0.5, 1.6], gravity: 7, size: [0.025, 0.045], life: [0.3, 0.5] }, [f.x * 0.8, f.y * 0.8])));
-  } },
-  "Welding": { play(t) {
-    const go = 0.46, cool = ["#fff6c8", "#ffd84a", "#ff9a1e", "#e8500e", "#8a3a2a", "#5a5260"], steps = 24, flip = t.back;
-    t.put(0, 1, (c, k, now) => {
-      const tip = E.both(clamp(now / go));
-      c.save(); c.scale(flip, 1);
-      for (let i = 0; i < steps * tip; i++) { const age = now - (i / steps) * go, a = clamp((1 - k) * 4); c.globalAlpha = a; line(c, edge(i / steps, Math.min(tip, (i + 1.2) / steps), 0.485), pick(cool, Math.min(cool.length - 1, Math.floor(age * 11))), 0.075, null); }
-      c.restore();
-      if (now < go + 0.04) { const p = edgeAt(tip, 0.485); p[0] *= flip; t.glow(c, "#ff8a1a", p[0], p[1], 0.42, 0.75); c.beginPath(); c.arc(p[0], p[1], 0.075, 0, 7); c.fillStyle = "#fff"; c.fill(); }
-    });
-    t.every(0, go, 0.035 / t.few, k => { const p = edgeAt(E.both(k), 0.485); t.bits({ shape: "spark", colors: ["#ff9a1e", "#ffc83a", "#f06010"], n: 3, speed: [1.4, 3.8], gravity: 11, size: [0.025, 0.045], life: [0.3, 0.6] }, [p[0] * flip, p[1]]); });
-  } },
-  "Raindrops": { needs: ["drop"], play(t) {
-    [[-0.3, 0, 0.44], [0.27, 0.1, 0.38], [0.02, 0.2, 0.47]].forEach(([x, wait, floor]) => {
-      t.put(wait!, 0.2, (c, k) => t.pic(c, "drop", x!, lerp(-1.05, floor! - 0.14, k * k), 0.34, 0, 1, 0.84, 1.16));
-      t.put(wait! + 0.2, 0.42, (c, k) => {
-        c.globalAlpha = 1 - k; c.strokeStyle = "#1f7ad0";
-        for (const q of [0, 0.3]) { const e = clamp((k - q) / (1 - q)); if (e > 0) { c.lineWidth = 0.035 * (1 - e); c.beginPath(); c.ellipse(x!, floor!, 0.1 + e * 0.27, 0.035 + e * 0.085, 0, 0, TAU); c.stroke(); } }
-        c.globalAlpha = Math.min(1, (1 - k) * 2.4); crown(c, x!, floor!, 0.27, k, "#6cc4ff", "#1f6cc0");
-      });
-    });
-  } },
-  "Music Notes": { needs: ["note", "notes"], play(t) {
-    const b = t.back, wave = (x: number, now: number) => Math.sin(x * 4.4 - now * 7) * 0.11 * (0.3 + x);
-    t.put(0, 1.15, (c, k, now) => {
-      const long = E.out(clamp(now / 0.35)) * 1.5, a = Math.min(1, (1 - k) * 2.6);
-      c.globalAlpha = a * 0.85;
-      for (let l = 0; l < 5; l++) line(c, Array.from({ length: 12 }, (_, i) => { const x = i / 11 * long; return [b * (x - 0.42), -0.62 - l * 0.105 - x * 0.2 + wave(x, now)] as Pt; }), "#6a5ab0", 0.024, null);
-      [[0.12, 1, "note"], [0.58, 3, "notes"], [1.04, 2, "note"]].forEach(([x0, l, name], i) => { const x = (x0 as number) + now * 0.12; if (x > long) return; const hop = Math.abs(Math.sin(now * 8 - i * 0.9)) * 0.13; t.pic(c, name as string, b * (x - 0.42), -0.62 - (l as number) * 0.105 - x * 0.2 + wave(x, now) - 0.06 - hop, 0.46 * E.back(seg(now, i * 0.09, i * 0.09 + 0.18)), Math.sin(now * 8 - i) * 0.2, a); });
-    });
-  } },
+  // a paper streamer that unrolls in curls, a new color on every square
+  "Confetti": { needs: ["party"], reach: 0.45, play(s) { const tones = ["#f0384a", "#ffb81e", "#35b85a", "#2a94ee", "#a04ad8", "#ff6ab8"], darks = ["#8a1420", "#a86a08", "#1a6a30", "#14548e", "#5a1f80", "#a82a6a"]; return (c, now) => {
+    const lane = (u: number): Pt => { const a = u * 15 - now * 1.2; return [u + Math.cos(a) * 0.05, -0.52 + Math.sin(a) * 0.115]; };
+    for (let q = Math.floor(s.tail); q <= s.head; q += 0.5) { const i = Math.round(q * 2 + 2); line(c, s.path(lane, q, q + 0.5, 0.03), pick(tones, i), 0.055, pick(darks, i), 0.014); }
+    s.each(0.2, (u, i, k) => { const p = s.p(u, (i % 2 ? 0.5 : -0.42) + Math.sin(now * 3 + i) * 0.05 + (i % 2 ? (s.r(i) - 0.5) * 0.12 : 0)), a = now * (3 + s.r(i) * 4) + i; c.save(); c.translate(p[0], p[1]); c.rotate(a * 0.5); c.scale(1, Math.abs(Math.sin(a)) * 0.8 + 0.2); c.fillStyle = pick(tones, i * 5 + 1); c.fillRect(-0.035 * k, -0.022 * k, 0.07 * k, 0.044 * k); c.restore(); });
+  }; }, at(s, u) { s.bits({ shape: "rect", colors: ["#f0384a", "#ffb81e", "#35b85a", "#2a94ee", "#a04ad8"], n: 9, angle: UP, spread: 0.9, speed: [1.8, 4], gravity: 9, drag: 2, size: [0.035, 0.065], life: [0.5, 0.85] }, s.p(u, -0.5)); } },
+  // bubbles that cling together in a string, and pop one after another
+  "Bubbles": { needs: ["bubble"], play(s) { return (c, now) => {
+    s.each(0.165, (u, i, _k, age) => { const g = E.back(clamp(age / 0.24)), out = s.gone(u), p = s.p(u, -0.5 + Math.sin(i * 2.1) * 0.08 + Math.sin(now * 2.4 + i) * 0.025), size = 0.17 + s.r(i) * 0.16, w = 1 + Math.sin(now * 7 + i) * 0.04;
+      if (out < 0.35) { if (i % 2) s.glow(c, "#4ab4f0", p[0], p[1], size * 0.6, 0.35); s.pic(c, "bubble", p[0], p[1], size * g * (1 + out * 0.5), 0, 1, w, 2 - w); }
+      else if (out < 1) { const k = (out - 0.35) / 0.65; c.globalAlpha = 1 - k; c.beginPath(); for (let a = 0; a < 6; a++) { const q = a / 6 * TAU + i, r = size * (0.4 + k * 0.35); c.moveTo(p[0] + Math.cos(q) * r * 0.75, p[1] + Math.sin(q) * r * 0.75); c.lineTo(p[0] + Math.cos(q) * r, p[1] + Math.sin(q) * r); } c.strokeStyle = "#3a9ae0"; c.lineWidth = 0.025; c.stroke(); c.globalAlpha = 1; }
+    }, undefined, 9);
+  }; }, at(s, u) { s.bits({ shape: "bubble", colors: ["#a8dcff", "#d0f0ff"], n: 4, angle: UP, spread: 0.5, speed: [0.4, 1.1], gravity: -0.8, size: [0.03, 0.06], life: [0.6, 1], jitter: 0.25 }, s.p(u, -0.6)); } },
+  // an oak branch that grows over the word, with acorns that swing from it
+  "Acorns": { needs: ["acorn"], play(s) { const lane = (u: number) => -0.57 + Math.sin(u * 4.1) * 0.035; return (c, now) => {
+    const pts = s.path(lane); line(c, pts, "#8a5a34", 0.07, "#3a2416", 0.022); line(c, s.path(u => lane(u) - 0.018), "#b8824e", 0.018, null);
+    s.each(0.25, (u, i, k) => { const p = s.on(lane, u), side = i % 2 ? 1 : -1; if (i % 4 !== 1) for (const o of [-0.35, 0.35]) leaf(c, p[0], p[1], 0.17 * k, UP * side * 0.6 + o + s.way + Math.sin(now * 2.4 + i) * 0.1, i % 3 ? "#5aa83e" : "#c88a2a", "#e0f0a8", 0.46); }, -0.375);
+    s.stops((u, i, k, age) => { const p = s.on(lane, u + (i % 2 ? 0.16 : -0.1)), a = Math.sin(now * 3.4 + i) * 0.16 + Math.sin(age * 16) * Math.exp(-age * 4) * 0.7; line(c, [p, [p[0] - Math.sin(a) * 0.1, p[1] + 0.1]], "#5a3a20", 0.022, null); s.pic(c, "acorn", p[0] - Math.sin(a) * 0.17, p[1] + 0.17, 0.27 * k, a); });
+  }; } },
+  // fireflies strung along a line of light, that glow one after another
+  "Fireflies": { play(s) { return (c, now) => {
+    const lane = (u: number) => s.weave(u, 0.45) + Math.sin(u * 5 + now * 1.6) * 0.03;
+    c.globalAlpha = 0.6; line(c, s.path(lane), "#a8c81e", 0.05, null); c.globalAlpha = 1; line(c, s.path(lane), "#f4ff9a", 0.018, null);
+    s.each(0.5, (u, i, k) => { const q = s.on(lane, u), x = q[0] + Math.cos(now * 2.6 + i * 2) * 0.05, y = q[1] + Math.sin(now * 3.4 + i * 1.7) * 0.045, beat = 0.5 + 0.5 * Math.max(0, Math.sin(now * 4.4 - u * 2.4)); s.glow(c, "#b4e01e", x, y, 0.27 * k * (0.7 + beat * 0.5), 0.45 + beat * 0.5);
+      c.save(); c.translate(x, y); c.scale(1.3 * k, 1.3 * k); const flap = Math.sin(now * 70 + i) * 0.4; c.fillStyle = "rgba(190,215,235,.9)"; for (const o of [-1, 1]) { c.beginPath(); c.ellipse(o * 0.05, -0.05, 0.07, 0.027, o * (-0.5 + flap), 0, 7); c.fill(); }
+      c.beginPath(); c.ellipse(0, -0.012, 0.032, 0.052, 0, 0, 7); c.fillStyle = "#3a2a22"; c.fill(); c.beginPath(); c.ellipse(0, 0.04, 0.038, 0.048, 0, 0, 7); c.fillStyle = beat > 0.6 ? "#fbffb0" : "#d8f03a"; c.fill(); c.restore(); }, -0.25);
+  }; } },
+  // a neon tube bent round every letter, with a light that runs through it
+  "Neon Dots": { play(s) { const tones = ["#ff2e9a", "#12c8f0", "#1fd06a"], lane = (u: number) => s.weave(u, 0.48); return (c, now) => {
+    for (let q = -1; q <= s.head; q++) { const pts = s.path(lane, q + 0.5, q + 1.5, 0.05), tone = pick(tones, q + 1); if (pts.length < 2) continue; c.globalAlpha = 0.28; line(c, pts, tone, 0.2, null); c.globalAlpha = 1; line(c, pts, tone, 0.08, null); line(c, pts, "#ffffff", 0.026, null); }
+    const span = Math.max(0.5, s.head - s.tail), at = s.tail + (now * 2.4) % (span + 0.6); for (let j = 0; j < 4; j++) { const u = at - j * 0.07; if (u > s.tail && u < s.head) { const p = s.on(lane, u); s.glow(c, "#ffffff", p[0], p[1], 0.2 - j * 0.03, 0.9 - j * 0.2); } }
+    s.each(1, (u, i, k) => { const p = s.on(lane, u); ball(c, p[0], p[1], 0.075 * k, "#ffffff", pick(tones, i), 0.02); }, -0.5);
+  }; } },
+  // frost that creeps along the line and branches out like ferns
+  "Frost": { play(s) { const lane = (u: number) => -0.5 + Math.sin(u * 7) * 0.02; return (c, now) => {
+    const main = s.path(lane), arms: [Pt, Pt][] = [];
+    s.each(0.125, (u, i, k) => { const p = s.on(lane, u), side = i % 2 ? 1 : -1, a = s.way + side * 1.0, L = (0.13 + s.r(i) * 0.12) * Math.min(1, k), end: Pt = [p[0] + Math.cos(a) * L, p[1] + Math.sin(a) * L]; arms.push([p, end]); for (const w of [0.4, 0.7]) for (const o of [-0.75, 0.75]) { const x = p[0] + Math.cos(a) * L * w, y = p[1] + Math.sin(a) * L * w, l = L * 0.42 * (1.1 - w); arms.push([[x, y], [x + Math.cos(a + o) * l, y + Math.sin(a + o) * l]]); } }, -0.45, 0.45);
+    for (const [tone, w] of [["#2f86d0", 0.05], ["#e4f6ff", 0.02]] as const) { line(c, main, tone, w * 1.35, null); c.beginPath(); for (const [a, b] of arms) { c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); } c.strokeStyle = tone; c.lineWidth = w; c.stroke(); }
+    s.each(0.5, (u, i, k) => { const p = s.on(lane, u); star4(c, p[0], p[1], 0.1 * k * Math.max(0, Math.sin(now * 3 + i * 2)), 0, "#ffffff", "#4a9ae0"); });
+  }; }, at(s, u) { s.bits({ shape: "flake", colors: ["#6ab8f0", "#a8dcff"], n: 4, speed: [0.3, 1], gravity: 1.4, size: [0.05, 0.08], life: [0.6, 1] }, s.p(u, -0.5)); } },
+  // one long weld, that's white at the torch and cools to steel behind it
+  "Welding": { reach: 0.5, play(s) { const cool = ["#fff6c8", "#ffe07a", "#ffb02e", "#f07010", "#c03a10", "#7a4038", "#6a6a78", "#8a90a0"]; return (c, now) => {
+    line(c, s.path(0.5), "#3a3a46", 0.13, null);
+    s.each(0.075, (u, i, k, age) => { const p = s.p(u, 0.5), hot = Math.min(7, age * 6.5), a = cool[Math.floor(hot)]!; c.beginPath(); c.ellipse(p[0], p[1], 0.055 * Math.min(1, k), 0.062 * Math.min(1, k), s.way, 0, 7); c.fillStyle = a; c.fill(); c.lineWidth = 0.012; c.strokeStyle = hot > 5 ? "#4a4a58" : "#a8300a"; c.beginPath(); c.arc(p[0], p[1], 0.05 * Math.min(1, k), s.way - 1.2, s.way + 1.2); c.stroke(); if (hot < 4 && i % 2) s.glow(c, "#ff8a1a", p[0], p[1], 0.2, 0.5 * (1 - hot / 4)); });
+    if (!s.bye && s.head < s.last + 0.49) { const p = s.p(s.head, 0.5), f = 0.85 + 0.15 * Math.sin(now * 50); s.glow(c, "#ff9a2a", p[0], p[1], 0.42 * f, 0.8); s.glow(c, "#8ac4ff", p[0], p[1], 0.24 * f, 0.8); c.beginPath(); c.arc(p[0], p[1], 0.07, 0, 7); c.fillStyle = "#fff"; c.fill(); s.bits({ shape: "spark", colors: ["#ff9a1e", "#ffc83a", "#f06010"], n: 1, angle: UP, spread: 1.4, speed: [1.2, 3.4], gravity: 11, size: [0.02, 0.036], life: [0.25, 0.55] }, p); }
+  }; } },
+  // rain runs along the foot of the word in a little stream
+  "Raindrops": { needs: ["drop"], play(s) { return (c, now) => {
+    const lane = (o: number) => (u: number) => 0.48 + o + Math.sin(u * 8 - now * 7) * 0.02;
+    line(c, s.path(lane(0)), "#4ab0f4", 0.1, "#1f6cc0", 0.02); line(c, s.path(lane(0.012)), "#8ad4ff", 0.045, null);
+    s.each(0.22, (u, i, k) => { const q = u + ((now * 0.7 + s.r(i)) % 1) * 0.22; if (q < s.head - 0.05) { const a = s.on(lane(-0.02), q), b = s.on(lane(-0.02), q + 0.06); line(c, [a, b], "#ffffff", 0.016 * k, null); } });
+    // drops keep falling into it, and splash
+    s.each(0.5, (u, i, k, age) => { const T = 1.15, w = age - 0.1 + s.r(i) * 0.3, q = ((w % T) + T) % T, p = s.p(u, 0.44); if (w < 0 || k < 0.6) return; if (q < 0.2) s.pic(c, "drop", p[0], p[1] - 0.05 - (1 - (q / 0.2) ** 2) * 0.85, 0.24, 0, Math.min(1, q * 14), 0.84, 1.16); else if (q < 0.6) { const e = (q - 0.2) / 0.4; c.globalAlpha = Math.min(1, (1 - e) * 2.4); crown(c, p[0], p[1], 0.2, e, "#6cc4ff", "#1f6cc0"); c.globalAlpha = 1; } }, -0.25);
+  }; } },
+  // a stave that runs along the word, and the tune on it
+  "Music Notes": { needs: ["note", "notes"], play(s) { return (c, now) => {
+    const wave = (u: number) => Math.sin(u * 3.2 - now * 4) * 0.035, row = (l: number) => (u: number) => -0.64 + l * 0.068 + wave(u);
+    for (let l = 0; l < 5; l++) line(c, s.path(row(l)), "#7a6ac8", 0.017, null);
+    s.each(1, (u, _i, k) => line(c, [s.on(row(0), u), s.on(row(4), u)], "#7a6ac8", 0.017 * k, null), -0.5);
+    s.each(0.5, (u, i, k) => { const p = s.on(row([3, 1, 2, 0, 2, 4][i % 6]!), u), hop = Math.max(0, Math.sin(now * 6 - u * 2.6)) ** 2 * 0.09; s.pic(c, i % 3 === 1 ? "notes" : "note", p[0], p[1] - 0.06 - hop, 0.3 * k * (1 + hop), Math.sin(now * 6 - i) * 0.12); }, -0.25);
+  }; } },
+
   // ---- rare ----
-  "Petals": { play(t) {
-    const b = t.back, list = Array.from({ length: Math.round(9 * t.few) + 1 }, (_, i) => ({ wait: i * 0.06, o: rand(-0.3, 0.3), p: rand(0, 6), v: rand(5, 8), size: rand(0.2, 0.29), tone: pick(["#ff9ac0", "#ffc4d8", "#ff7aa8"], i) }));
-    const way = (k: number): Pt => [b * (1.25 - k * 1.55), -0.15 - Math.sin(k * 5.4) * 0.42 - k * 0.5];
-    t.put(0, 1.2, (c, k, now) => {
-      c.globalAlpha = Math.min(1, k * 6, (1 - k) * 2) * 0.55; for (const o of [-0.13, 0.12]) taper(c, Array.from({ length: 12 }, (_, i) => { const p = way(clamp(now * 1.15 - 0.5 + i / 11 * 0.5)); return [p[0], p[1] + o]; }), "#f4a8c4", 0.045);
-      for (const f of list) { const q = seg(now, f.wait, f.wait + 0.82); if (q <= 0 || q >= 1) continue; const p = way(q); c.save(); c.globalAlpha = Math.min(1, q * 7, (1 - q) * 4); c.translate(p[0] + f.o, p[1] + f.o * Math.sin(now * 6 + f.p)); c.rotate(f.p + now * f.v * 0.6); c.scale(1, 0.25 + 0.75 * Math.abs(Math.cos(now * f.v + f.p))); c.translate(-f.size / 2, 0); petal(c, f.size, f.size * 0.85, f.tone, "#f0588a"); c.restore(); }
-    });
+  // two ropes of petals that twist round each other
+  "Petals": { play(s) { return (c, now) => {
+    const lane = (o: number) => (u: number) => -0.5 + Math.sin(u * 5.5 - now * 1.8 + o) * 0.12;
+    for (const o of [0, Math.PI]) line(c, s.path(lane(o)), "#f0a0c0", 0.022, null);
+    s.each(0.1 / Math.max(0.8, s.few), (u, i, k) => { const o = i % 2 ? 0 : Math.PI, l = lane(o), p = s.on(l, u), deep = Math.cos(u * 5.5 - now * 1.8 + o), z = 0.17 * k * (0.85 + deep * 0.2); c.save(); c.translate(p[0], p[1]); c.rotate(s.turn(l, u) + (s.r(i) - 0.5) * 1.5 + Math.sin(now * 3 + i) * 0.2); c.scale(1, 0.55 + 0.45 * Math.abs(Math.cos(now * 2 + i))); c.translate(-z / 2, 0); petal(c, z, z * 0.85, pick(["#ff9ac0", "#ffc4d8", "#ff7aa8"], i), "#f0588a"); c.restore(); });
+  }; }, at(s, u) { s.bits({ shape: "petal", colors: ["#ff9ac0", "#ffc4d8"], n: 4, speed: [0.5, 1.5], gravity: 2, size: [0.05, 0.08], life: [0.7, 1.1] }, s.p(u, -0.5)); } },
+  // snow settles along the whole word, with icicles under it
+  "Snow": { play(s) { const top = (u: number) => -0.585 - Math.abs(Math.sin(u * 4.3)) * 0.07 - Math.abs(Math.sin(u * 2.1 + 1)) * 0.03; return (c, now) => {
+    const near = (u: number) => clamp((s.head - u) * 5) * clamp((u - s.tail) * 5), up = s.path(u => lerp(-0.47, top(u), near(u)), undefined, undefined, 0.05); if (up.length < 2) return;
+    if (!s.down) { const tips: [number, number, number][] = []; s.each(0.17, (u, i, k) => { const p = s.p(u, -0.46), l = (0.07 + s.r(i) * 0.12) * Math.min(1, k); tips.push([p[0], p[1], l]); }); for (const [tone, more] of [["#4a8ac8", 0.014], ["#d4eeff", 0]] as const) { c.beginPath(); for (const [x, y, l] of tips) { c.moveTo(x - 0.03 - more, y - 0.02); c.lineTo(x, y + l + more * 1.6); c.lineTo(x + 0.03 + more, y - 0.02); } c.fillStyle = tone; c.fill(); } }
+    const all = [...up, ...s.path(u => -0.44 + Math.sin(u * 9) * 0.018).reverse()]; shape(c, all); paint(c, "#ffffff", 0.02, "#6a94c8"); line(c, s.path(u => -0.475 + Math.sin(u * 9) * 0.014, s.tail + 0.05, s.head - 0.05), "#c4dcf4", 0.045, null);
+    s.each(0.36, (u, i, k) => { const p = s.on(q => top(q) + 0.05, u); star4(c, p[0], p[1], 0.07 * k * Math.max(0, Math.sin(now * 3.4 + i * 2.2)), 0, "#ffffff", "#6ab0f0"); });
+  }; }, at(s, u) { s.bits({ shape: "flake", colors: ["#8ac4f0", "#c4e4ff"], n: 7, angle: UP, spread: 1.4, speed: [0.8, 2.2], gravity: 3, size: [0.05, 0.09], life: [0.6, 1] }, s.p(u, -0.6)); } },
+  // a pixel snake that slithers round the letters, eating as it goes
+  "Pixels": { reach: 0.3, play(s) { const lane = (u: number): Pt => { const f = u + 0.5 - Math.floor(u + 0.5), n = Math.round(u - 0.0001), side = n % 2 ? -1 : 1; return f < 0.12 ? [n - 0.5, lerp(0, side * 0.48, f / 0.12)] : f > 0.88 ? [n + 0.5, lerp(side * 0.48, 0, (f - 0.88) / 0.12)] : [n - 0.5 + (f - 0.12) / 0.76, side * 0.48]; }; return (c, now) => {
+    const g = 0.125, seen = new Set<number>(), body: Pt[] = []; for (const p of s.path(lane, undefined, undefined, 0.03)) { const x = Math.round(p[0] / g), y = Math.round(p[1] / g), id = x * 99 + y; if (!seen.has(id)) { seen.add(id); body.push([x * g, y * g]); } }
+    const z = g / 2, wave = Math.floor(now * 10); c.fillStyle = "#123a24"; for (const [x, y] of body) c.fillRect(x - z - 0.018, y - z - 0.018, g + 0.036, g + 0.036);
+    body.forEach(([x, y], i) => { c.fillStyle = (i + wave) % 6 < 2 ? "#a8f06a" : i % 2 ? "#3ac85a" : "#2fb04e"; c.fillRect(x - z, y - z, g, g); c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(x - z, y - z, g, g * 0.25); });
+    const h = body[body.length - 1]; if (h) { const q = g * 0.85; c.fillStyle = "#123a24"; c.fillRect(h[0] - q - 0.02, h[1] - q - 0.02, q * 2 + 0.04, q * 2 + 0.04); c.fillStyle = "#4ae06a"; c.fillRect(h[0] - q, h[1] - q, q * 2, q * 2); c.fillStyle = "#fff"; c.fillRect(h[0] - 0.07, h[1] - 0.07, 0.055, 0.055); c.fillRect(h[0] + 0.02, h[1] - 0.07, 0.055, 0.055); c.fillStyle = "#111"; c.fillRect(h[0] - 0.045, h[1] - 0.05, 0.03, 0.03); c.fillRect(h[0] + 0.045, h[1] - 0.05, 0.03, 0.03); if (wave % 6 < 2) { c.fillStyle = "#ff3a5a"; c.fillRect(h[0] - 0.02, h[1] + q, 0.04, 0.09); } }
+  }; }, at(s, u) { s.bits({ shape: "pixel", colors: ["#ff3ca0", "#ffe14a", "#3ac8f0"], n: 7, speed: [1, 2.4], gravity: 5, size: [0.03, 0.045], life: [0.3, 0.5] }, s.p(u, u % 2 ? -0.48 : 0.48)); } },
+  // a cherry branch that blossoms as it grows
+  "Blossoms": { play(s) { const lane = (u: number) => -0.52 + Math.sin(u * 3.3) * 0.05; return (c, now) => {
+    line(c, s.path(lane), "#6a4034", 0.06, "#2f1a18", 0.02);
+    s.each(0.33, (u, i, k) => { const p = s.on(lane, u), a = s.way + (i % 2 ? 0.9 : -0.9), q = Math.min(1, k) * 0.17, e: Pt = [p[0] + Math.cos(a) * q, p[1] + Math.sin(a) * q]; line(c, [p, e], "#6a4034", 0.03, "#2f1a18", 0.012); ball(c, e[0], e[1], 0.042 * k, "#ff9ac0", "#e0588a", 0.014); }, -0.4);
+    s.each(0.5, (u, i, k, age) => { const p = s.on(lane, u), big = i % 2 === 1; c.save(); c.translate(p[0], p[1]); c.rotate(i + Math.sin(now * 2 + i) * 0.12); c.scale(Math.min(1, k), Math.min(1, k)); flower(c, big ? 0.19 : 0.135, clamp((age - 0.05) / 0.5), pick(["#ffd4e4", "#ffb4d0", "#ff9ec4"], i), "#f0588a", "#ffd23f"); c.restore(); }, -0.5);
+  }; }, at(s, u) { s.bits({ shape: "petal", colors: ["#ffb4d0", "#ffd4e4"], n: 3, speed: [0.3, 0.9], gravity: 1.6, size: [0.045, 0.075], life: [0.8, 1.3] }, s.p(u, -0.45)); } },
+  // a clover chain, each stem looped through the last
+  "Lucky Clovers": { play(s) { const lane = (u: number): Pt => { const a = (u + 0.5) * TAU; return [u - Math.sin(a) * 0.1, -0.5 - Math.cos(a) * 0.1]; }; return (c, now) => {
+    line(c, s.path(lane, undefined, undefined, 0.035), "#4fa83e", 0.045, "#1f5a24", 0.018);
+    s.each(0.5, (u, i, _k, age) => { const p = s.on(lane, u), lucky = i % 2 === 1, n = lucky ? 4 : 3, r = lucky ? 0.62 : 0.4, out = 1 - s.gone(u); c.save(); c.translate(p[0], p[1]); c.rotate(Math.sin(now * 2.2 + i) * 0.16 + i); c.scale(r * out, r * out);
+      for (let j = 0; j < n; j++) { const q = E.back(seg(age, 0.04 + j * 0.06, 0.24 + j * 0.06)); if (q <= 0.02) continue; c.save(); c.rotate(j * TAU / n); c.scale(q, q); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(0.1, -0.3, 0.38, -0.26, 0.31, -0.02); c.bezierCurveTo(0.38, 0.26, 0.1, 0.3, 0, 0); c.closePath(); paint(c, lucky ? "#4fc04a" : "#7ad05a", 0.035, "#1f5a24"); c.beginPath(); c.moveTo(0.05, 0); c.lineTo(0.24, 0); c.strokeStyle = "#c4f4a8"; c.lineWidth = 0.035; c.stroke(); c.restore(); } c.restore();
+      if (lucky) star4(c, p[0] + 0.16, p[1] - 0.12, 0.08 * Math.max(0, Math.sin(now * 3 + i)) * out, 0, "#fff3a8", "#a8780a"); }, -0.5);
+  }; } },
+  // a candy cane that twists between the letters, hung with sweets
+  "Sweet Tooth": { needs: ["lolly", "candy"], play(s) { const lane = (u: number) => s.weave(u, 0.46); return (c, now) => {
+    const pts = s.path(lane, undefined, undefined, 0.04); line(c, pts, "#ffffff", 0.11, "#8a1a3a", 0.022); stripes(c, pts, "#f0384a", 0.11, 0.13, now * 0.25, 0.55, 0.42); line(c, s.path(u => lane(u) - 0.02), "rgba(255,255,255,.7)", 0.018, null);
+    s.stops((u, i, k) => { const p = s.on(lane, u), a = Math.sin(now * 3 + i * 1.6) * 0.22; s.pic(c, i % 2 ? "lolly" : "candy", p[0], p[1], (i % 2 ? 0.4 : 0.36) * k, a); });
+  }; }, at(s, u) { s.bits({ shape: "rect", colors: ["#ff5a9a", "#3ac8f0", "#ffd23f", "#8ae05a"], n: 7, speed: [0.9, 2.6], gravity: 8, size: [0.022, 0.04], life: [0.4, 0.7] }, s.on(q => s.weave(q), u)); } },
+  // a lemon that rolls along the word and leaves its peel behind it in one long curl
+  "Little Lemons": { needs: ["lemon"], reach: 0.1, play(s) { return (c, now) => {
+    const f = 11, lane = (u: number) => -0.5 + Math.sin(u * f) * 0.13, run = (front: boolean) => { for (let j = Math.floor((s.tail * f / Math.PI) - 0.5); j * Math.PI / f <= s.head + 0.3; j++) { const a = (j - 0.5) * Math.PI / f, b = (j + 0.5) * Math.PI / f; if (((j % 2) + 2) % 2 === (front ? 0 : 1)) { const pts = s.path(lane, a, b, 0.035); if (pts.length > 1) { line(c, pts, front ? "#ffd81e" : "#fff6c8", front ? 0.085 : 0.06, front ? "#b07a08" : "#d0b060", 0.016); if (front) line(c, pts, "#ffee7a", 0.022, null); } } } };
+    run(false); run(true);
+    s.each(0.5, (u, i, k) => { const p = s.p(u, i % 2 ? 0.46 : -0.36), y = p[1] + Math.sin(now * 3 + i) * 0.02, r = 0.028 * k; c.beginPath(); c.moveTo(p[0], y - r * 1.9); c.quadraticCurveTo(p[0] + r * 1.5, y, p[0], y + r); c.quadraticCurveTo(p[0] - r * 1.5, y, p[0], y - r * 1.9); paint(c, "#ffe23a", 0.012, "#c08a0a"); });
+    const p = s.p(Math.max(-0.3, s.head), -0.6); s.pic(c, "lemon", p[0], p[1] - E.in(s.bye) * 0.4, 0.5, s.head * 4.5, leaving(s));
+  }; }, at(s, u) { s.bits({ shape: "drop", colors: ["#ffd81e", "#ffec7a"], n: 6, angle: UP, spread: 1.2, speed: [1.2, 3], gravity: 9, size: [0.03, 0.055], life: [0.35, 0.6] }, s.p(u, -0.5)); } },
+  "Seashells": { needs: ["shell", "oyster"], play(s) {
+    // the tide runs along the foot of the word, and turns shells up as it goes
+    return (c, now) => {
+      const run = (o: number, amp: number, f: number, v: number) => (u: number) => 0.47 + o - 0.06 * Math.min(1, (s.head - u) * 3) + Math.sin(u * f - now * v) * amp;
+      for (const [o, amp, f, v, tone, a] of [[-0.085, 0.045, 7, 5, "#1f7ab0", 0.95], [-0.03, 0.04, 8.5, 6.5, "#37a8d8", 1], [0.035, 0.032, 10, 8, "#74d0ee", 1]] as const) {
+        const top = s.path(run(o, amp, f, v)); if (top.length < 2) return;
+        const foot = s.path(u => 0.64 + Math.sin(u * 9 + now * 3) * 0.03).reverse(); c.beginPath(); [...top, ...foot].forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); c.globalAlpha = a; c.fillStyle = tone; c.fill(); c.globalAlpha = 1;
+        line(c, top, "#ffffff", o < -0.05 ? 0.05 : 0.024, o < -0.05 ? "#1a6a9c" : null, 0.014);
+      }
+      s.each(0.19, (u, i, k) => { const p = s.on(run(-0.085, 0.045, 7, 5), u); c.beginPath(); c.arc(p[0], p[1], (0.022 + s.r(i) * 0.024) * k, 0, 7); c.fillStyle = "#fff"; c.fill(); });
+      s.stops((u, i, k, age) => { const p = s.on(run(-0.02, 0.04, 8.5, 6.5), u + 0.44), hop = Math.sin(clamp(age / 0.3) * Math.PI) * 0.28; s.pic(c, i % 2 ? "oyster" : "shell", p[0], p[1] - hop, 0.33 * Math.min(1.1, k), (1 - clamp(age / 0.3)) * 3 + Math.sin(now * 3 + i) * 0.14); });
+      // it breaks at the front
+      if (!s.bye) { const h = s.on(run(-0.09, 0.04, 7, 5), s.head); for (let i = 0; i < 4; i++) s.puff(c, "#ffffff", "#8ac8e8", h[0] + 0.02 - i * 0.055, h[1] - 0.01 + Math.sin(now * 12 + i * 2) * 0.03, 0.075 - i * 0.008); }
+    };
+  }, at(s, u) { s.bits({ shape: "bubble", colors: ["#bfe8ff", "#7ac8f0"], n: 4, angle: UP, spread: 0.8, speed: [0.8, 1.9], gravity: 3, size: [0.03, 0.055], life: [0.4, 0.7], jitter: 0.2 }, s.p(u + 0.3, 0.36)); } },
+  "Quills": { needs: ["quill"], reach: 0.4, play(s) {
+    // one line of ink with a loop under every letter
+    const pen = (u: number): Pt => { const a = (u + 0.5) * TAU * 2.5; return [u - Math.sin(a) * 0.16, 0.47 + Math.cos(a) * 0.115]; };
+    return (c, now) => {
+      const pts = s.path(pen, s.tail, s.head, 0.025); line(c, pts, "#3434b8", 0.036, "#8c8cf6", 0.012);
+      const p = s.on(pen, s.head), up = E.in(s.bye), busy = Math.min(1, (s.last + 0.42 - s.head) * 6);
+      s.pic(c, "quill", p[0] + 0.24 + up * 0.5, p[1] - 0.33 - up * 0.9, 0.8, 0.06 + Math.sin(now * 40) * 0.05 * busy + Math.sin(now * 2.5) * 0.03, leaving(s));
+    };
   } },
-  "Snow": { play(t) {
-    const b = t.back, hit = 0.2, lumps = Array.from({ length: 7 }, (_, i) => 0.09 + 0.07 * Math.sin(i * 1.9) ** 2);
-    t.put(0, hit, (c, k) => { const x = b * lerp(1.7, 0.02, k), y = lerp(-0.9, -0.62, k) - Math.sin(Math.PI * k) * 0.45; for (let q = 1; q < 4; q++) t.puff(c, "#ffffff", "#9ab8dc", x + b * q * 0.13, y - 0.02 * q, 0.1 - q * 0.02, 0.6 - q * 0.12); t.puff(c, "#eef6ff", "#5a80b8", x, y, 0.24, 1, k * 9); });
-    // it bursts, and leaves a cap of snow that slides off the back
-    t.put(hit, 1, (c, k, now) => {
-      const slide = E.in(seg(now, 0.5, 1)), grow = E.back(clamp(now / 0.14));
-      c.save(); c.translate(b * slide * 0.5, slide * 0.75); c.rotate(b * slide * 0.7); c.globalAlpha = Math.min(1, (1 - k) * 4);
-      c.beginPath(); c.moveTo(-0.52, -0.46); lumps.forEach((h, i) => { const x = -0.52 + (i + 0.5) / 7 * 1.04; c.quadraticCurveTo(x - 0.05, -0.5 - h * 1.9 * grow, x + 0.075, -0.5 - h * grow); }); c.lineTo(0.52, -0.46); for (let i = 5; i >= 0; i--) c.quadraticCurveTo(-0.52 + (i + 0.5) / 6 * 1.04, -0.46 + (i % 2 ? 0.17 : 0.07) * grow, -0.52 + i / 6 * 1.04, -0.46); c.closePath(); paint(c, "#ffffff", 0.026, "#7a9cc8"); c.restore();
-      if (now < 0.45) { const e = E.out(now / 0.45); for (let i = 0; i < 7; i++) { const a = -2.9 + i * 0.44; t.puff(c, "#ffffff", "#a4c0e0", Math.cos(a) * e * 0.62, -0.62 + Math.sin(a) * e * 0.44, 0.13 * (1 - e * 0.5), 1.3 * (1 - e), i); } }
-    });
-    t.cue(hit, () => t.bits({ shape: "flake", colors: ["#8ac4f0", "#c4e4ff"], n: 8, angle: UP, spread: 1.4, speed: [1, 3], gravity: 3.4, size: [0.07, 0.12], life: [0.6, 1] }, [0, -0.6]));
-  } },
-  "Pixels": { play(t) {
-    const g = 0.125, tones = ["#ffffff", "#ffe14a", "#ff9a1e", "#ff3ca0", "#8a3af0", "#3a3a8a"], cells: { x: number; y: number; d: number; r: number }[] = [];
-    for (let x = -6; x <= 6; x++) for (let y = -6; y <= 6; y++) { const d = Math.hypot(x, y); if (d <= 6.3) cells.push({ x, y, d, r: Math.random() }); }
-    // drawn like an old arcade explosion: a new picture twelve times a second
-    t.put(0, 0.6, (c, k) => { const f = Math.floor(k * 8), out = [1.2, 2.6, 4, 5.2, 6, 6.4, 6.4, 6.4][f]!, inn = [-1, -1, 1.6, 3.2, 4.3, 4.6, 4.9, 5.2][f]!, thin = [0, 0, 0.05, 0.2, 0.4, 0.62, 0.8, 0.92][f]!;
-      for (const p of cells) { if (p.d > out || p.d < inn || p.r < thin) continue; const x = p.x * g - g / 2, y = -0.5 + p.y * g - g / 2, tone = tones[Math.min(5, Math.floor((p.d - inn) / Math.max(1, out - inn) * 2.2 + f * 0.55))]!; c.fillStyle = tone; c.fillRect(x, y, g * 0.96, g * 0.96); c.fillStyle = "rgba(255,255,255,.4)"; c.fillRect(x, y, g * 0.96, g * 0.2); c.fillStyle = "rgba(20,10,50,.3)"; c.fillRect(x, y + g * 0.76, g * 0.96, g * 0.2); } });
-    [[-0.6, -1], [0.45, -1.25], [-0.2, -1.5]].forEach(([x, y], i) => t.put(0.22 + i * 0.07, 0.4, (c, k) => { const s = 0.15, f = Math.floor(k * 5); if (f === 3) return; const X = Math.round(x! / g) * g, Y = Math.round((y! + k * 0.45) / g) * g; c.fillStyle = "#2a2060"; c.fillRect(X - s / 2 - 0.03, Y - s / 2 - 0.03, s + 0.06, s + 0.06); c.fillStyle = pick(["#39e08a", "#3ac8f0", "#ff3ca0"], i); c.fillRect(X - s / 2, Y - s / 2, s, s); c.fillStyle = "#fff"; c.fillRect(X - s / 2, Y - s / 2, s * 0.35, s * 0.35); }));
-  } },
-  "Blossoms": { play(t) {
-    const b = t.back;
-    t.put(0, 1.2, (c, k, now) => { for (const [x, y, r, wait, tone] of [[b * 0.4, -0.58, 0.4, 0, "#ffb4d0"], [-b * 0.22, -0.72, 0.28, 0.12, "#ffd4e4"], [b * 0.06, -0.98, 0.21, 0.22, "#ff94bc"]] as const) { c.save(); c.globalAlpha = Math.min(1, (1 - k) * 4); c.translate(x, y); c.rotate(b * (0.4 - now * 0.35)); flower(c, r, seg(now, wait, wait + 0.42), tone, "#f0588a", "#ffd23f"); c.restore(); } });
-    [0, 1, 2].forEach(i => { const p = rand(0, 6); t.put(0.6 + i * 0.09, 0.75, (c, k) => { c.globalAlpha = Math.min(1, (1 - k) * 3); c.translate(b * (0.42 - i * 0.26 + k * 0.3) + Math.sin(k * 7 + p) * 0.1, -0.6 + k * 0.95); c.rotate(p + k * 4); c.scale(1, Math.abs(Math.cos(k * 8 + p)) * 0.8 + 0.2); petal(c, 0.2, 0.17, "#ffb4d0", "#f0588a"); }); });
-  } },
-  "Lucky Clovers": { play(t) {
-    t.put(0, 1.2, (c, k, now) => {
-      const up = E.back(clamp(now / 0.24)), spin = E.both(seg(now, 0.5, 0.95)) * TAU, y = -0.5 - up * 0.52, lean = Math.sin(now * 5) * 0.08 * t.back;
-      c.globalAlpha = Math.min(1, (1 - k) * 4); line(c, [[0, -0.48], [lean * 0.6, (y - 0.48) / 2], [lean, y]], "#3f9a3a", 0.06);
-      c.translate(lean, y); c.scale(Math.cos(spin) || 0.01, 1);
-      for (let i = 0; i < 4; i++) { const q = E.back(seg(now, 0.13 + i * 0.075, 0.32 + i * 0.075)); if (q <= 0.02) continue; c.save(); c.rotate(-Math.PI * 0.75 + i * Math.PI / 2); c.scale(q, q); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(0.1, -0.3, 0.38, -0.26, 0.31, -0.02); c.bezierCurveTo(0.38, 0.26, 0.1, 0.3, 0, 0); c.closePath(); paint(c, "#4fc04a", 0.03); c.beginPath(); c.moveTo(0.05, 0); c.lineTo(0.25, 0); c.strokeStyle = "#b4f098"; c.lineWidth = 0.03; c.stroke(); c.restore(); }
-    });
-    t.put(0.86, 0.36, (c, k) => star4(c, t.back * -0.28, -1.26, 0.25 * Math.sin(Math.PI * k), k * 1.6, "#fff3a8", "#a8780a"));
-    t.cue(0.42, () => t.bits({ shape: "glint", colors: ["#ffc81e", "#6ad05a"], n: 8, speed: [0.9, 2.2], gravity: 3, size: [0.025, 0.045], life: [0.4, 0.7] }, [0, -1]));
-  } },
-  "Sweet Tooth": { needs: ["lolly", "candy"], play(t) {
-    const b = t.back;
-    if (t.n % 2) { t.put(0, 1.05, (c, k, now) => { c.beginPath(); c.rect(-2, -3, 4, 2.52); c.clip(); const up = k < 0.78 ? E.back(clamp(now / 0.24)) : 1 - E.in((k - 0.78) / 0.22), rock = Math.sin(now * 11) * 0.24 * (1 - k); t.pic(c, "lolly", rock * 0.4, -0.5 + 0.42 - up * 0.84, 0.94, rock); }); }
-    else t.put(0, 1.05, (c, k, now) => { const y = -0.72 - Math.abs(Math.sin(now * 7.5)) * 0.5 * (1 - k), sq = Math.max(0, 1 - Math.abs(Math.sin(now * 7.5)) * 4); t.pic(c, "candy", b * now * 0.3, y, 0.74 * Math.min(1, now / 0.1), b * now * 5, Math.min(1, (1 - k) * 5), 1 + sq * 0.18, 1 - sq * 0.2); });
-    t.cue(0.06, () => t.bits({ shape: "rect", colors: ["#ff5a9a", "#3ac8f0", "#ffd23f", "#8ae05a"], n: 12, angle: UP, spread: 1.1, speed: [1.6, 3.8], gravity: 9, size: [0.03, 0.055], life: [0.5, 0.8] }, [0, -0.55]));
-  } },
-  "Little Lemons": { needs: ["lemon"], play(t) {
-    const b = t.back, hit = 0.2, floor = -0.76;
-    t.put(0, 1.05, (c, k, now) => {
-      const a = now - hit, sq = Math.exp(-(((a - 0.03) / 0.055) ** 2)), y = now < hit ? lerp(-2, floor, (now / hit) ** 2) : a < 0.09 ? floor : floor - 0.72 * (1 - ((a - 0.35) / 0.26) ** 2) , x = a > 0.09 ? b * (a - 0.09) * 0.95 : 0;
-      t.pic(c, "lemon", x, y + sq * 0.12, 0.7, a > 0.09 ? b * (a - 0.09) * 7 : 0.2, Math.min(1, (1 - k) * 5), 1 + sq * 0.42, 1 - sq * 0.45);
-    });
-    t.put(hit, 0.55, (c, k) => { c.globalAlpha = Math.min(1, (1 - k) * 2); c.beginPath(); c.ellipse(0, -0.48, 0.16 + E.out(k) * 0.32, 0.055, 0, 0, TAU); paint(c, "#ffe23a", 0.018, "#c08a0a"); crown(c, 0, -0.5, 0.36, k, "#ffe23a", "#c08a0a"); });
-    t.cue(hit, () => t.bits({ shape: "drop", colors: ["#ffd81e", "#ffec7a"], n: 9, angle: UP, spread: 1.25, speed: [2, 4.6], gravity: 11, size: [0.05, 0.085], life: [0.4, 0.7] }, [0, -0.55]));
-  } },
-  "Seashells": { needs: ["shell", "oyster"], play(t) {
-    const b = t.back, name = t.n % 2 ? "shell" : "oyster";
-    // a wave runs in over the foot of the square, and leaves a shell behind
-    t.put(0, 1.25, (c, k, now) => {
-      c.save(); c.beginPath(); c.rect(-0.5, -0.5, 1, 1); c.clip();
-      const rise = k < 0.35 ? E.out(k / 0.35) : 1 - E.both((k - 0.35) / 0.65), top = 0.5 - rise * 0.4, pts = (o: number): Pt[] => Array.from({ length: 11 }, (_, i) => [-0.5 + i / 10, top + o + Math.sin(i * 1.1 + now * 9 * -b) * 0.035]);
-      for (const [o, tone, a] of [[-0.05, "#ffffff", 0.95], [0.015, "#3ab4d8", 0.8], [0.12, "#1f86b8", 0.75]] as const) { c.globalAlpha = a; c.beginPath(); pts(o).forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.lineTo(0.5, 0.6); c.lineTo(-0.5, 0.6); c.closePath(); c.fillStyle = tone; c.fill(); }
-      c.restore();
-      if (now > 0.24) { const q = E.back(seg(now, 0.24, 0.46)); t.pic(c, name, b * 0.34, 0.36 - Math.sin(seg(now, 0.24, 0.5) * Math.PI) * 0.4, 0.5 * q, b * (1 - q) * 3 + Math.sin(now * 4) * 0.06, Math.min(1, (1 - k) * 5)); }
-    });
-    t.cue(0.08, () => t.bits({ shape: "bubble", colors: ["#bfe8ff", "#7ac8f0"], n: 5, angle: UP, spread: 0.7, speed: [0.8, 2], gravity: 2.5, size: [0.035, 0.07], life: [0.5, 0.8], jitter: 0.35 }, [0, 0.3]));
-  } },
-  "Quills": { needs: ["quill"], play(t) {
-    const way = (k: number): Pt => { const x = -0.5 + k * 1.0; return [x, 0.4 + Math.sin(k * TAU) * 0.075 - (k > 0.86 ? (k - 0.86) * 0.7 : 0)]; };
-    t.put(0, 1.15, (c, k, now) => {
-      const e = E.both(clamp(now / 0.46)), pts: Pt[] = []; for (let q = 0; q <= e; q += 0.05) pts.push(way(q)); pts.push(way(e));
-      c.globalAlpha = Math.min(1, (1 - k) * 3); taper(c, pts, "#2c2c8c", 0.085); if (now > 0.42) { c.beginPath(); c.arc(-0.42, 0.3, 0.035, 0, 7); c.arc(-0.31, 0.27, 0.026, 0, 7); c.fillStyle = "#2c2c8c"; c.fill(); }
-      const p = way(e), lift = E.in(seg(now, 0.52, 1.1)), wig = Math.sin(now * 38) * 0.05 * (now < 0.46 ? 1 : 0);
-      t.pic(c, "quill", p[0] - 0.3 - lift * 0.4, p[1] - 0.42 - lift * 0.8, 1.02, wig - lift * 0.4, Math.min(1, now * 14, (1 - lift) * 3), -1);
-    });
-  } },
-  "Little Flames": { play(t) {
-    const list = [-0.4, -0.21, 0, 0.2, 0.39].map((x, i) => ({ x, wait: Math.abs(i - 2) * 0.045, h: [0.42, 0.66, 0.9, 0.62, 0.4][i]!, p: rand(0, 6) }));
-    t.put(0, 0.85, (c, _k, now) => {
-      for (const f of list) { const k = seg(now, f.wait, 0.8), h = f.h * Math.min(1, k / 0.18) * Math.min(1, (1 - k) / 0.4) * (0.86 + 0.14 * Math.sin(now * 31 + f.p)); flame(c, f.x, -0.47, 0.3, h, Math.sin(now * 17 + f.p) * 0.9); }
-    });
-    t.every(0.08, 0.5, 0.11, () => t.bits({ shape: "spark", colors: ["#ff8a1a", "#ffc23a"], n: 2, size: [0.03, 0.05], speed: [0.6, 1.6], angle: UP, spread: 0.5, gravity: -1.5, life: [0.35, 0.6] }, [rand(-0.35, 0.35), -0.9]));
-    t.put(0.6, 0.5, (c, k) => { for (const x of [-0.18, 0.14]) t.puff(c, "#b8b2be", "#7a7486", x + Math.sin(k * 5 + x * 9) * 0.05, -0.7 - k * 0.5, 0.09 + k * 0.09, (1 - k) * 0.55); });
-  } },
-  "Static": { play(t) {
-    const step = t.calm ? 0.24 : 0.07; let drawnAt = -1, arcs: Pt[][] = [];
-    t.put(0, 0.72, (c, k, now) => {
-      const f = Math.floor(now / step);
-      if (f !== drawnAt) { drawnAt = f; arcs = Array.from({ length: 4 }, (_, i) => { const p = (i * 0.25 + f * 0.17) % 1, a = edgeAt(p, 0.5), b = edgeAt(p + rand(0.17, 0.27), 0.5); return jag(a, b, 5, 0.12); }); arcs.push(jag(edgeAt(f * 0.31, 0.5), [rand(-0.7, 0.7), rand(-1.15, -0.8)], 5, 0.13)); }
-      const a = Math.min(1, (1 - k) * 3); c.globalAlpha = a; for (const p of arcs) { line(c, p, "#2448e8", 0.115, null); line(c, p, "#ffe23a", 0.042, null); } for (const p of arcs) t.glow(c, "#5a8aff", p[0]![0], p[0]![1], 0.17, a * 0.8);
-    });
-    t.every(0, 0.45, 0.1 / t.few, (_k, i) => t.bits({ shape: "spark", colors: ["#3a7af0", "#ffd23f"], n: 2, speed: [0.8, 2.4], gravity: 3, size: [0.022, 0.04], life: [0.25, 0.45] }, edgeAt(i * 0.29, 0.5)));
-  } },
-  "Moonlight": { needs: ["icon:moon"], play(t) {
-    const b = t.back, stars = [[-0.52, -1.12, 0.12], [0.5, -1.0, 0.16], [0.24, -1.42, 0.1], [-0.2, -1.52, 0.13]].map(([x, y, r], i) => ({ x: x! * -b, y: y!, r: r!, wait: 0.14 + i * 0.09 }));
-    t.put(0, 1.25, (c, k, now) => {
-      const a = Math.PI * (1.05 - E.both(clamp(now / 0.55)) * 0.52 - seg(k, 0.62, 1) ** 2 * 0.45), x = b * Math.cos(a) * -0.72, y = -0.32 - Math.sin(a) * 0.7, on = Math.min(1, now * 7, (1 - k) * 3.4);
-      t.glow(c, "#6a7ae0", x, y, 0.72, on * 0.6); t.glow(c, "#ffe08a", x, y, 0.42, on * 0.7); t.pic(c, "icon:moon", x, y, 0.66, Math.sin(now * 3) * 0.12, on);
-      for (const s of stars) { const q = seg(now, s.wait, s.wait + 0.2); c.globalAlpha = on; star4(c, s.x, s.y, s.r * E.back(q) * (0.8 + 0.2 * Math.sin(now * 12 + s.wait * 40)), 0, "#fff3b8", "#5a62b8"); }
-    });
-  } },
-  "Sunshine": { needs: ["sun"], play(t) {
-    t.put(0, 1.2, (c, k, now) => {
-      c.beginPath(); c.rect(-3, -4, 6, 3.52); c.clip();
-      const up = k < 0.68 ? E.back(clamp(now / 0.34)) : 1 - E.both((k - 0.68) / 0.32), y = -0.2 - up * 0.62;
-      t.glow(c, "#ff9a1e", 0, y, 1.15 * up, 0.5);
-      for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + now * 0.9, r0 = 0.5, r1 = (i % 2 ? 0.72 : 0.92) * up; if (r1 < r0) continue; c.save(); c.translate(0, y); c.rotate(a); c.beginPath(); c.moveTo(r0, -0.06); c.lineTo(r1, 0); c.lineTo(r0, 0.06); c.closePath(); paint(c, i % 2 ? "#ffb01e" : "#ffd84a", 0.018, "#c0600a"); c.restore(); }
-      t.pic(c, "sun", 0, y, 0.98 * (0.6 + up * 0.4), now * 0.5);
-    });
-  } },
-  "Cupcake Crumbs": { needs: ["cupcake"], play(t) {
-    const b = t.back, floor = -0.86, bites: [number, number, number][] = [[-b * 0.36, floor - 0.28, 0.3], [b * 0.34, floor - 0.1, 0.32], [-b * 0.05, floor + 0.12, 0.6]], when = [0.36, 0.6, 0.84];
-    t.put(0, 1.05, (c, _k, now) => {
-      const y = now < 0.18 ? lerp(-2, floor, (now / 0.18) ** 2) : floor, sq = Math.exp(-(((now - 0.2) / 0.05) ** 2)), shake = when.reduce((s, w) => s + Math.exp(-(((now - w) / 0.05) ** 2)), 0) * 0.05;
-      c.beginPath(); c.rect(-3, -4, 6, 8); bites.forEach(([x, y0, r], i) => { if (now < when[i]!) return; for (let q = 0; q < 5; q++) { const a = q * TAU / 5; c.moveTo(x + Math.cos(a) * r * 0.55 + r * 0.55, y0 + Math.sin(a) * r * 0.55); c.arc(x + Math.cos(a) * r * 0.55, y0 + Math.sin(a) * r * 0.55, r * 0.55, 0, TAU, true); } });
-      c.clip("nonzero"); if (now < when[2]!) t.pic(c, "cupcake", shake, y + sq * 0.12, 0.84, 0, 1, 1 + sq * 0.25, 1 - sq * 0.28);
-    });
-    when.forEach((w, i) => t.cue(w, () => t.bits({ shape: "circle", colors: ["#e07a4a", "#ff9ac8", "#ffffff", "#c05a30"], n: i === 2 ? 13 : 7, speed: [0.8, 2.6], gravity: 9, size: [0.03, 0.065], life: [0.4, 0.7] }, [bites[i]![0] * 0.7, bites[i]![1]])));
-  } },
-  "Letter Ghost": { play(t) {
-    const img = letterOf(t.letter, "#b8ccff", "#3a4aa8"), n = 12, side = rand(0, 1) < 0.5 ? 1 : -1;
-    t.put(0, 1.15, (c, k, now) => {
-      const y = -E.both(clamp(k * 1.25)) * 1.05, x = Math.sin(now * 4.4) * 0.13 * side, size = 0.86 + k * 0.4, a = Math.min(1, k * 7, (1 - k) * 2.6);
-      t.glow(c, "#7a90f0", x, y - 0.05, 0.75, a * 0.4); c.globalAlpha = a * 0.95;
-      // it ripples from the feet up, like cloth
-      for (let i = 0; i < n; i++) { const u = i / n, sway = Math.sin(now * 9 - u * 5) * 0.1 * u * u; c.drawImage(img, 0, u * 128, 128, 128 / n + 1, x - size / 2 + sway, y - size / 2 + u * size, size, size / n + 0.012); }
-      const blink = now % 0.55 > 0.48 ? 0.15 : 1; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(x + s * 0.12 * size, y - 0.07 * size, 0.062 * size, 0.09 * size * blink, 0, 0, 7); paint(c, "#ffffff", 0.018, "#26307a"); c.beginPath(); c.arc(x + s * 0.12 * size + t.back * 0.02, y - 0.05 * size, 0.032 * size * blink, 0, 7); c.fillStyle = "#26307a"; c.fill(); }
-      c.beginPath(); c.ellipse(x, y + 0.1 * size, 0.05 * size, 0.06 * size * (0.6 + 0.4 * Math.sin(now * 8)), 0, 0, 7); c.fillStyle = "#26307a"; c.fill();
-    });
-  } },
-  "Square Waves": { play(t) {
-    ["#ff4a90", "#ffb01e", "#2a94ee", "#35b85a"].forEach((tone, i) => t.put(i * 0.085, 0.62, (c, k) => {
-      const e = E.out(k), h = 0.48 + e * (0.36 - i * 0.03), w = 0.13 * (1 - k) ** 1.3; c.rotate((i % 2 ? -1 : 1) * e * 0.4); c.globalAlpha = Math.min(1, (1 - k) * 3);
-      c.beginPath(); c.roundRect(-h, -h, h * 2, h * 2, 0.12 + e * 0.1); c.lineWidth = w + 0.045; c.strokeStyle = INK; c.stroke(); c.lineWidth = w; c.strokeStyle = tone; c.stroke();
-    }));
-    t.put(0.05, 0.7, (c, k) => { for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + Math.PI / 4 + k * 0.7, r = 0.5 + E.out(k) * 0.75, s = 0.2 * (1 - k); c.save(); c.translate(Math.cos(a) * r, Math.sin(a) * r); c.rotate(k * 6); c.beginPath(); c.roundRect(-s / 2, -s / 2, s, s, 0.03); paint(c, ["#ffb01e", "#2a94ee", "#ff4a90", "#35b85a"][i]!, 0.022); c.restore(); } });
-  } },
-  "Neighbor Nudge": { play(t) {
-    t.shove(0.12, 0);
-    t.put(0, 0.5, (c, k) => { const e = E.out(k); c.globalAlpha = Math.min(1, (1 - k) * 2.6); for (let i = 0; i < 4; i++) { c.save(); c.rotate(i * Math.PI / 2); for (const o of [0, 0.15]) { const r = 0.5 + o + e * 0.24; c.beginPath(); c.arc(0, 0, r, -0.36 + o * 0.6, 0.36 - o * 0.6); c.lineWidth = 0.105 * (1 - k * 0.5); c.strokeStyle = "#0e5a80"; c.stroke(); c.lineWidth = 0.06 * (1 - k * 0.5); c.strokeStyle = "#4ad0ff"; c.stroke(); } c.restore(); } });
-    t.put(0, 0.42, (c, k) => { for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as Pt[]) { const r = 0.52 + E.out(k) * 0.24; star4(c, x * r, y * r, 0.17 * Math.sin(Math.PI * Math.sqrt(k)), k * 2, "#ffe95a", "#a8780a"); } });
-  } },
+  // a wall of fire that runs along the word like a lit fuse
+  "Little Flames": { play(s) { return (c, now) => {
+    line(c, s.path(-0.46), "#c0300a", 0.07, "#4a1408", 0.014); line(c, s.path(-0.46), "#ffb02e", 0.026, null);
+    const all: [number, number, number, number][] = []; s.each(0.1 / Math.max(0.8, s.few), (u, i, k) => { const p = s.p(u, -0.45), near = Math.exp(-(((s.head - 0.15 - u) / 0.28) ** 2)) * (s.bye ? 0.4 : 1); all.push([p[0], p[1], (0.17 + s.r(i) * 0.12 + near * 0.3) * Math.min(1, k) * (0.8 + 0.2 * Math.sin(now * 21 + i * 2.3)), Math.sin(now * 12 + i * 1.7) * 0.85]); }, -0.46, 0.18);
+    for (const [x, y, h, w] of all) flame(c, x, y, 0.2, h, w);
+  }; }, at(s, u) { s.bits({ shape: "spark", colors: ["#ff8a1a", "#ffc23a"], n: 5, size: [0.02, 0.04], speed: [0.6, 1.8], angle: UP, spread: 0.6, gravity: -1.5, life: [0.4, 0.75] }, s.p(u, -0.6)); } },
+  // a live wire: the current runs back and forth between the first letter and the last
+  "Static": { play(s) { return (c, now) => {
+    const f = Math.floor(now / (s.calm ? 0.26 : 0.07)), strand = (o: number, far: number): Pt[] => { const out: Pt[] = []; for (let u = s.tail, i = Math.round(s.tail * 8); u <= s.head; u += 0.125, i++) { const v = s.weave(u, 0.45), k = (s.r(i * 3 + f * 17, o) - 0.5) * far; out.push(s.p(u + (s.r(i + f * 5, o + 1) - 0.5) * 0.06, v + k)); } return out; };
+    for (const [o, far, w] of [[2, 0.22, 0.03], [5, 0.13, 0.05]] as const) { const pts = strand(o, far); if (pts.length < 2) continue; line(c, pts, "#2448e8", w * 2.1, null); line(c, pts, o === 5 ? "#ffe23a" : "#9ac4ff", w * 0.8, null); }
+    s.each(0.5, (u, i, k) => { const p = s.on(q => s.weave(q, 0.45), u); s.glow(c, "#5a8aff", p[0], p[1], 0.2 * k, s.calm ? 0.5 : 0.35 + s.r(i + f, 7) * 0.55); });
+    const h = Math.round(s.tail) + (f % Math.max(1, Math.ceil(s.head - s.tail))); if (h > s.tail && h < s.head) { const a = s.on(q => s.weave(q, 0.45), h), b = s.on(q => -s.weave(q, 0.5), h + 0.5 > s.head ? h : h + 0.44); if (!s.calm) line(c, jag(a, [lerp(a[0], b[0], 0.5), a[1] * 1.25], 3, 0.05), "#ffe23a", 0.022, "#2448e8", 0.014); }
+  }; }, at(s, u) { s.bits({ shape: "spark", colors: ["#3a7af0", "#ffd23f"], n: 5, speed: [0.8, 2.4], gravity: 3, size: [0.018, 0.034], life: [0.25, 0.45] }, s.on(q => s.weave(q), u)); } },
+  // the moon crosses the word on a silver path, and leaves its phases along the way
+  "Moonlight": { needs: ["icon:moon"], reach: 0, play(s) { const lane = (u: number) => -0.52 - 0.1 * Math.abs(Math.sin(u * Math.PI)); return (c, now) => {
+    s.each(0.25, (u, i, k) => { const p = s.on(lane, u); if (i % 2) s.glow(c, "#6a7ae0", p[0], p[1], 0.24 * k, 0.45); });
+    line(c, s.path(lane), "#dce4ff", 0.03, "#5a6ad0", 0.018);
+    s.each(0.25, (u, i, k) => { if (i % 4 === 1) return; const p = s.on(lane, u); star4(c, p[0], p[1] + (i % 2 ? 0.1 : -0.09), 0.055 * k * (0.7 + 0.3 * Math.sin(now * 5 + i * 2)), 0.4, "#fff6c8", "#8a7ae0"); }, -0.25);
+    s.stops((u, i, k) => { if (u > s.head - 0.35 && !s.bye) return; const p = s.on(lane, u), r = 0.12 * k, ph = (i % 5) / 4; if (r <= 0.01) return; c.beginPath(); c.arc(p[0], p[1], r, 0, 7); paint(c, "#3a4488", 0.018, "#dce4ff"); c.beginPath(); c.arc(p[0], p[1], r, UP, -UP); c.ellipse(p[0], p[1], r * Math.abs(1 - ph * 2), r, 0, -UP, UP, ph <= 0.5); c.closePath(); c.fillStyle = "#ffe9a0"; c.fill(); });
+    const p = s.on(lane, Math.max(-0.3, s.head)), a = leaving(s), y = p[1] - 0.1 - E.in(s.bye) * 0.5; s.glow(c, "#6a7ae0", p[0], y, 0.5, 0.55 * a); s.glow(c, "#ffe08a", p[0], y, 0.32, 0.6 * a); s.pic(c, "icon:moon", p[0], y, 0.5, Math.sin(now * 2.6) * 0.14, a);
+  }; } },
+  // sunrise along the word: rays stand up behind the sun as it goes
+  "Sunshine": { needs: ["sun"], reach: 0, play(s) { return (c, now) => {
+    const rays: [Pt, Pt, number][] = []; s.each(0.125, (u, i, k) => { const h = (i % 2 ? 0.2 : 0.13) * k * (0.8 + 0.2 * Math.sin(now * 4 - u * 5)), a = s.p(u, -0.5), b = s.p(u, -0.5 - h); rays.push([a, b, 0.045 * k]); });
+    for (const [tone, more] of [["#b86a08", 0.016], ["#ffc21e", 0]] as const) { c.beginPath(); for (const [a, b, w] of rays) { const q = w + more, dx = s.down ? 0 : q, dy = s.down ? q : 0, L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ex = (b[0] - a[0]) / L * more * 1.6, ey = (b[1] - a[1]) / L * more * 1.6; c.moveTo(a[0] - dx, a[1] - dy); c.lineTo(b[0] + ex, b[1] + ey); c.lineTo(a[0] + dx, a[1] + dy); } c.fillStyle = tone; c.fill(); }
+    line(c, s.path(-0.48), "#ffb01e", 0.085, "#b86a08", 0.018); line(c, s.path(-0.495), "#fff0a0", 0.028, null);
+    const p = s.p(Math.max(-0.3, s.head), -0.56), a = leaving(s), y = p[1] - E.in(s.bye) * 0.5; s.glow(c, "#ffb01e", p[0], y, 0.55, 0.6 * a); c.save(); c.translate(p[0], y); c.rotate(now * 1.2); c.globalAlpha = a; for (let i = 0; i < 10; i++) { c.rotate(TAU / 10); c.beginPath(); c.moveTo(0.2, -0.045); c.lineTo((i % 2 ? 0.36 : 0.3) + Math.sin(now * 6 + i) * 0.015, 0); c.lineTo(0.2, 0.045); c.closePath(); paint(c, "#ffc21e", 0.014, "#b86a08"); } c.restore(); s.pic(c, "sun", p[0], y, 0.46, 0, a);
+  }; } },
+  // icing piped along the word, with sprinkles and a cherry on every letter
+  "Cupcake Crumbs": { play(s) { return (c, now) => {
+    line(c, s.path(-0.46), "#ff8ab8", 0.07, "#a83a68", 0.02);
+    s.each(0.135, (u, i, k, age) => { const p = s.p(u, -0.5), set = 1 + Math.exp(-age * 9) * 0.35; c.save(); c.translate(p[0], p[1]); c.rotate(s.way); c.scale(Math.min(1.05, k), Math.min(1.05, k) * set); c.rotate(-0.55); c.beginPath(); c.ellipse(0, 0, 0.125, 0.08, 0, 0, 7); paint(c, i % 2 ? "#ffb4d4" : "#ff9ac4", 0.016, "#a83a68"); c.beginPath(); c.ellipse(-0.02, -0.03, 0.075, 0.024, 0, 0, 7); c.fillStyle = "#fff0f6"; c.fill(); c.restore(); });
+    s.each(0.09, (u, i, k) => { const p = s.p(u, -0.5 + (s.r(i) - 0.5) * 0.14), a = s.r(i, 1) * 3; line(c, [[p[0] - Math.cos(a) * 0.022 * k, p[1] - Math.sin(a) * 0.022 * k], [p[0] + Math.cos(a) * 0.022 * k, p[1] + Math.sin(a) * 0.022 * k]], pick(["#3ac8f0", "#ffd23f", "#8ae05a", "#a04ad8", "#ffffff"], i), 0.02, null); });
+    s.stops((u, i, k, age) => { const p = s.p(u, -0.63), y = p[1] - (1 - E.land(clamp(age / 0.4))) * 0.6, a = Math.sin(now * 3 + i) * 0.1; line(c, [[p[0], y - 0.05], [p[0] + 0.05 + a * 0.2, y - 0.15 * k]], "#4a8a3a", 0.022, null); ball(c, p[0], y, 0.082 * Math.min(1, k), "#f0384a", "#a81428", 0.02); });
+  }; }, at(s, u) { s.bits({ shape: "rect", colors: ["#3ac8f0", "#ffd23f", "#8ae05a", "#ff5a9a"], n: 6, angle: UP, spread: 1.1, speed: [1, 2.6], gravity: 8, size: [0.02, 0.035], life: [0.4, 0.65] }, s.p(u, -0.55)); } },
+  // the letters' ghosts float off in a line, holding hands
+  "Letter Ghost": { reach: 0.2, play(s) { return (c, now) => {
+    const at = (u: number): Pt => { const p = s.p(u, -0.52); return [p[0] + Math.sin(now * 2 + u * 2) * 0.02, p[1] + Math.sin(now * 4.4 - u * 1.8) * 0.055]; }, seen: { p: Pt; k: number; i: number; age: number }[] = [];
+    s.stops((u, i, k, age) => seen.push({ p: at(u), k: Math.min(1.05, k), i, age })); const span = s.path((u: number): Pt => { const a = at(Math.floor(u)), b = at(Math.min(Math.floor(u) + 1, s.last)), f = u - Math.floor(u), v = lerp(a[s.down ? 0 : 1], b[s.down ? 0 : 1], f); return [u, (s.down ? -v : v) + 0.06 + Math.sin(f * Math.PI) * 0.07]; }, Math.max(0, s.tail));
+    for (const q of seen) s.glow(c, "#6a8af0", q.p[0], q.p[1], 0.3 * q.k, 0.6); line(c, span, "#dfe8ff", 0.04, "#5a6ad8", 0.018);
+    for (const { p, k, i, age } of seen) { const img = letterOf(s.letters[i] ?? s.letters[i - 1] ?? "A", "#e4ecff", "#5a6ad8"), z = 0.46 * k * (1 + Math.exp(-age * 7) * 0.7); c.save(); c.translate(p[0], p[1] - Math.exp(-age * 7) * 0.15); c.rotate(Math.sin(now * 3 + i) * 0.12); c.drawImage(img, -z / 2, -z / 2, z, z); c.fillStyle = "#2a2f6a"; const blink = Math.sin(now * 1.7 + i * 2) > 0.95 ? 0.15 : 1; for (const o of [-1, 1]) { c.beginPath(); c.ellipse(o * 0.052 * k, -0.03 * k, 0.026 * k, 0.04 * k * blink, 0, 0, 7); c.fill(); } c.restore(); }
+  }; } },
+  // three square waves that step round every letter, out of time with each other
+  "Square Waves": { play(s) { const lane = (far: number, o: number) => (u: number): Pt => { const x = u + o, f = x + 0.5 - Math.floor(x + 0.5), n = Math.floor(x + 0.5), side = n % 2 ? -1 : 1; return f < 0.06 ? [n - 0.5 - o, lerp(-side, side, (f + 0.06) / 0.12) * far] : f > 0.94 ? [n + 0.5 - o, lerp(side, -side, (f - 0.94) / 0.12) * far] : [n - 0.5 - o + (f - 0.06) / 0.88, side * far]; }; return (c, now) => {
+    c.lineJoin = "miter"; for (const [far, o, tone, dark] of [[0.57, 0.07, "#ff4a9a", "#8a1a4a"], [0.5, 0, "#ffb01e", "#8a5a08"], [0.43, -0.07, "#2a94ee", "#14487e"]] as const) { const l = lane(far, o); line(c, s.path(l, undefined, undefined, 0.03), tone, 0.04, dark, 0.012); const span = Math.max(1, s.head - s.tail); for (let j = 0; j < 2; j++) { const u = s.tail + ((now * 1.7 + far * 9 + j * span / 2) % span); if (u < s.head) { const p = s.on(l, u); c.fillStyle = dark; c.fillRect(p[0] - 0.055, p[1] - 0.055, 0.11, 0.11); c.fillStyle = "#fff"; c.fillRect(p[0] - 0.036, p[1] - 0.036, 0.072, 0.072); } } } c.lineJoin = "round";
+  }; } },
+  // a spring that shoves the squares along, one into the next
+  "Neighbor Nudge": { play(s) { return (c, now) => {
+    const lane = (u: number): Pt => { const push = Math.sin(u * 3 - now * 7) * 0.05 * Math.min(1, s.head - s.tail), a = u * 34; return [u + push + Math.cos(a) * 0.035, -0.5 + Math.sin(a) * 0.1]; };
+    line(c, s.path(lane, undefined, undefined, 0.016), "#4ac4f4", 0.036, "#14608e", 0.014);
+    s.each(1, (u, _i, k) => { const p = s.p(u, -0.5); c.save(); c.translate(p[0], p[1]); c.rotate(s.way); c.beginPath(); c.roundRect(-0.045 * k, -0.17 * k, 0.09 * k, 0.34 * k, 0.03); paint(c, "#ffc81e", 0.018, "#8a5a08"); c.restore(); }, -0.5);
+    // the shove, as it lands
+    s.stops((u, _i, _k, age) => { const e = clamp(age / 0.45); if (e >= 1) return; c.globalAlpha = 1 - e; for (const q of [0, 0.09]) { const w = 0.52 + E.out(e) * 0.12 + q; for (const side of [-1, 1]) { const a = s.p(u + 0.18, side * w), b = s.p(u - 0.18, side * w); line(c, [a, b], "#2a94ee", 0.035, null); } } c.globalAlpha = 1; });
+  }; }, at(s) { s.shove(0.09, 0); } },
+
   ...GRAND
 };

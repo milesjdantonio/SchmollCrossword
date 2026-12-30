@@ -179,7 +179,7 @@ declare global {
     };
   };
   const WinStage: { play(item: { name: string }, board?: Element): boolean; warm(item: { name: string } | null | undefined): void; left(): number; stop(): void } | undefined;
-  const TrailStage: { play(item: { name: string }, cell: HTMLElement, letter?: string): boolean; show(item: { name: string }, x: number, y: number, size: number): boolean; warm(item: { name: string } | null | undefined): void; names(): string[] } | undefined;
+  const TrailStage: { play(item: { name: string }, cell: HTMLElement, letter?: string): boolean; show(item: { name: string }, x: number, y: number, size: number): boolean; done(): void; warm(item: { name: string } | null | undefined): void; names(): string[] } | undefined;
   const Achievements: { announce(...args: any[]): any; campaign(...args: any[]): any; LIST: Achievement[]; load(): { unlocked: Record<string, string> }; onWin(info: object, world: string): Achievement[] };
   interface CampaignApi {
     hero(): { name?: string } | null | undefined;

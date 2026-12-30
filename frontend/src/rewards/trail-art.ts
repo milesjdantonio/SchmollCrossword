@@ -174,3 +174,28 @@ export function gift(c: C, size: number, up: number, turn: number, lid = true): 
 export function cloud(c: C, size: number, light = "#8a94b4", dark = "#4a5272"): void {
   box(c, size, () => { part(c, "M8.500 24.500C3.500 24.500 1.500 21 1.800 18C2.100 14.800 5 12.800 7.600 13C8 8.500 12 6 16 6.500C19.500 6.900 22 9 22.800 11.800C27 11.300 30.200 14 30.200 18C30.200 22 27.500 24.500 23.500 24.500Z", dark, 1.6); part(c, "M8.500 21.500C5 21.500 3.200 19.800 3.300 17.500C3.500 15.300 6 14.200 8.800 14.800C8.800 10.500 12.500 7.800 16 8.200C19.200 8.600 21.300 10.800 21.700 13.500C25.500 12.500 28.700 14.500 28.700 17.700C28.700 20 26.800 21.500 23.500 21.500C19.500 23 12 23 8.500 21.500Z", light, 0); });
 }
+/** a leaf growing from x, y */
+export function leaf(c: C, x: number, y: number, len: number, turn: number, color: string, vein = "#d8f4a8", wide = 0.42, ink = 0.018): void {
+  if (len <= 0.01) return;
+  c.save(); c.translate(x, y); c.rotate(turn);
+  c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(len * 0.4, -len * wide * 1.3, len, 0); c.quadraticCurveTo(len * 0.4, len * wide * 1.3, 0, 0); c.closePath(); paint(c, color, ink);
+  c.beginPath(); c.moveTo(len * 0.08, 0); c.lineTo(len * 0.72, 0); c.strokeStyle = vein; c.lineWidth = len * 0.07; c.stroke();
+  c.restore();
+}
+/** balls that run into one another as one thing (a bank of cloud, snow, smoke): outlined all round, shaded, then lit from above */
+export function bank(c: C, balls: [number, number, number][], shade: string, tone: string, light: string, ink: string | null = INK, edge = 0.028): void {
+  if (!balls.length) return;
+  const all = (dx: number, dy: number, k: number, more: number, color: string) => { c.beginPath(); for (const [x, y, r] of balls) { const q = r * k + more; if (q <= 0) continue; c.moveTo(x + dx + q, y + dy); c.arc(x + dx, y + dy, q, 0, 7); } c.fillStyle = color; c.fill(); };
+  if (ink) all(0, 0, 1, edge, ink);
+  all(0, 0, 1, 0, shade); all(-0.008, -0.026, 0.86, 0, tone); all(-0.02, -0.055, 0.46, 0, light);
+}
+/** stripes across a line, that travel along it: every `gap`, moved on by `shift` */
+export function stripes(c: C, pts: Pt[], color: string, width: number, gap: number, shift = 0, slant = 0.5, thick = 0.4): void {
+  let far = -(((shift % gap) + gap) % gap); c.beginPath();
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1]!, b = pts[i]!, dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); if (!l) continue;
+    far += l;
+    while (far >= 0) { const k = 1 - far / l, x = a[0] + dx * k, y = a[1] + dy * k, w = width / 2, nx = -dy / l * w, ny = dx / l * w, sx = dx / l * w * slant, sy = dy / l * w * slant; if (k >= 0) { c.moveTo(x + nx + sx, y + ny + sy); c.lineTo(x - nx - sx, y - ny - sy); } far -= gap; }
+  }
+  c.strokeStyle = color; c.lineWidth = gap * thick; c.lineCap = "butt"; c.stroke(); c.lineCap = "round";
+}

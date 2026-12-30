@@ -1,5 +1,5 @@
-// Every typing trail has a scene of its own, with all its pictures; each can be drawn from start to end in every
-// situation without asking the canvas for something impossible, and leaves it as it found it.
+// Every typing trail has a scene of its own, with all its pictures. Each runs along the word as one thing, can be drawn
+// from start to end in every situation without asking the canvas for something impossible, and leaves it as it found it.
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -25,17 +25,17 @@ function paper() {
 }
 
 describe("typing trails", () => {
-  let SCENES: typeof import("../rewards/trail-scenes").SCENES, Trail: typeof import("../rewards/trail-stage").Trail, trailStage: typeof import("../rewards/trail-stage").trailStage, MODELS: Record<string, unknown>;
-  let calm = false, motion = "full";
+  let SCENES: typeof import("../rewards/trail-scenes").SCENES, Strand: typeof import("../rewards/trail-stage").Strand, trailStage: typeof import("../rewards/trail-stage").trailStage, MODELS: Record<string, unknown>;
+  let calm = false, rushing = false, motion = "full";
   const bursts: { size: number[]; x: number; y: number }[] = [], added: { update(dt: number): boolean; draw(c: unknown): void }[] = [];
   beforeAll(async () => {
     vi.stubGlobal("Path2D", class {});
     vi.stubGlobal("Image", class { decode() { return Promise.reject(new Error("no pictures here")); } });
     vi.stubGlobal("FX", { W: 1200, H: 800, art: { halo: () => ({}) }, burst: (o: never) => bursts.push(o), add: (o: never) => added.push(o) });
-    vi.stubGlobal("U", { motion: () => motion, calm: () => calm });
+    vi.stubGlobal("U", { motion: () => motion, calm: () => calm, rushing: () => rushing });
     HTMLCanvasElement.prototype.getContext = (() => paper().ctx) as never;
     ({ SCENES } = await import("../rewards/trail-scenes"));
-    ({ Trail, trailStage } = await import("../rewards/trail-stage"));
+    ({ Strand, trailStage } = await import("../rewards/trail-stage"));
     ({ MODELS } = await import("../rewards/models") as unknown as { MODELS: Record<string, unknown> });
   });
 
@@ -52,39 +52,72 @@ describe("typing trails", () => {
       const n = full.replace("icon:", "");
       expect((full === n && painted.includes(n)) || n in MODELS || new RegExp(`\\b${n}: `).test(glyphs), `${name}: ${full}`).toBe(true);
     }
-    const used = [...(read("rewards/trail-scenes.ts") + read("rewards/trail-grand.ts")).matchAll(/t\.pic\(c, "([^"]+)"/g)].map(m => m[1]!), asked = Object.values(SCENES).flatMap(s => s.needs ?? []);
+    const used = [...(read("rewards/trail-scenes.ts") + read("rewards/trail-grand.ts")).matchAll(/s\.pic\(c, "([^"]+)"/g)].map(m => m[1]!), asked = Object.values(SCENES).flatMap(s => s.needs ?? []);
     for (const n of used) expect(asked, n).toContain(n);
     for (const n of painted) expect(existsSync(resolve(__dirname, `../../../web/img/fx/stage/${n}.webp`)), n).toBe(true);
   });
-  it.each([["across", false, [-1, 0], false], ["down", true, [0, -1], false], ["alone, with less flashing", false, null, true]] as const)("draws each one from start to end: %s", (_, down, from, quiet) => {
-    calm = quiet;
+  /** types a word of `n` letters, one every `pace` seconds, and draws every frame until the trail has gone */
+  const run = (s: import("../rewards/trail-stage").Strand, at: number[], pace: number, ctx: CanvasRenderingContext2D) => {
+    let t = 0, i = 0;
+    do { while (i < at.length && t >= i * pace) { if (at[i]) s.grow(at[i]!, "BCDEFGHI"[i]!); i++; } s.render(ctx); t += 1 / 30; } while (s.tick(1 / 30) && t < 20);
+    return t;
+  };
+  it.each([
+    ["across", false, [0, 1, 2, 3, 4], 0.23], ["down", true, [0, 1, 2, 3, 4], 0.23], ["a single letter", false, [0], 0.23], ["over squares filled in before", false, [0, 3, 8], 0.4], ["typed very fast", true, [0, 1, 2, 3, 4], 0.06], ["with less flashing", false, [0, 1, 2], 0.3]
+  ] as const)("draws each one from start to end: %s", (how, down, at, pace) => {
+    calm = how === "with less flashing"; rushing = how === "typed very fast";
     const wrong: string[] = [];
-    for (const [name, s] of Object.entries(SCENES)) {
-      const t = new Trail(300, 300, 60, "K", down, from ? [from[0], from[1]] : null), { ctx, state } = paper();
-      bursts.length = 0;
-      s.play(t);
-      expect(t.end, name).toBeGreaterThan(0.4);
-      expect(t.end, name).toBeLessThan(1.7);
-      do t.render(ctx); while (t.tick(1 / 120));
+    for (const [name, scene] of Object.entries(SCENES)) {
+      const { ctx, state } = paper(); bursts.length = 0;
+      const s = new Strand(scene, 300, 300, 60, "K", down), took = run(s, [...at], pace, ctx);
       if (state.wrong) wrong.push(`${name}: ${state.wrong}`);
       expect(state.depth, name).toBe(0);
       expect(state.calls, name).toBeGreaterThan(20);
+      expect(took, name).toBeLessThan(at.length * pace + 3.2);
       for (const b of bursts) expect(Number.isFinite(b.x + b.y + b.size[0]!), name).toBe(true);
+      if (rushing) expect(bursts.length, name).toBe(0);
     }
     expect(wrong).toEqual([]);
-    calm = false;
+    calm = rushing = false;
+  }, 30000);
+  it("keeps the whole word joined: something is drawn beside every letter, and between every two", () => {
+    for (const [name, scene] of Object.entries(SCENES)) {
+      const seen = new Set<number>(), { ctx } = paper(), s = new Strand(scene, 0, 0, 1, "K", false);
+      s.grow(4, "E"); for (let i = 0; i < 80; i++) s.tick(1 / 60);
+      // (where each thing is drawn, in squares along the word)
+      const stack: number[][] = []; let m = [1, 0, 0, 1, 0, 0];
+      const by = (n: number[]) => { m = [m[0]! * n[0]! + m[2]! * n[1]!, m[1]! * n[0]! + m[3]! * n[1]!, m[0]! * n[2]! + m[2]! * n[3]!, m[1]! * n[2]! + m[3]! * n[3]!, m[0]! * n[4]! + m[2]! * n[5]! + m[4]!, m[1]! * n[4]! + m[3]! * n[5]! + m[5]!]; };
+      const mark = (x: number, y: number) => { const u = m[0]! * x + m[2]! * y + m[4]!; if (Number.isFinite(u)) seen.add(Math.round(u * 4)); };
+      const own: Record<string, (...a: number[]) => void> = { save: () => { stack.push([...m]); }, restore: () => { m = stack.pop()!; }, translate: (x, y) => by([1, 0, 0, 1, x!, y!]), scale: (x, y) => by([x!, 0, 0, y!, 0, 0]), rotate: a => by([Math.cos(a!), Math.sin(a!), -Math.sin(a!), Math.cos(a!), 0, 0]), moveTo: mark as never, lineTo: mark as never, arc: (x, y, r) => { mark(x!, y!); mark(x! - r!, y!); mark(x! + r!, y!); }, ellipse: mark as never, bezierCurveTo: (_a, _b, _c, _d, x, y) => mark(x!, y!), quadraticCurveTo: (_a, _b, x, y) => mark(x!, y!), fillRect: mark as never, drawImage: ((_img: unknown, x: number, y: number, w: number, h: number) => mark(x + w / 2, y + h / 2)) as never };
+      s.render(new Proxy(ctx as unknown as Record<string, unknown>, { get: (o, k: string) => own[k] ?? o[k], set: (o, k: string, v) => { o[k] = v; return true; } }) as never);
+      for (let q = 0; q <= 16; q++) expect([q - 1, q, q + 1].some(k => seen.has(k)), `${name}: nothing ${q / 4} squares along`).toBe(true);
+    }
   });
-  it("carries on from the last square, and hands its traveller over", () => {
-    const board = document.createElement("div"), cells = [0, 1].map(i => { const e = document.createElement("div"); e.className = "cell in-word"; e.getBoundingClientRect = () => ({ left: i * 50, top: 100, width: 50, height: 50 }) as DOMRect; board.append(e); return e; });
-    const { ctx } = paper(), item = { name: "Winners" };
-    added.length = 0;
-    trailStage.play(item, cells[0]!, "A");
-    for (let i = 0; i < 24; i++) { added[0]!.update(1 / 60); added[0]!.draw(ctx); }
-    const first = paper(); added[0]!.draw(first.ctx);
-    trailStage.play(item, cells[1]!, "B");
-    const after = paper(); added[0]!.draw(after.ctx);
-    expect(added.length).toBe(2);
-    expect(after.state.calls).toBeLessThan(first.state.calls);
+
+  describe("on a board", () => {
+    // 5 x 5, with a black square in the middle of the second row
+    const make = () => {
+      const board = document.createElement("div");
+      for (let i = 0; i < 25; i++) { const e = document.createElement("div"), c = i % 5, r = Math.floor(i / 5); e.className = i === 7 ? "cell block" : "cell"; e.style.setProperty("--c", `${c + 1}`); e.style.setProperty("--r", `${r + 1}`); e.getBoundingClientRect = () => ({ left: c * 50, top: r * 50, width: 50, height: 50 }) as DOMRect; e.getClientRects = () => [{}] as never; board.append(e); }
+      return (c: number, r: number) => board.children[r * 5 + c] as HTMLElement;
+    }, item = { name: "Rainbow" }, frames = (n: number) => { const { ctx } = paper(); for (let i = 0; i < n; i++) for (const a of [...added]) { if (!a.update(1 / 60)) added.splice(added.indexOf(a), 1); else a.draw(ctx); } };
+    it("is one trail for a word, whichever way it goes, and a new one for the next", () => {
+      const cell = make(); added.length = 0;
+      for (const c of [0, 1, 2, 4]) { trailStage.play(item, cell(c, 0), "A"); frames(10); }
+      expect(added.length).toBe(1);
+      trailStage.play(item, cell(4, 1), "A"); frames(2);              // it turned a corner: a new word
+      expect(added.length).toBe(2);
+      for (const r of [2, 3, 4]) { trailStage.play(item, cell(4, r), "A"); frames(10); }
+      expect(added.length).toBe(2);
+      frames(60); expect(added.length).toBe(1);                        // (the first has drawn back)
+      frames(200); expect(added.length).toBe(0);
+    });
+    it("doesn't cross a black square, or go backwards", () => {
+      const cell = make(); added.length = 0;
+      trailStage.play(item, cell(1, 1), "A"); trailStage.play(item, cell(3, 1), "A"); expect(added.length).toBe(2);
+      trailStage.play(item, cell(2, 3), "A"); trailStage.play(item, cell(1, 3), "A"); expect(added.length).toBe(4);
+      trailStage.done(); frames(60); expect(added.length).toBe(0);
+    });
   });
   it("plays nothing when motion is off", () => {
     motion = "still"; added.length = 0;

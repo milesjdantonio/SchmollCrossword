@@ -184,7 +184,7 @@ export function startCollection() {
     const HIGHLIGHTS = HIGHLIGHT_ROWS.map(([name, r, sel, word]) => ({ id: "highlight-" + slug(name), kind: "highlight", name, rarity: RARITY[r], sel, word }));
     // what's on the end of a picture's address: it changes when the pictures do, so a kept copy of the old one is never shown
     // (written by frontend/scripts/art-stamps.mjs)
-    const ART = { bd: "613b1c", hl: "c92b34", fx: "7c16f8" };
+    const ART = { bd: "613b1c", hl: "c92b34", fx: "96871b" };
     // a highlight with no motion of its own is painted as what it's named after (img/hl/v), and what's in the painting moves:
     // how it goes (cosmetics.css .hlfx-...), and the seconds one round takes
     const TRAVEL: Record<string, string> = {
@@ -530,10 +530,12 @@ export function startCollection() {
         (playEffect as any)(e, ...center(board), U.clamp(board.getBoundingClientRect().width, 320, 760));
     }
     Bus.on("win", () => { const board = document.getElementById("board"); if (board) setTimeout(() => { if (!document.querySelector(".results")) winAt(board); }, 350); });      // (not over the results, if the win was skipped)
+    // (a finished puzzle or a new one: the trail still out draws back)
+    for (const over of ["win", "puzzle"]) Bus.on(over, () => { if (typeof TrailStage !== "undefined") TrailStage.done(); });
     Bus.on("type", ({ row, col, letter }) => {
         restLights();
         const t = ITEMS[equipped("trail")];
-        if (t && typeof Game !== "undefined" && !U.rushing()) trailAt(t, Game.cellEl(row, col), letter);
+        if (t && typeof Game !== "undefined" && (typeof TrailStage !== "undefined" || !U.rushing())) trailAt(t, Game.cellEl(row, col), letter);
     });
     function buy(id) {
         const x = ITEMS[id], price = x && PRICE[x.rarity];
@@ -588,12 +590,12 @@ export function startCollection() {
     function showTrail(x, host) {
         const shot: any = host && host.querySelector(".cl-burst"), r = shot && shot.getBoundingClientRect();
         if (!r || !r.width) return;
-        const px = r.left + r.width / 2, py = r.top + r.height * 0.72;
-        if (typeof TrailStage === "undefined" || !TrailStage.show(x, px, py, r.width * 0.36)) { (playTrail as any)(x, px, py); return; }
+        const px = r.left + r.width * 0.46, py = r.top + r.height * 0.58;
+        if (typeof TrailStage === "undefined" || !TrailStage.show(x, px, py, r.width * 0.26)) { (playTrail as any)(x, px, py); return; }
         if (U.motion() === "still") return;
         shot.classList.add("playing");
         clearTimeout(shot.back);
-        shot.back = setTimeout(() => shot.classList.remove("playing"), 1300);
+        shot.back = setTimeout(() => shot.classList.remove("playing"), 2700);
     }
     // the highlights that draw over a square need real squares to draw on
     const DRAWN = ["rainbow", "aurora", "pulse", "fire", "breathe", "stripes", "disco", "twinkle", "lava", "sweep", "holo", "beat", "sunset", "ants", "brackets", "sonar", "chevrons", "scan", "fizz", "tide", "radar", "comet", "target", "zapline", "fall", "leaf", "rise", "cross", "film"];

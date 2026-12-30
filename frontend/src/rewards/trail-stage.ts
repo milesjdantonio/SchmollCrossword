@@ -1,9 +1,13 @@
-// The stage a typing trail plays on: everything a scene (trail-scenes.ts) can put round the square just typed in.
-//   trailStage.play(item, cell, letter)   plays the trail's scene at a square; false if it has none
-//   trailStage.show(item, x, y, size)     plays it at a point, for the Collection's pictures
+// The stage a typing trail plays on. A trail belongs to the word, not to a square: it starts at the first letter typed,
+// grows from square to square as the rest follow, and draws back from where it began once the typing stops.
+//   trailStage.play(item, cell, letter)   a letter was typed here: the trail grows to it, or a new one starts
+//   trailStage.show(item, x, y, size)     a short one over three squares, for the Collection's pictures
 //   trailStage.warm(item)                 gets its pictures ready before the first letter
-// A scene is drawn in squares: 0, 0 is the middle of the square, -0.5 and 0.5 are its edges, y grows downward. It never
-// takes long to clear the letter just typed, and stays off the square that's typed in next.
+//   trailStage.done()                     the trails out now draw back
+// It's drawn in squares: u runs along the word (0 is the middle of its first square, 1 the next), v across it (-0.5 is
+// the top edge of an Across word, 0.5 its foot; for a Down word they're its right and left side). What stays keeps to the
+// lines between the squares, or weaves between the letters, so no letter is covered for longer than a moment.
+import { clamp, E } from "./trail-art";
 import { drawn, load, picture } from "./pictures";
 import { SCENES } from "./trail-scenes";
 import type { Burst } from "./win-stage";
@@ -11,72 +15,119 @@ import type { Burst } from "./win-stage";
 export type C = CanvasRenderingContext2D;
 export type Pt = [number, number];
 type Range = [number, number];
-export interface SceneOf { needs?: string[]; play(t: Trail): void }
-interface Layer { t0: number; dur: number; draw(c: C, k: number, t: number): void; pass: boolean }
+/** where a path is at u: how far across, or a point of its own (for loops) */
+export type Lane = number | ((u: number) => number | Pt);
+export interface SceneOf {
+  needs?: string[];
+  /** how far past the middle of the last square it reaches: 0 for something that comes to rest on it */
+  reach?: number;
+  /** sets one up; what it gives back draws it, every frame */
+  play(s: Strand): (c: C, now: number) => void;
+  /** a square was reached (u: 0, 1, 2...) */
+  at?(s: Strand, u: number): void;
+}
 
-const LINK = 1700;                       // a letter typed this soon after the last (ms), in the next square, carries on from it
-let serial = 0;
+const BACK = 0.75;                       // how long it takes to draw back
+const FINE = 16;                         // when it passed is remembered this many times a square
 
-export class Trail {
-  readonly n = serial++;
+export class Strand {
+  /** where it's got to, and where what's left of it begins */
+  head = -0.5; tail = -0.5;
+  t = 0;
+  letters: string[] = [];
   readonly lite = U.motion() === "lite";
   readonly calm = U.calm();
   /** fewer pieces on a small screen */
   readonly few = FX.W < 620 ? 0.6 : 1;
-  /** which side loose things go to: back along an Across word, either side of a Down one */
-  readonly back: number;
-  /** where the thing that travels from square to square is now */
-  at: Pt | null = null;
-  private readonly layers: Layer[] = [];
-  private readonly cues: { t: number; run: () => void }[] = [];
-  t = 0; end = 0; rate = 1; readonly born = performance.now();
+  /** typing fast: nothing but the trail itself */
+  hurry = U.rushing();
+  /** 0 until it leaves, 1 when the last of it goes */
+  bye = 0;
+  last = 0;
+  ending = false;
+  /** how long it waits for the next letter (seconds) */
+  hold = 1.75;
+  private quiet = 0;
+  private from = 0;
+  private readonly passed: number[] = [0];
+  private readonly seed = Math.floor(Math.random() * 1000);
+  private readonly draw: (c: C, now: number) => void;
 
-  /** x, y and s: the square's middle and width on the page; from: where the last square is (or what travels), in squares */
-  constructor(readonly x: number, readonly y: number, readonly s: number, readonly letter: string, readonly down: boolean, readonly from: Pt | null, readonly cell?: HTMLElement) {
-    this.back = down ? (this.n % 2 ? 1 : -1) : -1;
+  /** x, y and s: the first square's middle and width on the page */
+  constructor(readonly scene: SceneOf, readonly x: number, readonly y: number, readonly s: number, letter: string, public down: boolean, public cell?: HTMLElement) {
+    this.letters[0] = letter;
+    this.draw = scene.play(this);
   }
+  /** the next letter, u squares from the first */
+  grow(u: number, letter: string, cell?: HTMLElement): void { this.last = u; this.letters[u] = letter; this.cell = cell; this.quiet = 0; }
+  /** no more letters are coming */
+  end(): void { if (!this.ending) { this.ending = true; this.from = this.t; } }
 
-  // ---- the clock ----
-  cue(t: number, run: () => void): this { this.cues.push({ t, run }); return this; }
-  every(t0: number, t1: number, step: number, run: (k: number, i: number) => void): this {
-    for (let t = t0, i = 0; t < t1 - 1e-6; t += step, i++) this.cue(t, () => run((t - t0) / (t1 - t0), i));
-    return this;
-  }
-  /** something drawn from t0 for dur seconds; pass: it moves on to the next square when that's typed in */
-  put(t0: number, dur: number, draw: Layer["draw"], pass = false): this {
-    this.layers.push({ t0, dur, draw, pass });
-    this.end = Math.max(this.end, t0 + dur);
-    return this;
-  }
   tick(dt: number): boolean {
-    this.t += dt * this.rate;
-    for (let i = this.cues.length - 1; i >= 0; i--) if (this.cues[i]!.t <= this.t) this.cues.splice(i, 1)[0]!.run();
-    return this.t < this.end;
+    this.t += dt; this.quiet += dt;
+    this.hurry = U.rushing();
+    const to = this.last + (this.scene.reach ?? 0.5), was = this.head;
+    if (was < to) {
+      this.head = Math.min(to, was + dt * Math.max(2.4, (to - was) * 8));
+      for (let i = this.passed.length; i <= (this.head + 0.5) * FINE; i++) this.passed[i] = this.t;
+      if (this.scene.at) for (let u = Math.max(0, Math.ceil(was)); u <= this.head; u++) if (u > was || !u && was < 0) this.scene.at(this, u);
+    }
+    if (this.quiet > this.hold) this.end();
+    if (!this.ending) return true;
+    this.bye = clamp((this.t - this.from) / BACK);
+    this.tail = -0.5 + E.both(this.bye) * (this.head + 1.1);
+    return this.bye < 1;
   }
   render(c: C): void {
     c.translate(this.x, this.y); c.scale(this.s, this.s);
     c.lineJoin = c.lineCap = "round";
-    for (const l of this.layers) {
-      const t = this.t - l.t0;
-      if (t < 0 || t >= l.dur) continue;
-      c.save();
-      l.draw(c, t / l.dur, t);
-      c.restore();
+    this.draw(c, this.t);
+  }
+
+  // ---- along the word ----
+  /** a point beside the word */
+  p(u: number, v: number): Pt { return this.down ? [-v, u] : [u, v]; }
+  /** the way it goes, as an angle */
+  get way(): number { return this.down ? Math.PI / 2 : 0; }
+  /** the lane that goes over one letter and under the next */
+  weave(u: number, far = 0.47): number { const k = Math.cos(Math.PI * u); return Math.sign(k) * far * (1 - (1 - Math.abs(k)) ** 3); }
+  on(lane: Lane, u: number): Pt { const v = typeof lane === "number" ? lane : lane(u); return typeof v === "number" ? this.p(u, v) : this.p(v[0], v[1]); }
+  /** which way a lane is heading at u */
+  turn(lane: Lane, u: number): number { const a = this.on(lane, u - 0.04), b = this.on(lane, u + 0.04); return Math.atan2(b[1] - a[1], b[0] - a[0]); }
+  /** a lane, as far as the trail has got */
+  path(lane: Lane, a = this.tail, b = this.head, step = 0.07): Pt[] {
+    const from = Math.max(a, this.tail), to = Math.min(b, this.head), out: Pt[] = [];
+    if (to - from < 0.01) return out;
+    const n = Math.max(1, Math.ceil((to - from) / (this.hurry || this.few < 1 ? step * 1.5 : step)));
+    for (let i = 0; i <= n; i++) out.push(this.on(lane, from + (to - from) * i / n));
+    return out;
+  }
+  /** how long ago it passed u; below 0: not yet */
+  age(u: number): number { const w = this.passed[Math.max(0, Math.round((u + 0.5) * FINE))]; return w === undefined || u > this.head ? -1 : this.t - w; }
+  /** how much of what grew at u has gone again */
+  gone(u: number): number { return this.ending ? clamp((this.tail - u + 0.1) / 0.5) : 0; }
+  /** a number of its own for the i-th piece, the same every frame: 0 to 1 */
+  r(i: number, salt = 0): number { const x = Math.sin((i + 1) * 127.1 + salt * 311.7 + this.seed) * 43758.5453; return x - Math.floor(x); }
+  /** the pieces along it, one every `gap` squares: size grows from 0 to 1 when it's passed and shrinks as it draws back */
+  each(gap: number, draw: (u: number, i: number, size: number, age: number) => void, first = -0.5 + gap / 2, grows = 0.24): void {
+    for (let i = 0, u = first; u <= this.head; u = first + ++i * gap) {
+      const age = this.age(u), size = E.back(clamp(age / grows)) * (1 - E.in(this.gone(u)));
+      if (age >= 0 && size > 0.01) draw(u, i, size, age);
     }
   }
-  /** the next square has it now */
-  handOver(): void { for (let i = this.layers.length - 1; i >= 0; i--) if (this.layers[i]!.pass) this.layers.splice(i, 1); }
+  /** the squares it has reached */
+  stops(draw: (u: number, i: number, size: number, age: number) => void, grows = 0.3): void { this.each(1, draw, 0, grows); }
 
-  /** the squares round this one jump out of the way (by, in squares), or all of them hop up */
+  /** the squares round the newest one jump out of the way (by, in squares), or hop up */
   shove(by: number, hop: number, wait = 0): void {
     const board = this.cell?.parentElement;
-    if (!board || !this.cell?.animate) return;
+    if (this.hurry || !board || !this.cell?.animate) return;
     const all = [...board.children] as HTMLElement[], n = Math.round(Math.sqrt(all.length)), i = all.indexOf(this.cell);
     if (n * n !== all.length || i < 0) return;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       const col = i % n + dx, other = all[i + dy * n + dx], d = Math.hypot(dx, dy);
       if (!d || col < 0 || col >= n || !other?.classList.contains("cell")) continue;
-      other.animate([{ transform: "none" }, { transform: `translate(${(dx / d * by * this.s).toFixed(1)}px, ${((dy / d * by - hop) * this.s).toFixed(1)}px) scale(${by ? 0.93 : 1})`, offset: 0.35 }, { transform: `translate(${(-dx / d * by * 0.2 * this.s).toFixed(1)}px, 0)`, offset: 0.7 }, { transform: "none" }], { duration: 380, delay: wait + d * 35, easing: "ease-out" });
+      other.animate([{ transform: "none" }, { transform: `translate(${(dx / d * by * this.s).toFixed(1)}px, ${((dy / d * by - hop) * this.s).toFixed(1)}px) scale(${by ? 0.93 : 1})`, offset: 0.35 }, { transform: `translate(${(-dx / d * by * 0.2 * this.s).toFixed(1)}px, 0)`, offset: 0.7 }, { transform: "none" }], { duration: 340, delay: wait + d * 30, easing: "ease-out" });
     }
   }
 
@@ -117,6 +168,7 @@ export class Trail {
   }
   /** loose particles: sizes and speeds in squares */
   bits(o: Burst, at: Pt = [0, 0]): void {
+    if (this.hurry) return;
     const by = (r: Range | undefined, d: Range): Range => { const v = r ?? d; return [v[0] * this.s, v[1] * this.s]; };
     FX.burst({ ...o, n: Math.max(1, Math.round((o.n ?? 6) * this.few)), trail: o.trail ?? 0, over: true, x: this.x + at[0] * this.s, y: this.y + at[1] * this.s,
       size: by(o.size, [0.05, 0.09]), speed: by(o.speed, [1, 3]), gravity: (o.gravity ?? 6) * this.s, jitter: (o.jitter ?? 0) * this.s, jitterY: (o.jitterY ?? 0) * this.s, life: o.life ?? [0.35, 0.65], wobble: (o.wobble ?? 0) * this.s } as never);
@@ -124,51 +176,73 @@ export class Trail {
 }
 
 // ---- playing them ----
-let alive: Trail[] = [];
-let last: { trail: Trail; cell: HTMLElement; board: Element | null; when: number } | null = null;
+let alive: Strand[] = [];
+let now: { strand: Strand; name: string; first: HTMLElement; cell: HTMLElement; col: number; row: number } | null = null;
 
-function start(item: { name: string }, t: Trail): boolean {
-  const scene = SCENES[item.name];
-  if (!scene) return false;
-  scene.needs?.forEach(n => load(n, true));
-  scene.play(t);
-  const now = performance.now();
-  alive = alive.filter(a => a.t < a.end && now - a.born < 4000);
-  const most = t.few < 1 ? 3 : 5;
-  for (const old of alive.slice(0, Math.max(0, alive.length - most + 1))) old.rate = 4;      // (too many at once: the oldest hurry off)
-  alive.push(t);
-  FX.add({ update: (dt: number) => t.tick(dt), draw: (c: C) => t.render(c) });
+const place = (cell: HTMLElement): [number, number] => [Number(cell.style.getPropertyValue("--c")), Number(cell.style.getPropertyValue("--r"))];
+/** no black square between two squares of the same row or column */
+function open(a: HTMLElement, steps: number, by: number): boolean {
+  const all = a.parentElement!.children, i = [...all].indexOf(a);
+  for (let k = 1; k <= steps; k++) { const e = all[i + k * by]; if (!e || !e.classList.contains("cell") || e.classList.contains("block")) return false; }
   return true;
+}
+
+function start(strand: Strand): void {
+  strand.scene.needs?.forEach(n => load(n, true));
+  for (const old of alive) old.end();
+  alive.push(strand);
+  let looked = 0;
+  FX.add({
+    update: (dt: number) => {
+      // (a board that has left the screen takes its trail with it)
+      if (strand.cell && ++looked % 12 === 0 && !strand.cell.getClientRects().length) { alive = alive.filter(s => s !== strand); return false; }
+      const more = strand.tick(dt);
+      if (!more) alive = alive.filter(s => s !== strand);
+      return more;
+    },
+    draw: (c: C) => strand.render(c)
+  });
 }
 
 export const trailStage = {
   play(item: { name: string }, cell: HTMLElement, letter = "A"): boolean {
-    if (!SCENES[item.name]) return false;
+    const scene = SCENES[item.name];
+    if (!scene) return false;
     if (U.motion() === "still") return true;
-    const r = cell.getBoundingClientRect();
-    if (!r.width) return true;
-    const x = r.left + r.width / 2, y = r.top + r.height / 2, now = performance.now(), board = cell.parentElement;
-    let from: Pt | null = null;
-    const was = last && last.board === board && now - last.when < LINK && last.cell !== cell ? last.trail : null;
-    if (was) {
-      const dx = (was.x - x) / r.width, dy = (was.y - y) / r.width;
-      if (Math.abs(dx) + Math.abs(dy) < 1.3) {
-        from = was.at ? [dx + was.at[0], dy + was.at[1]] : [dx, dy];
-        was.handOver();
+    const [col, row] = place(cell), was = now;
+    // further along the same row or column, over squares filled in earlier: the same trail goes on
+    if (was && was.name === item.name && was.cell !== cell && !was.strand.ending && was.cell.parentElement === cell.parentElement) {
+      const dx = col - was.col, dy = row - was.row, across = !dy && dx > 0, down = !dx && dy > 0;
+      if (!was.strand.last && (across || down)) was.strand.down = down;                    // (its second letter says which way it goes)
+      if (was.strand.down ? down : across) {
+        const n = Math.round(Math.sqrt(cell.parentElement!.children.length));
+        if (open(was.cell, dx + dy, down ? n : 1)) {
+          was.strand.grow(was.strand.last + dx + dy, letter, cell);
+          Object.assign(was, { cell, col, row });
+          return true;
+        }
       }
     }
+    const r = cell.getBoundingClientRect();
+    if (!r.width) return true;
     const near = (e: Element | null) => !!e?.classList.contains("in-word");
-    const down = from && was ? Math.abs(was.y - y) > Math.abs(was.x - x) : !near(cell.previousElementSibling) && !near(cell.nextElementSibling);
-    const t = new Trail(x, y, r.width, letter || "A", down, from, cell);
-    last = { trail: t, cell, board, when: now };
-    return start(item, t);
+    // (squares can stand a little apart: from one middle to the next is what counts)
+    const beside = [cell.nextElementSibling, cell.previousElementSibling].map(e => e ? Math.abs(e.getBoundingClientRect().left - r.left) : 0).find(d => d > r.width * 0.9 && d < r.width * 1.4);
+    const strand = new Strand(scene, r.left + r.width / 2, r.top + r.height / 2, beside ?? r.width, letter || "A", !near(cell.previousElementSibling) && !near(cell.nextElementSibling), cell);
+    now = { strand, name: item.name, first: cell, cell, col, row };
+    start(strand);
+    return true;
   },
   show(item: { name: string }, x: number, y: number, size: number): boolean {
-    if (!SCENES[item.name]) return false;
+    const scene = SCENES[item.name];
+    if (!scene) return false;
     if (U.motion() === "still") return true;
-    for (const old of alive) old.rate = 8;      // (the last picture played makes way)
-    return start(item, new Trail(x, y, size, "A", false, null));
+    const strand = new Strand(scene, x - size, y, size, "A", false);
+    strand.grow(1, "B"); strand.grow(2, "C"); strand.hold = 1.3;
+    start(strand);
+    return true;
   },
   warm(item: { name: string } | null | undefined): void { if (item) SCENES[item.name]?.needs?.forEach(n => load(n, true)); },
+  done(): void { for (const s of alive) s.end(); },
   names: (): string[] => Object.keys(SCENES)
 };
