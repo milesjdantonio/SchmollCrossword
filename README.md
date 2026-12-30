@@ -69,9 +69,9 @@ Play in the browser or add it to your home screen. Signing in with Google is opt
 
 ## How a Puzzle Is Made
 
-The game builds its own puzzles. The same date always gives the same grid, which is how everyone gets the same daily.
+The game builds its own puzzles. Each daily is made once and saved, which is how everyone gets the same one.
 
-<img src=".github/assets/how-a-puzzle-is-made.svg" width="100%" alt="Six steps: words sorted by difficulty, black squares picked by the date, a solver fills the grid, every answer gets a clue, a second look rewrites weak clues, and the puzzle is saved once so everyone gets the same one">
+<picture><source media="(max-width: 600px)" srcset=".github/assets/how-a-puzzle-is-made-phone.svg"><img src=".github/assets/how-a-puzzle-is-made.svg" width="100%" alt="Six steps: words sorted by difficulty, black squares picked by the date, a solver fills the grid, every answer gets a clue, a second look rewrites weak clues, and the puzzle is saved once so everyone gets the same one"></picture>
 
 - **The solver** always fills the slot with the fewest words left that fit, and looks patterns up in a letter tree. It never repeats an answer or uses two forms of one word, and it steers away from recent answers.
 - **The clues** are written with help from Claude, an AI model by Anthropic. When the server asks it for clues, it sends only the answer words, never anything about a player.
@@ -79,7 +79,7 @@ The game builds its own puzzles. The same date always gives the same grid, which
 
 ## Under the Hood
 
-<img src=".github/assets/how-it-fits-together.svg" width="100%" alt="Your browser loads the website (TypeScript, React, PixiJS and GSAP). The website talks to the server (Java and Spring Boot), which keeps the puzzles, the leaderboards and shared puzzles. Cloud saves are only used if you sign in.">
+<picture><source media="(max-width: 600px)" srcset=".github/assets/how-it-fits-together-phone.svg"><img src=".github/assets/how-it-fits-together.svg" width="100%" alt="Your browser loads the website (TypeScript, React, PixiJS and GSAP). The website talks to the server (Java and Spring Boot), which keeps the puzzles, the leaderboards and shared puzzles. Cloud saves are only used if you sign in."></picture>
 
 - **Fast on purpose.** The game aims for up to 120 frames a second and lowers the detail by itself on slower devices.
 - **Tested on every push:** the puzzle solver, the shipped puzzles, the scoring, the screens, and a real browser opening the finished site.
