@@ -71,7 +71,7 @@ class DailyEmailTest {
         SimpleMailMessage m = mail.sent.get(0);
         assertEquals("me@example.com", m.getTo()[0], "the address is trimmed");
         assertEquals("game@example.com", m.getFrom());
-        assertTrue(m.getSubject().startsWith("Schmoll Crossword: daily summary for "));
+        assertTrue(m.getSubject().startsWith("Schmoll Crossword: ") && m.getSubject().contains("daily summary for "), m.getSubject());      // (a warning may come first)
         assertTrue(m.getText() != null && !m.getText().isBlank());
     }
 
