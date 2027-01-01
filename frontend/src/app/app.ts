@@ -209,6 +209,14 @@ export function startApp() {
   // Screens: the part of the URL after "#" picks one (so Back and bookmarks work)
   // ---------------------------------------------------------------------------------------------
   let firstShow = true, warmQueued = false;
+  // The story, the travels and the heist, fetched quietly once the campaign is opened (never for someone who only plays
+  // the dailies), so they're here by the time a level wants them: a link whose rel becomes prefetch is fetched when idle
+  function fetchCampaignScripts() {
+      for (const name of ["travel", "story", "heist"]) {
+          const link = document.querySelector<HTMLLinkElement>(`link[data-lazy="${name}"]`);
+          if (link && link.rel !== "prefetch") link.rel = "prefetch";
+      }
+  }
   function showView() {
       // (before anything changes, while the page's layout is still the last frame's: scrolling after the new screen
       // is shown made the browser lay the whole page out on the spot)
@@ -229,6 +237,7 @@ export function startApp() {
           if (on && el.hidden) U.restart(el, "enter");
           el.hidden = !on;
       }
+      if (view === "campaign" || view === "level") fetchCampaignScripts();
       Game.closeResults();
       root.dataset.view = gameView ? "game" : view;
       closePops();

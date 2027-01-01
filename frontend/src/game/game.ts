@@ -553,8 +553,7 @@ export function startPuzzleScreen() {
           document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => s !== sheet);
       }
       await U.breathe();
-      await warmTitleCard();
-      Anim.warm(Worlds.current && Worlds.current.rive ? [Worlds.current.rive] : []);     // (the win's Rive set piece, loaded ahead)
+      await warmTitleCard();                    // (the win's Rive set piece is loaded once a puzzle is open: a big download)
   }
   // The world's title card is the biggest first-time cost of all: it's played once, unseen and unheard (its sounds,
   // bursts and shakes held back for that moment), and cut short.

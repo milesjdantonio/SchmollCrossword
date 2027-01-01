@@ -71,6 +71,7 @@
     drawStatus(status, me?.person);
     await loadReports();
     await loadMessages();
+    await loadCrashes();
     await loadHistory();
     $("updated").textContent = "Updated " + new Date().toLocaleTimeString();
   }
@@ -150,6 +151,21 @@
       return li;
     }));
     $("messages-empty").hidden = messages.length > 0;
+  }
+
+  // ---- what broke in players' browsers: the same crash is one entry, with how often ----
+  async function loadCrashes() {
+    let list = null;
+    try { list = await api("/api/admin/crashes"); } catch (err) { if (!err.wrongKey) throw err; /* a server from before this page */ }
+    const crashes = Array.isArray(list) ? list.slice(0, 200) : [];
+    $("crashes").replaceChildren(...crashes.map((c) => {
+      const li = el("li"), meta = el("div", "meta");
+      meta.append(el("span", "kind", plural(c.count, ["Time", "Times"])), el("span", null, "Last " + new Date(c.last).toLocaleString()), el("span", null, cap(c.view || "") + " · " + c.browser));
+      li.append(meta, el("p", "msg", c.message));
+      if (c.stack) li.append(el("p", "clue", String(c.stack).split(" | ").join("\n")));
+      return li;
+    }));
+    $("crashes-empty").hidden = crashes.length > 0;
   }
 
   // A daily's seed is its date and a digit: 202611081 = Nov 8, 2026, Easy

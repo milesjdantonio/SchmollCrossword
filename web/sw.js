@@ -1,5 +1,7 @@
 // The service worker: lets the game work offline.
-//   - Installing it saves the page and every script and stylesheet it links to, so the whole site opens offline.
+//   - Installing it saves the page and the scripts and stylesheets it starts with, so the site opens offline. The scripts
+//     only some screens want (data-lazy: the story, the travels, boss scenes) are saved the first time they're used, so
+//     someone who only looks at Home doesn't download them.
 //   - The page itself, and the puzzles (dailies, the Daily Archive, the campaign, the Daily Boss), always come from
 //     the network when there is one, and are kept: offline, the last copy is used, so every puzzle you've opened
 //     still works. Nothing is ever made up: a puzzle you never opened just isn't there.
@@ -19,8 +21,9 @@ self.addEventListener("install", event => {
             if (!res.ok) return;
             const html = await res.clone().text();
             await (await caches.open(PAGES)).put("/", res);
-            // everything the page links to: its scripts, stylesheets and fonts (one failure doesn't stop the rest)
-            const links = [...new Set([...html.matchAll(/(?:src|href)="((?:v\/)?(?:js|css|vendor|fonts)\/[^"?#]+)"/g)].map(m => "/" + m[1]))];
+            // what the page starts with: its scripts, stylesheets and fonts (one failure doesn't stop the rest)
+            const now = html.replace(/<link[^>]*\sdata-lazy=[^>]*>/g, "");
+            const links = [...new Set([...now.matchAll(/(?:src|href)="((?:v\/)?(?:js|css|vendor|fonts)\/[^"?#]+)"/g)].map(m => "/" + m[1]))];
             const files = await caches.open(FILES);
             await Promise.all(links.map(u => files.add(u).catch(() => {})));
         } catch (err) { /* offline while installing: it tries again next visit */ }

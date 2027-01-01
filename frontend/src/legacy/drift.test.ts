@@ -77,7 +77,7 @@ const TRANSLATED: Record<string, { port: string; made: string }> = {
   "js/afk.js": { port: "src/core/afk.ts", made: "19ecf72bcc53f380" },
   "js/boot.js": { port: "src/plain/boot.ts", made: "b7dc2032600415e8" },
   "js/perf.js": { port: "src/plain/perf.ts", made: "54d719b1a1b97709" },
-  "js/admin.js": { port: "src/plain/admin.ts", made: "910f59647a13bf7d" },
+  "js/admin.js": { port: "src/plain/admin.ts", made: "c47bc8ade05380b4" },
   "js/atlas-paint.js": { port: "src/plain/atlas-paint.ts", made: "634db55b3426fb5c" },
   "js/isle-paint.js": { port: "src/plain/isle-paint.ts", made: "3cd92a7e0edaaa80" },
   "js/hero.js": { port: "src/features/hero/hero.ts", made: "1718f1da6ad13d5c" },

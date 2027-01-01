@@ -33,6 +33,7 @@ public class HealthReport {
     private final Traffic traffic;
     private final Instant started = Instant.now();
     private final Path historyFile;
+    private CrashController crashes;        // (set by Spring; the tests that don't need it leave it out)
 
     @Autowired
     public HealthReport(DailyMaker maker, ReportController reports, LeaderboardController leaderboard, Traffic traffic) {
@@ -45,6 +46,11 @@ public class HealthReport {
         this.leaderboard = leaderboard;
         this.traffic = traffic;
         this.historyFile = historyFile;
+    }
+
+    @Autowired
+    void watch(CrashController crashes) {
+        this.crashes = crashes;
     }
 
     /*
@@ -79,8 +85,7 @@ public class HealthReport {
                 out.add(b.toString());
             }
             try {
-                Files.createDirectories(historyFile.toAbsolutePath().getParent());
-                Files.writeString(historyFile, String.join("\n", out) + "\n", StandardCharsets.UTF_8);
+                PuzzleStore.replace(historyFile, String.join("\n", out) + "\n");
             } catch (IOException e) { /* the chart still works from what the leaderboard has */ }
         }
         // one entry for every day in the range, 0 where nobody played
@@ -186,6 +191,12 @@ public class HealthReport {
         b.append(String.format(Locale.US, "Traffic this month: about %.1f of %.0f GB (%d%%), heading for %.1f%n",
                 traffic.usedGb(today), traffic.limitGb(), traffic.percent(today), traffic.projectedGb(today)));
         b.append("Reports (all time): ").append(s.get("reports")).append("\n");
+        if (crashes != null) {
+            List<CrashController.Crash> broke = crashes.since(today.minusDays(1));
+            b.append("Kinds of crash in players' browsers since yesterday: ").append(broke.size()).append("\n");
+            for (CrashController.Crash c : broke.subList(0, Math.min(5, broke.size())))
+                b.append("  ").append(c.count()).append("x ").append(c.message()).append(" (").append(c.view()).append(", ").append(c.browser()).append(")\n");
+        }
         if (s.containsKey("error")) b.append("Problem: ").append(s.get("error")).append("\n");
         b.append("Server up for ").append(s.get("upMinutes")).append(" minutes\n");
         return b.toString();

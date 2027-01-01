@@ -247,8 +247,8 @@ describe("on screen", () => {
     const f = fight("robot");
     f.run.fillNow();
     f.pass(TIMES.call + TIMES.writing + 3.2);
-    expect(f.cells[0]![0]!.style.translate).toBe("50px 0px");
-    expect(f.cells[0]![4]!.style.translate).toBe("-200px 0px");
+    expect(f.cells[0]![0]!.style.translate).toBe("50px");
+    expect(f.cells[0]![4]!.style.translate).toBe("-200px");
     expect(f.letters.flat().join("")).toBe("");
   });
 
@@ -283,7 +283,7 @@ describe("on screen", () => {
     f.pass(TIMES.call + TIMES.writing - 1);
     const inks = [...document.querySelectorAll<HTMLElement>(".gr-line .ink")];
     expect(inks.map(x => x.textContent)).toEqual([...ultimateOf("rift")!.lines]);
-    expect(inks[0]!.style.clipPath).toBe("inset(0 0.0% 0 0)");
+    expect(inks[0]!.style.clipPath).toBe("inset(0px 0% 0px 0px)");
     f.run.stop();
     expect(traces()).toBe(0);
   });

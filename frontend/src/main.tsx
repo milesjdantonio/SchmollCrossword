@@ -31,6 +31,7 @@ import { withMenu } from "./features/collection/Menu";
 import { startBackend } from "./core/backend";
 import { startDevice } from "./features/device";
 import { startVisits } from "./features/visits";
+import { startCrashes } from "./features/crashes";
 import { startPuppets } from "./effects/puppets";
 
 Object.assign(window, { Archive: archive, StatsPage: statsPage, LeaderboardPage: leaderboardPage, Maker: maker, Friends: friends, Account: account, Legal: legal, Quests: quests, Changelog: changelog, Credits: credits, Leaderboard: leaderboard, HowTo: howto, Hero: hero,
@@ -39,6 +40,7 @@ Object.assign(window, { Archive: archive, StatsPage: statsPage, LeaderboardPage:
 Object.assign(window, scenes);
 // the old scripts call these by name
 Object.assign(window, score);
+startCrashes();
 startVisits();
 startDevice();
 // every request to the server now tells the player when the server is still waking up (core/backend.ts)

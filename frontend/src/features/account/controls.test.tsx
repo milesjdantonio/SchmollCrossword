@@ -6,13 +6,14 @@ import { useAuth } from "./auth";
 import { browserData } from "./download";
 
 const user = { id: "user-1", email: "ada@example.com", user_metadata: { full_name: "Ada Lovelace" } };
-const signOut = vi.fn(), rpc = vi.fn(), eraseAll = vi.fn(async () => {}), ask = vi.fn(async (_: object) => true), toast = vi.fn();
+const signOut = vi.fn(), rpc = vi.fn(), eraseAll = vi.fn(async () => {}), deleteAll = vi.fn(async () => {}), ask = vi.fn(async (_: object) => true), toast = vi.fn();
 let savesReply: { data: unknown; error: unknown };
 const query = { eq: () => query, then: (ok: (r: unknown) => unknown, no: (e: unknown) => unknown) => Promise.resolve(savesReply).then(ok, no) };
 const client = {
   auth: { onAuthStateChange: () => {}, getSession: async () => ({ data: { session: { user } } }), signOut },
   rpc, from: () => ({ select: () => query }),
 };
+let shared = 0;
 let file: { name: string; text: string } | null = null, blob: Blob | null = null;
 
 const card = () => document.getElementById("settings-account")!;
@@ -31,6 +32,7 @@ beforeAll(async () => {
   vi.stubGlobal("FX", { toast });
   vi.stubGlobal("Legal", { open: () => {} });
   vi.stubGlobal("Game", { flushSave: () => {} });
+  vi.stubGlobal("Maker", { count: () => shared, deleteAll });
   vi.stubGlobal("Collection", { look: () => ({ icon: null, banner: null }), open: () => {} });
   vi.stubGlobal("Leaderboard", { NAME_MAX: 16, myName: () => "", hasName: () => false, eraseAll });
   URL.createObjectURL = b => { blob = b as Blob; return "blob:x"; };
@@ -41,12 +43,13 @@ beforeAll(async () => {
 });
 afterAll(() => vi.unstubAllGlobals());
 beforeEach(async () => {
-  for (const f of [signOut, rpc, eraseAll, ask, toast]) f.mockClear();
+  for (const f of [signOut, rpc, eraseAll, deleteAll, ask, toast]) f.mockClear();
   signOut.mockResolvedValue({ error: null });
   rpc.mockResolvedValue({ error: null });
   ask.mockResolvedValue(true);
   savesReply = { data: [{ name: "campaign", updated_at: "2026-12-31T00:00:00Z", data: { v: { coins: 5 }, by: "x" } }], error: null };
   file = blob = null;
+  shared = 0;
   localStorage.clear();
   await act(async () => useAuth.setState({ user, busy: false, problem: "" }));
 });
@@ -130,6 +133,25 @@ describe("Delete Account", () => {
     expect(rpc).toHaveBeenCalledExactlyOnceWith("delete_my_account");
     expect(eraseAll).toHaveBeenCalledOnce();
     expect(useAuth.getState()).toMatchObject({ user: null, busy: false });
+  });
+  it("offers to take shared puzzles down first, and keeps them if that's the answer", async () => {
+    shared = 2;
+    await press("Delete Account");
+    expect(ask).toHaveBeenCalledTimes(2);
+    expect(deleteAll.mock.invocationCallOrder[0]).toBeLessThan(rpc.mock.invocationCallOrder[0]!);
+    deleteAll.mockClear();
+    await act(async () => useAuth.setState({ user }));
+    ask.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    await press("Delete Account");
+    expect(deleteAll).not.toHaveBeenCalled();
+    expect(rpc).toHaveBeenCalledTimes(2);
+  });
+  it("deletes nothing when the shared puzzles can't be removed", async () => {
+    shared = 1;
+    deleteAll.mockRejectedValueOnce(new Error("down"));
+    await press("Delete Account");
+    expect(rpc).not.toHaveBeenCalled();
+    expect(card().querySelector("[role=alert]")!.textContent).toContain("wasn't deleted");
   });
   it("keeps everything and says how to get help when it fails", async () => {
     rpc.mockResolvedValue({ error: { message: "down" } });

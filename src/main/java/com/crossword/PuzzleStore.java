@@ -238,19 +238,25 @@ public class PuzzleStore {
 
     // Writes a file atomically: a temporary file in the same folder, then a rename over the old one
     static void save(Path file, String json) throws IOException {
+        replace(file, json);
+        Path key = file.toAbsolutePath().normalize();
+        if (SAVED.size() > 512) SAVED.clear();
+        SAVED.put(key, new SavedPuzzle(Files.getLastModifiedTime(file), Files.size(file), json));
+    }
+
+    // Writes a whole file beside the old one, then swaps it in: if the server stops halfway, or the disk is full, the old
+    // file is still there, complete. For every file that's rewritten (the leaderboard's days, the player history).
+    static void replace(Path file, String text) throws IOException {
         Path folder = file.toAbsolutePath().getParent();
         Files.createDirectories(folder);
         Path tmp = Files.createTempFile(folder, file.getFileName().toString(), ".tmp");
         try {
-            Files.writeString(tmp, json);
+            Files.writeString(tmp, text);
             try {
                 Files.move(tmp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
             } catch (AtomicMoveNotSupportedException e) {
                 Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
             }
-            Path key = file.toAbsolutePath().normalize();
-            if (SAVED.size() > 512) SAVED.clear();
-            SAVED.put(key, new SavedPuzzle(Files.getLastModifiedTime(file), Files.size(file), json));
         } finally {
             Files.deleteIfExists(tmp);
         }

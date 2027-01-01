@@ -208,7 +208,7 @@ public class LeaderboardController {
             List<String> keep = all.stream().filter(l -> { String[] c = l.split("\t", -1); return c.length < 2 || !c[1].equals(player); }).toList();
             if (keep.size() == all.size()) continue;
             removed += all.size() - keep.size();
-            Files.writeString(f, keep.isEmpty() ? "" : String.join("\n", keep) + "\n", StandardCharsets.UTF_8);
+            PuzzleStore.replace(f, keep.isEmpty() ? "" : String.join("\n", keep) + "\n");
             changed(f.getFileName().toString().replace(".tsv", ""));
         }
         return removed;
@@ -237,7 +237,7 @@ public class LeaderboardController {
             return c.length < 4 || !displayName(c[2], c[3]).equalsIgnoreCase(name.strip());
         }).toList();
         if (keep.size() != all.size()) {
-            Files.writeString(f, keep.isEmpty() ? "" : String.join("\n", keep) + "\n", StandardCharsets.UTF_8);
+            PuzzleStore.replace(f, keep.isEmpty() ? "" : String.join("\n", keep) + "\n");
             changed(date);
             LOG.info("Moderation: took {} entries under '{}' off {}'s leaderboard", all.size() - keep.size(), name.strip(), date);
         }
@@ -335,7 +335,7 @@ public class LeaderboardController {
             out.add(String.join("\t", c));
         }
         if (differs) {
-            Files.writeString(folder.resolve(day + ".tsv"), String.join("\n", out) + "\n", StandardCharsets.UTF_8);
+            PuzzleStore.replace(folder.resolve(day + ".tsv"), String.join("\n", out) + "\n");
             changed(day.toString());
         }
         return standings(day.toString(), l.player());
@@ -369,7 +369,7 @@ public class LeaderboardController {
                 }
                 if (here == 0) continue;
                 renamed += here;
-                Files.writeString(f, String.join("\n", out) + "\n", StandardCharsets.UTF_8);
+                PuzzleStore.replace(f, String.join("\n", out) + "\n");
                 changed(f.getFileName().toString().replace(".tsv", ""));
             }
         }
@@ -444,7 +444,7 @@ public class LeaderboardController {
         new SecureRandom().nextBytes(made);
         try {
             Files.createDirectories(folder);
-            Files.writeString(file, HexFormat.of().formatHex(made) + "\n", StandardCharsets.UTF_8);
+            PuzzleStore.replace(file, HexFormat.of().formatHex(made) + "\n");
         } catch (IOException e) {
             LOG.warn("Couldn't save the ticket secret ({}); tickets last until the server restarts", e.getMessage());
         }

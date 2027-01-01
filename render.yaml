@@ -16,6 +16,7 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     branch: main
+    autoDeployTrigger: checksPass     # a commit goes live only once its tests on GitHub have passed
     plan: 0.5c-512mb          # a disk needs a paid plan
     healthCheckPath: /api/health
     # rebuild the server only when something it is made of changes (a change to the website alone doesn't)
@@ -69,6 +70,7 @@ services:
     name: schmoll-crossword
     runtime: static
     branch: main
+    autoDeployTrigger: checksPass     # a commit goes live only once its tests on GitHub have passed
     buildCommand: cd frontend && npm ci --include=dev && npm run build     # the build needs the development packages
     staticPublishPath: ./frontend/dist
     # rebuild the website only when something it is made of changes (a change to the server alone doesn't)

@@ -7,7 +7,7 @@ exports[`cinematic beat sheets > a page won: Still 1`] = `
   "    0 shows lx-hero",
   "    0 class lx-caption +in",
   "    0 class lx-caption +in",
-  "    6 class lx-stage +in",
+  "   16 class lx-stage +in",
   "  200 class lx-book +open",
   " 1100 sound tone",
   " 1100 shows lx-flight",
@@ -64,7 +64,7 @@ exports[`cinematic beat sheets > all pages: Still 1`] = `
   "    0 shows lx-hero",
   "    0 class lx-caption +in",
   "    0 class lx-caption +in",
-  "   12 class lx-stage +in",
+  "   16 class lx-stage +in",
   " 2200 sound tone",
   " 2200 sound tone",
   " 2200 sound tone",
@@ -96,7 +96,7 @@ exports[`cinematic beat sheets > all pages: Still 1`] = `
   " 8201 burst 50",
   " 8201 burst 50",
   " 8201 burst 50",
-  " 8204 class lx-titlecard +in",
+  " 8208 class lx-titlecard +in",
   "13200 class lx-stage +out",
   "13700 END skipped=false",
 ]
@@ -159,7 +159,7 @@ exports[`cinematic beat sheets > epilogue: Still 1`] = `
   "    0 shows lx-sky",
   "    0 class lx-caption +in",
   "    0 class lx-caption +in",
-  "   12 class lx-stage +in",
+  "   16 class lx-stage +in",
   " 2400 sound tone",
   " 2400 sound tone",
   " 2400 sound tone",
@@ -208,7 +208,7 @@ exports[`cinematic beat sheets > epilogue: Still 1`] = `
   "13601 burst 50",
   "13601 burst 50",
   "13601 burst 50",
-  "13612 class lx-titlecard +in",
+  "13616 class lx-titlecard +in",
   "18800 class lx-stage +out",
   "19300 END skipped=false",
 ]
@@ -287,7 +287,7 @@ exports[`cinematic beat sheets > knock out: Still 1`] = `
   "    0 sound play boom",
   "    0 shake 12 for 500",
   "    0 shows bfx-ko",
-  "   10 class bfx-ko +in",
+  "   16 class bfx-ko +in",
   "  700 sound play thud",
   "  700 burst 24",
   "  700 class bfx-ko +crack",
@@ -342,7 +342,7 @@ exports[`cinematic beat sheets > knock out: skipped after 1.2 seconds 1`] = `
 exports[`cinematic beat sheets > lights out intro: Still 1`] = `
 [
   "    0 shows bfx-intro",
-  "    6 class bfx-intro +on",
+  "   16 class bfx-intro +on",
   " 1500 shake 14 for 460",
   " 1500 flash 300ms",
   " 1500 ring",
@@ -387,7 +387,7 @@ exports[`cinematic beat sheets > lights out intro: skipped after 1.2 seconds 1`]
 exports[`cinematic beat sheets > new phase: Still 1`] = `
 [
   "    0 shows bfx-phase",
-  "   12 class bfx-phase +in",
+  "   16 class bfx-phase +in",
   "  500 shake 6 for 900",
   "  500 class bfx-phase +charge",
   "  501 burst 16",
@@ -443,7 +443,7 @@ exports[`cinematic beat sheets > story opening: Still 1`] = `
   "    0 shows lx-hero",
   "    0 class lx-caption +in",
   "    0 class lx-caption +in",
-  "    4 class lx-stage +in",
+  "   16 class lx-stage +in",
   " 3200 sound tone",
   " 3200 sound tone",
   " 3200 sound tone",
@@ -454,7 +454,7 @@ exports[`cinematic beat sheets > story opening: Still 1`] = `
   " 6400 sound tone",
   " 6400 shows lx-void",
   " 6400 class lx-caption +in",
-  " 6404 class lx-void +in",
+  " 6416 class lx-void +in",
   " 7900 shake 14 for 700",
   " 7900 flash 300ms",
   " 7900 sound tone",
@@ -496,7 +496,7 @@ exports[`cinematic beat sheets > story opening: Still 1`] = `
   "12960 sound tone",
   "12960 class lx-worlds +out",
   "12960 shows lx-titlecard",
-  "12964 class lx-titlecard +in",
+  "12976 class lx-titlecard +in",
   "16760 class lx-stage +out",
   "17260 END skipped=false",
 ]
@@ -610,7 +610,7 @@ exports[`cinematic beat sheets > the story waits for its score before the first 
 exports[`cinematic beat sheets > torn page intro: Still 1`] = `
 [
   "    0 shows bfx-intro",
-  "   10 class bfx-intro +on",
+  "   16 class bfx-intro +on",
   "  850 shake 16 for 520",
   "  850 flash 260ms",
   "  850 burst 70",

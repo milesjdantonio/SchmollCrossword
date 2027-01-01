@@ -207,7 +207,15 @@ export async function erasedElsewhere(): Promise<void> {
 export async function deleteAccount(): Promise<void> {
   if (!client || useAuth.getState().busy) return;
   const sure = await U.ask({ title: "Delete Account?", text: "Your account, your leaderboard name and scores, and your friends list are removed, and the progress saved to it. Progress saved in this browser stays. This can't be undone.", yes: "Delete", no: "Cancel" });
-  if (sure) await removeAccount();
+  if (!sure) return;
+  // (asked now: the keys that can take them down go with the account's save)
+  const shared = Maker.count();
+  if (shared && await U.ask({ title: "Remove Your Shared Puzzles Too?", yes: "Remove", no: "Keep",
+    text: `${shared === 1 ? "The puzzle you made and shared comes" : `The ${shared} puzzles you made and shared come`} down, and the links stop working. Kept ones stay up until nobody has opened them for 90 days.` })) {
+    try { await Maker.deleteAll(); }
+    catch { useAuth.setState({ problem: "Your shared puzzles couldn't all be removed, so your account wasn't deleted. Try again in a little while." }); return; }
+  }
+  await removeAccount();
 }
 
 /** Someone too young for an account or a leaderboard name (core/age.ts): both are removed, their progress here stays. */
