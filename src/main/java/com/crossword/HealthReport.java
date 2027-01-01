@@ -194,8 +194,8 @@ public class HealthReport {
         if (crashes != null) {
             List<CrashController.Crash> broke = crashes.since(today.minusDays(1));
             b.append("Kinds of crash in players' browsers since yesterday: ").append(broke.size()).append("\n");
-            for (CrashController.Crash c : broke.subList(0, Math.min(5, broke.size())))
-                b.append("  ").append(c.count()).append("x ").append(c.message()).append(" (").append(c.view()).append(", ").append(c.browser()).append(")\n");
+            for (CrashController.Crash one : broke.subList(0, Math.min(5, broke.size())))
+                b.append("  ").append(one.count()).append("x ").append(one.message()).append(" (").append(one.view()).append(", ").append(one.browser()).append(")\n");
         }
         if (s.containsKey("error")) b.append("Problem: ").append(s.get("error")).append("\n");
         b.append("Server up for ").append(s.get("upMinutes")).append(" minutes\n");

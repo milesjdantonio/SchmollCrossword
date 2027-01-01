@@ -45,6 +45,15 @@ class DailyEmailTest {
     }
 
     @Test
+    void saysWhatBrokeInPlayersBrowsers(@TempDir Path folder) {
+        HealthReport health = health(folder);
+        CrashController crashes = new CrashController(folder.resolve("crashes.tsv"), null);
+        crashes.add(new CrashController.Sent("TypeError: x", "at a.js:1:1", "daily", "Chrome 143 Android"), "1.1.1.1", System.currentTimeMillis());
+        health.watch(crashes);
+        assertTrue(health.text(java.time.LocalDate.now()).contains("1x TypeError: x (daily, Chrome 143 Android)"));
+    }
+
+    @Test
     void sendsTheSummaryToTheAddress(@TempDir Path folder) {
         Recorder mail = new Recorder();
         new DailyEmail(provider(mail), health(folder), " me@example.com ", "game@example.com").send();
