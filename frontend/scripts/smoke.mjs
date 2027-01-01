@@ -64,6 +64,7 @@ for (const src of sources) {
 }
 window.document.dispatchEvent(new window.Event("DOMContentLoaded"));
 window.dispatchEvent(new window.Event("load"));
+if (window.document.getElementById("not-loaded")) errors.push("the page says the game did not load");      // (boot.js)
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const $ = s => window.document.querySelector(s);

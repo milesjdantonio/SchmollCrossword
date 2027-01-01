@@ -5,6 +5,7 @@
 import { type CSSProperties, Fragment, memo, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
+import { Guard } from "../../legacy/Guard";
 import { withIcon } from "../../legacy/screen";
 import { buyLook, withSee } from "./see";
 
@@ -287,7 +288,7 @@ function openMenu(api: CollectionApi, which: string): void {
   box.addEventListener("pointerdown", e => { if (e.target === box) close(); });
   document.getElementById("overlay")!.appendChild(box);
   root = createRoot(box);
-  flushSync(() => root!.render(<Card api={api} close={close} />));
+  flushSync(() => root!.render(<Guard><Card api={api} close={close} /></Guard>));
   box.querySelector<HTMLElement>(".coll-close")?.focus({ preventScroll: true });
 }
 

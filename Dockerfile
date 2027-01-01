@@ -73,7 +73,9 @@ EXPOSE 8080
 # Docker asks the app every 30 seconds whether it's up (the host may use its own check on /api/health instead)
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
     CMD curl -fsS "http://localhost:${PORT:-8080}/api/health" || exit 1
-# MaxRAMPercentage: let Java use most of the container's memory, but not more than it has.
+# MaxRAMPercentage: the most the puzzles and requests (the "heap") may use. Java needs about 120 MB more for itself, so on
+#   the 512 MB plan 75% could reach the limit, and the host stops a server that does. The game's own data is about 30 MB.
+# ExitOnOutOfMemoryError: if it ever does run out, stop, so the host starts a fresh one instead of leaving it half-working.
 # SerialGC: one small collector, the right one for a small container (less memory, less start-up work).
 # SharedArchiveFile: the class list made above (ignored if it is missing).
-CMD ["java", "-XX:MaxRAMPercentage=75", "-XX:+UseSerialGC", "-XX:SharedArchiveFile=/app/app.jsa", "-Xshare:auto", "-jar", "/app/server.jar"]
+CMD ["java", "-XX:MaxRAMPercentage=50", "-XX:+ExitOnOutOfMemoryError", "-XX:+UseSerialGC", "-XX:SharedArchiveFile=/app/app.jsa", "-Xshare:auto", "-jar", "/app/server.jar"]

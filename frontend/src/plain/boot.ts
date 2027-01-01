@@ -94,3 +94,28 @@ try {
     document.documentElement.dataset.world = world;
     document.documentElement.dataset.theme = s.theme === "dark" ? "dark" : "light";   // every world has both modes
 } catch (err) { /* storage blocked: the Notebook world, light */ }
+
+// The game's main script can fail to arrive: a weak signal, or a page left open while an update went out. The page would
+// then look right and do nothing, so it says what happened and offers to load again. (By the page's load event the main
+// script has run, so __slots is there; the old site, which has no main script, is left alone.)
+{
+    let missing = false;
+    addEventListener("error", e => {
+        const el = e.target as HTMLScriptElement | null;
+        if (el && el.tagName === "SCRIPT" && /\/(islands|slots-\d+)[^/]*\.js/.test(el.src)) missing = true;
+    }, true);
+    addEventListener("load", () => {
+        if (!document.querySelector('script[src*="islands"]') || ((window as any).__slots && !missing) || document.getElementById("not-loaded")) return;
+        const make = (tag: string, text: string, style: string) => { const el = document.createElement(tag); el.textContent = text; el.style.cssText = style; return el; };
+        const card = make("div", "", "position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:#2b2b33;color:#fff;font:600 1.05rem/1.5 system-ui,sans-serif");
+        card.id = "not-loaded";
+        card.setAttribute("role", "alert");
+        const again = make("button", "Reload", "min-height:48px;padding:0 28px;border:0;border-radius:12px;background:#f0b94a;color:#14182b;font:800 1.05rem system-ui,sans-serif;cursor:pointer") as HTMLButtonElement;
+        again.type = "button";
+        again.addEventListener("click", () => location.reload());
+        card.append(make("h1", "The Game Didn't Finish Loading", "margin:0;font-size:1.6rem;line-height:1.2"),
+            make("p", "Check your connection, then reload. Your progress is still saved on this device. If it keeps happening, try updating your browser.", "margin:0;max-width:38ch"), again);
+        document.body.append(card);
+        again.focus();
+    });
+}

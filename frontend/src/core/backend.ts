@@ -9,6 +9,7 @@
 
 const HEALTH = "/api/health";
 const SHOW_AFTER = 1200;          // ms: a server that answers within this never shows the card
+const CHECK_LIMIT = 10_000;      // ms: a health check with no answer by then counts as a no (a dropped connection can hang for minutes)
 const GIVE_UP = 150_000;          // ms: after this, the request fails as it did before (the error card says so)
 const TYPICAL = 25;               // s: a start usually takes about this long (the bar's pace)
 
@@ -112,10 +113,12 @@ function hide(ready: boolean): void {
 }
 
 async function healthy(): Promise<boolean> {
+  const stop = new AbortController();
+  const limit = setTimeout(() => stop.abort(), CHECK_LIMIT);
   try {
-    const r = await real(HEALTH, { cache: "no-store" });
+    const r = await real(HEALTH, { cache: "no-store", signal: stop.signal });
     return r.ok;
-  } catch { return false; }
+  } catch { return false; } finally { clearTimeout(limit); }
 }
 
 /** Waits until the server answers /api/health (true), or gives up (false). One wait is shared by everything asking. */

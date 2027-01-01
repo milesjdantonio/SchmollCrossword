@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
+import { Guard } from "./Guard";
 
 /**
  * Draws React into one of the page's screens when the old code asks for it. The drawing is finished by the time
@@ -15,7 +16,7 @@ export function screen(id: string): (node: ReactNode) => void {
       root = createRoot(container);
     }
     const mounted = root;
-    flushSync(() => mounted.render(node));
+    flushSync(() => mounted.render(<Guard>{node}</Guard>));
   };
 }
 

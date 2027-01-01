@@ -54,6 +54,16 @@ class DailyEmailTest {
     }
 
     @Test
+    void warnsBeforeTheDailiesRunOut() {
+        assertEquals("", HealthReport.stockWarning(21, false));
+        assertEquals("WARNING, 20 days of dailies left: ", HealthReport.stockWarning(20, false));
+        assertEquals("WARNING, 1 day of dailies left: ", HealthReport.stockWarning(1, false));
+        // making its own, a week ahead is normal
+        assertEquals("", HealthReport.stockWarning(8, true));
+        assertEquals("WARNING, 2 days of dailies left: ", HealthReport.stockWarning(2, true));
+    }
+
+    @Test
     void sendsTheSummaryToTheAddress(@TempDir Path folder) {
         Recorder mail = new Recorder();
         new DailyEmail(provider(mail), health(folder), " me@example.com ", "game@example.com").send();

@@ -162,10 +162,18 @@ public class HealthReport {
         }
     }
 
-    // Starts the daily email's subject when the month's traffic is nearly used up or over
+    static final int LOW_STOCK = 21;       // days of dailies left, when nothing is making more: time to make some by hand
+
+    // Starts the daily email's subject when the month's traffic is nearly used up or over, or the dailies are running out
     String warning(LocalDate today) {
         int percent = traffic.percent(today);
-        return percent >= 80 ? "WARNING, traffic at " + percent + "%: " : "";
+        return (percent >= 80 ? "WARNING, traffic at " + percent + "%: " : "")
+                + stockWarning(maker.daysInStock(today), maker.daysAhead() > 0 && ClueWriter.hasApiKey());
+    }
+
+    // With the server making its own it keeps a week or so ahead, so only a few days left means that has stopped working
+    static String stockWarning(int days, boolean makingMore) {
+        return days < (makingMore ? 3 : LOW_STOCK) ? "WARNING, " + days + (days == 1 ? " day" : " days") + " of dailies left: " : "";
     }
 
     // The same as plain text, for the email

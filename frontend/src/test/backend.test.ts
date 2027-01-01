@@ -73,6 +73,23 @@ describe("a server that isn't up yet", () => {
     expect(card.hidden).toBe(true);
   });
 
+  it("doesn't wait forever for a health check that never answers", async () => {
+    const checks: AbortSignal[] = [];
+    fake.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input) !== "/api/health") return reply(200, '{"day":1}');
+      checks.push(init!.signal!);
+      if (checks.length > 1) return reply(200, '{"ok":true}');
+      return new Promise<Response>((_, no) => init!.signal!.addEventListener("abort", () => no(new DOMException("stopped", "AbortError"))));
+    });
+    await started();
+    await vi.advanceTimersByTimeAsync(9_000);
+    expect(checks).toHaveLength(1);
+    expect(document.querySelector<HTMLElement>(".bk-wait")!.hidden).toBe(false);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(checks.length).toBeGreaterThan(1);
+    expect(document.querySelector<HTMLElement>(".bk-wait")!.hidden).toBe(true);
+  });
+
   it("never repeats a POST the host timed out on (504)", async () => {
     const { hostSaysDown } = await started();
     expect(hostSaysDown(new Response("", { status: 504 }), "POST")).toBe(false);
