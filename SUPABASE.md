@@ -29,7 +29,11 @@ from both, and coins, items and boxes add up what each device earned and spent. 
 changed since it was read (`updated_at`), otherwise it is read and combined again. A copy from another device replaces
 this one's only on a quiet screen, never during a puzzle.
 
-Settings, the friends list, Builder drafts and challenges stay on the device.
+Settings, the friends list, Builder drafts and challenges go with the account too (`shared.ts`); zoom, the Performance
+settings and the age answer stay on the device.
+
+**Sign Out Everywhere** ends every device's session. A device already signed in keeps its access token until it runs out
+(an hour, Supabase's default JWT expiry), so the game says "within about an hour"; change both together.
 
 ## Rules
 

@@ -69,7 +69,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const $ = s => window.document.querySelector(s);
 const checks = [
     ["", "#home-view", () => $("#greeting").textContent && $("#home-quests .qx-day-list li")],
-    ["#settings", "#settings-view", () => $("#world-cards").children.length],
+    ["#settings", "#settings-view", () => $("#world-cards").children.length && $("#settings-account").childNodes.length],
     ["#stats", "#stats-view", () => $("#stats-view .st-tabs")],
     ["#leaderboard", "#leaderboard-view", () => $("#leaderboard-view .st-tabs") && $("#leaderboard-view .leaderboard-card")],
     ["#archive", "#archive-view", () => $("#arc-chips .arc-chip") && $("#arc-cal [data-date]")],

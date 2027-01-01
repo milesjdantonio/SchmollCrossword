@@ -3,7 +3,7 @@
 // Written to match what the code really does (LeaderboardController, ReportController, RateLimiter, game storage).
 // If that changes, change these too, and the "Last updated" date.
 const Legal = (() => {
-    const UPDATED = "December 26, 2026";
+    const UPDATED = "December 31, 2026";
     const REPO = "https://github.com/milesjdantonio/SchmollCrossword";
     const p = (...parts) => U.el("p", {}, ...parts);
     const a = (text, href) => U.el("a", { href, text, target: "_blank", rel: "noopener" });
@@ -64,7 +64,8 @@ const Legal = (() => {
             h("Signing In (Optional)"),
             p("You can sign in with Google. Sign-in is run by Supabase: Google tells it your name, email address and profile picture address, and it keeps them with an account ID. We use them only to know it's you. We never see your Google password. Your browser keeps the signed-in session in its own storage until you sign out or erase the site's data."),
             p("While you're signed in, your progress is saved to your account so it follows you between devices: your scores, streak freezes, achievements, campaign and hero, coins, rewards, quests, puzzles in progress, your leaderboard name and random ID, your settings (such as your world, light or dark mode, and sound), your friends list, your Builder draft and the delete keys of puzzles you've made. Zoom, Performance settings and your age answer stay on your device. Only you can read these saves, apart from us when we run the service. Settings > Reset > Erase Cloud Data erases the account's copy and signs you out; Erase Local Data erases only this browser's."),
-            p("Delete Account, on the sign-in page, removes the account and all the progress saved to it, along with your leaderboard name and scores and your friends list. Google and Supabase handle your data under their own privacy policies."),
+            p("Sign Out Everywhere, on your account page and in Settings, signs out every device that's using your account. One that's already signed in can take about an hour to notice."),
+          p("Delete Account, on your account page and in Settings, removes the account and all the progress saved to it, along with your leaderboard name and scores and your friends list. Google and Supabase handle your data under their own privacy policies."),
             h("Report a Problem"),
             p("If you send a report, we store the kind of problem you picked, anything you typed, the puzzle and clue it's about, and which world you were in. No name or IP address is saved with it. Please don't include personal details in the message. Reports are deleted after a year."),
             h("Counting Visits"),
@@ -79,7 +80,7 @@ const Legal = (() => {
             h("Children"),
             p("Every puzzle, world and boss can be played by anyone, without giving us anything. Before anything that takes a name, an email address or something others can read (the leaderboard, friends, signing in, sharing a puzzle, or asking for a reply), the game asks for a birth month and year. Your browser turns the answer into yes or no and doesn't send it to us; those features aren't available to children under 13. If you're a parent and your child used them anyway, use Remove My Name on their device, or contact us below and we'll delete it."),
             h("Your Choices and Rights"),
-            p("You can see, correct, copy or delete what we hold about you: most of it from inside the game (your name, Remove My Name, Delete Account), and all of it by contacting us below. We answer within 30 days, and it costs nothing."),
+            p("You can see, correct, copy or delete what we hold about you: most of it from inside the game (your name, Download My Data, Remove My Name, Delete Account), and all of it by contacting us below. We answer within 30 days, and it costs nothing."),
             p("If you're in the European Union, the United Kingdom or another place with similar laws: we use what you choose to give us (a name, an account, a message) because you asked for that feature, and the limits that stop abuse and the visit totals because we have a fair interest in keeping a free game running. You can object to that, ask us to limit it, or take back your choice at any time, and you can complain to your country's data protection authority. The companies that run the service may keep data in the United States and other countries."),
             h("Contact"),
             p("Questions or a request to delete something: use the ", go("Contact", "contact"), " page or email ", a(U.CONTACT, "mailto:" + U.CONTACT), "."),

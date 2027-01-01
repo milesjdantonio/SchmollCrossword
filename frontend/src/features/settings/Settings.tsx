@@ -1,6 +1,6 @@
 // The Settings screen's form, with the markup of #settings-view in web/index.html (Settings.test.tsx compares them:
 // a change to that section goes here too). The world cards, the sound sliders, the zoom and the buttons' work are
-// app.ts's: it fills and listens to elements this draws once and keeps.
+// app.ts's, and the account card is Account.tsx's (outside the form: it has a form of its own): it fills and listens to elements this draws once and keeps.
 import type { ReactNode } from "react";
 import { NAMES, type Detail } from "../../core/detail";
 import { screen } from "../../legacy/screen";
@@ -67,6 +67,7 @@ function SettingsForm({ values }: { values: Values | null }) {
   return (
     <>
       <div className="page-head"><h1>Settings</h1></div>
+      <article className="card account-card" id="settings-account" />
       <form className="settings" id="settings-form" onSubmit={e => e.preventDefault()}>
         <fieldset className="card wide">
           <legend>World</legend>

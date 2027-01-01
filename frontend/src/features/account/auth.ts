@@ -19,7 +19,7 @@ interface Client extends cloud.Database {
     onAuthStateChange(listener: (event: string, session: { user: User } | null) => void): void;
     getSession(): Promise<{ data: { session: { user: User } | null } }>;
     signInWithOAuth(options: object): Promise<{ error: unknown }>;
-    signOut(options: object): Promise<unknown>;
+    signOut(options: object): Promise<{ error: unknown }>;
     exchangeCodeForSession(code: string): Promise<{ data?: { session?: { user: User } | null; user?: User | null }; error: unknown }>;
   };
   rpc(name: string): Promise<{ error: unknown }>;
@@ -155,6 +155,36 @@ export async function signOut(): Promise<void> {
   await client.auth.signOut({ scope: "local" }).catch(() => {});
   useAuth.setState({ user: null, busy: false, problem: "" });
   drawButton();
+}
+
+/** Every device's session ends, this one's too. If Supabase can't be reached nobody is signed out, this browser included. */
+export async function signOutEverywhere(): Promise<void> {
+  if (!client || useAuth.getState().busy) return;
+  // (a device that's already signed in keeps its pass until it runs out: an hour, Supabase's default)
+  const sure = await U.ask({ title: "Sign Out Everywhere?", yes: "Sign Out Everywhere", no: "Cancel",
+    text: "You'll be signed out here now, and on every other device within about an hour. Progress saved in each browser stays there." });
+  if (!sure || useAuth.getState().busy) return;
+  useAuth.setState({ busy: true, problem: "" });
+  await Promise.race([cloud.flush(), new Promise(r => setTimeout(r, 4000))]);
+  const { error } = await client.auth.signOut({ scope: "global" }).catch((err: unknown) => ({ error: err || true }));
+  if (error) {
+    useAuth.setState({ busy: false, problem: "Your devices couldn't be signed out, so you're still signed in. Check your connection and try again." });
+    return;
+  }
+  cloud.stop();
+  useAuth.setState({ user: null, busy: false });
+  drawButton();
+  FX.toast({ icon: "✓", kicker: "ACCOUNT", title: "Signed Out Everywhere", text: "Your other devices sign out within about an hour.", ms: 4200 });
+}
+
+/** What the account holds, for Download My Data. Null: not signed in. Throws if it couldn't be reached. */
+export async function accountCopy(): Promise<{ user: User; saves: cloud.SavedPart[] } | null> {
+  if (!useAuth.getState().user && !saved(KEY)) return null;
+  const failed = () => new Error("Your account couldn't be reached, so nothing was downloaded. Check your connection and try again.");
+  const c = await connect().catch(() => { throw failed(); });
+  const { user } = useAuth.getState();
+  if (!c || !user?.id) return null;
+  return { user, saves: await cloud.copySaves(c, user.id).catch(() => { throw failed(); }) };
 }
 
 /** Erase Cloud Data: the account's copy goes, and this browser signs out so it isn't saved again. False: not signed in. Throws if it couldn't be reached. */

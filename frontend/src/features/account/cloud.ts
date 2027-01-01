@@ -220,6 +220,14 @@ export async function eraseSaves(database: Database, id: string): Promise<void> 
   forget();
 }
 
+export interface SavedPart { name: string; updated_at: string; data: unknown }
+/** Everything the account keeps, as it is there. Throws if it couldn't be read. */
+export async function copySaves(database: Database, id: string): Promise<SavedPart[]> {
+  const { data, error } = await database.from("saves").select("name,data,updated_at").eq("user_id", id);
+  if (error) { if (missing(error)) return []; throw new Error(error.message || "saves"); }
+  return (data ?? []).map(r => ({ name: r.name, updated_at: r.updated_at, data: r.data.v }));
+}
+
 /** Stops saving, and forgets what matched: the next sign-in starts fresh. */
 export function forget(): void {
   stop();

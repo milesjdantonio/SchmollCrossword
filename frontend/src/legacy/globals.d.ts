@@ -286,7 +286,7 @@ declare global {
   const StatsPage: { draw(): void; want(tab: string): void };
   const LeaderboardPage: { draw(): void; want(tab: string): void };
   const Archive: { show(): void };
-  const Account: { show(): void };
+  const Account: { show(): void; showInSettings(): void };
   const Maker: { show(): void; deleteAll(): Promise<unknown> };
   const Challenge: { accept(date: string, difficulty: string, against: string): boolean; opened(date: string, difficulty: string): void; result(info: object, puzzle: object): Node | null | false; button(link: string): Node | null };
   const Quests: { draw(card: HTMLElement): void; badgeSvg(badge: unknown): string; owns(id: string): boolean };

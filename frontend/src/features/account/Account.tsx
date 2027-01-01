@@ -1,10 +1,11 @@
-// The account page (#account): your name, your look, and optional sign-in. Looks come from web/css/account.css.
+// The account page (#account): your name, your look, and optional sign-in. The same card is at the top of Settings. Looks come from web/css/account.css.
 import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import { age } from "../../core/age";
 import { screen } from "../../legacy/screen";
-import { check, comeBack, deleteAccount, erasedElsewhere, removeForAge, drawButton, keepSaves, nameOf, signIn, signOut, suggestName, useAuth, wakeSession } from "./auth";
+import { check, comeBack, deleteAccount, erasedElsewhere, removeForAge, drawButton, keepSaves, nameOf, signIn, signOut, signOutEverywhere, suggestName, useAuth, wakeSession } from "./auth";
 import { useCloud } from "./cloud";
+import { downloadData } from "./download";
 import { save } from "./saving";
 import { friends } from "./FriendsCard";
 import { welcome } from "./SignedIn";
@@ -20,6 +21,7 @@ interface PageStore {
 const usePage = create<PageStore>(() => ({ draft: null, note: null, revision: 0 }));
 const redraw = () => usePage.setState(s => ({ revision: s.revision + 1 }));
 let render: ((node: React.ReactNode) => void) | null = null;
+let renderInSettings: ((node: React.ReactNode) => void) | null = null;
 
 async function show(): Promise<void> {
   render ??= screen("account-card");
@@ -30,7 +32,16 @@ async function show(): Promise<void> {
   await check();
 }
 
-export const account = { show, user: () => useAuth.getState().user };
+/** The same card, at the top of Settings. */
+async function showInSettings(): Promise<void> {
+  renderInSettings ??= screen("settings-account");
+  usePage.setState({ note: null });
+  redraw();
+  renderInSettings(<AccountCard inSettings />);
+  await check();
+}
+
+export const account = { show, showInSettings, user: () => useAuth.getState().user };
 
 /** The top bar's name, changes of name and look, and coming back from Google. */
 export function startAccount(): void {
@@ -110,10 +121,27 @@ const Logo = ({ className }: { className: string }) => (
   <span className={className} aria-hidden="true"><i>S</i><i>C</i><i className="b" /><i>R</i></span>
 );
 
-function AccountCard() {
+/** Download My Data, signed in or not. */
+function DownloadButton() {
+  const [busy, setBusy] = useState(false);
+  const go = async () => {
+    setBusy(true);
+    useAuth.setState({ problem: "" });
+    try {
+      await downloadData();
+      FX.toast({ icon: "✓", kicker: "ACCOUNT", title: "Your Data Was Downloaded", ms: 2600 });
+    } catch (err) { useAuth.setState({ problem: (err as Error).message }); }
+    setBusy(false);
+  };
+  return <button type="button" className="btn" disabled={busy} onClick={() => void go()}>Download My Data</button>;
+}
+
+function AccountCard({ inSettings = false }: { inSettings?: boolean }) {
   const { state, user, problem, busy } = useAuth();
   usePage(s => s.revision);
   const privacy = <button type="button" className="link-btn" onClick={() => Legal.open("privacy")}>Privacy Notice</button>;
+  const Title = inSettings ? "h2" : "h1";          // (Settings has its own page title)
+  const nameId = inSettings ? "settings-name" : "account-name";
   const note = problem ? <p className="account-problem" role="alert">{problem}</p> : null;
   const [agreed, setAgreed] = useState(() => U.store.get<boolean>("termsAccepted", false) === true);
   const agree = (on: boolean) => { setAgreed(on); U.store.set("termsAccepted", on); };
@@ -121,15 +149,17 @@ function AccountCard() {
   if (user) {
     return (
       <>
-        <h1>{nameOf(user)}</h1>
+        <Title>{nameOf(user)}</Title>
         {user.email ? <p className="account-mail">{user.email}</p> : null}
         <AgeLine signedIn />
-        <NameCard />
+        <NameCard id={nameId} />
         <LookCard name={Leaderboard.myName() || nameOf(user)} />
         <CloudLine />
         {note}
         <div className="account-actions">
           <button type="button" className="btn primary" disabled={busy} onClick={() => void signOut()}>Sign Out</button>
+          <button type="button" className="btn" disabled={busy} onClick={() => void signOutEverywhere()}>Sign Out Everywhere</button>
+          <DownloadButton />
           <button type="button" className="btn ghost" disabled={busy} onClick={() => void deleteAccount()}>Delete Account</button>
         </div>
         <p className="account-small">{privacy}</p>
@@ -141,9 +171,9 @@ function AccountCard() {
   return (
     <>
       <Logo className="logo-mark account-logo" />
-      <h1>Your Account</h1>
+      <Title>Your Account</Title>
       {Leaderboard.hasName() ? <AgeLine /> : null}
-      <NameCard />
+      <NameCard id={nameId} />
       <LookCard name={Leaderboard.myName()} />
       <p className="account-line">Signing in is optional. It keeps your progress with your account, so it's there on your other devices.</p>
       <label className="agree">
@@ -159,14 +189,15 @@ function AccountCard() {
       </button>
       {status ? <p className="account-small">{status}</p> : null}
       {note}
-      {state === "error" ? <button type="button" className="btn" onClick={() => void show()}>Try Again</button> : null}
+      {state === "error" ? <button type="button" className="btn" onClick={() => void check()}>Try Again</button> : null}
+      <DownloadButton />
       <p className="account-small">{privacy}</p>
     </>
   );
 }
 
 /** Your name: one box, set here and used by the leaderboard. */
-function NameCard() {
+function NameCard({ id }: { id: string }) {
   const { draft, note } = usePage();
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -197,9 +228,9 @@ function NameCard() {
   return (
     // keys typed here aren't for the game
     <form className="name-card" onKeyDown={e => e.stopPropagation()} onSubmit={e => void submit(e)}>
-      <label htmlFor="account-name">Name</label>
+      <label htmlFor={id}>Name</label>
       <div className="name-row">
-        <input type="text" id="account-name" maxLength={Leaderboard.NAME_MAX} autoComplete="nickname" placeholder="Your name" ref={input} value={value}
+        <input type="text" id={id} maxLength={Leaderboard.NAME_MAX} autoComplete="nickname" placeholder="Your name" ref={input} value={value}
           onChange={e => usePage.setState({ draft: e.target.value })} />
         <button type="submit" className="btn primary" disabled={busy}>Save</button>
       </div>

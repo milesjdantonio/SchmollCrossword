@@ -332,6 +332,7 @@ export function startApp() {
   function drawSettings() {
       worldCards($("#world-cards"));
       drawKeys();                           // (draws the whole form)
+      Account.showInSettings();
   }
   // the choices and switches save themselves (Settings.tsx); a slider saves when it's let go, which React can't hear
   form.addEventListener("change", e => {
